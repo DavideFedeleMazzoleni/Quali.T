@@ -3,6 +3,7 @@ const tipiNegozio = new Set(["temporaneo", "permanente"]);
 const formatoOra = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
 
 function secondiDallaMezzanotte(ora) {
+  // Normalize both HH:mm and HH:mm:ss before comparing opening intervals.
   const [ore, minuti, secondi = "0"] = ora.split(":");
   return Number(ore) * 3600 + Number(minuti) * 60 + Number(secondi);
 }

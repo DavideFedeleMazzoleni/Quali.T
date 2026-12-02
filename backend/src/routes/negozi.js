@@ -45,6 +45,7 @@ async function leggiNegozio(conn, idNegozio) {
     return null;
   }
 
+  // The join returns one row per opening hour; rebuild one object per position.
   const posizioni = await conn.query(
     `SELECT p.id_pos, p.via, p.cap, o.g_set, o.ora_aper, o.ora_chius
      FROM pos_neg pn
@@ -91,6 +92,7 @@ router.post("/", async (req, res, next) => {
   let conn;
   try {
     conn = await pool.getConnection();
+    // Keep the shop and all its positions and hours in one atomic operation.
     await conn.beginTransaction();
 
     const { nome, email, pw, telefono = null, tipo, posizioni } = req.body;
@@ -142,6 +144,7 @@ router.put("/me", authenticate, attachNegozioContext, async (req, res, next) => 
   let conn;
   try {
     conn = await pool.getConnection();
+    // Replace the profile and its complete position set atomically.
     await conn.beginTransaction();
 
     await conn.query(
@@ -164,6 +167,7 @@ router.put("/me", authenticate, attachNegozioContext, async (req, res, next) => 
       req.negozio.id_negozio,
     ]);
 
+    // Positions may be shared, so remove only those no other shop references.
     for (const row of oldPositions) {
       await conn.query(
         `DELETE FROM pos

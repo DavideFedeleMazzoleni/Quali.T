@@ -7,6 +7,7 @@ export async function hashPassword(password) {
   const salt = randomBytes(16);
   const derivedKey = await scrypt(password, salt, 64);
 
+  // Store the algorithm with the salt and key so the format can be verified later.
   return `scrypt$${salt.toString("base64url")}$${derivedKey.toString("base64url")}`;
 }
 
