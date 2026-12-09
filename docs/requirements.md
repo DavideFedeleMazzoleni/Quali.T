@@ -60,13 +60,13 @@ Il progetto ha dunque come scopo la realizzazione di un'applicazione mobile per 
 
 ## 2. Requisiti Funzionali
 
-- **RF1: Tipologie di account:** Il sistema deve gestire tre tipologie di account: cittadino, negozio e operatore. Il sistema non deve imporre vincoli di unicità reciproca tra gli account di tipo cittadino e negozio, consentendo a uno stesso utente di disporre di entrambe le tipologie di account associate ad un unico indirizzo e-mail. L'account operatore è invece unico e condiviso tra gli addetti del comune.
+- **RF1: Tipologie di account:** Il sistema deve gestire tre tipologie di account: cittadino, negozio e operatore. Il sistema non deve imporre vincoli di unicità reciproca tra gli account di tipo cittadino e negozio, consentendo a uno stesso utente di disporre di entrambe le tipologie di account associate ad un unico indirizzo e-mail. L'account operatore è invece unico e condiviso tra gli addetti del comune. Ciascuna tipologia di account dispone di credenziali proprie e di una superficie di accesso distinta: la stessa e-mail può essere associata a credenziali differenti per il profilo cittadino e per il profilo negozio.
 
-- **RF2: Accesso al sistema.** Il sistema deve consentire a cittadini e negozianti registrati di autenticarsi mediante le credenziali associate al loro account e di fruire delle funzionalità disponibili per il ruolo assegnato. L'accesso deve poter avvenire mediante credenziali registrate nel sistema centralizzato. A seguito dell'autenticazione, il sistema deve riconoscere il ruolo associato all'identità autenticata e abilitare l'accesso alle funzionalità previste per tale ruolo. In caso di autenticazione non riuscita, il sistema deve impedire l'accesso alle funzionalità riservate e fornire un adeguato riscontro all'utente.
+- **RF2: Accesso al sistema.** Il sistema deve consentire a cittadini, negozianti e operatore registrati di autenticarsi mediante le credenziali associate al loro account e di fruire delle funzionalità disponibili per il ruolo assegnato. L'accesso deve poter avvenire mediante credenziali registrate nel sistema centralizzato. Le pagine di accesso e le schermate riservate sono separate per tipologia di account: il ruolo è determinato dalla superficie di accesso utilizzata e non richiede una scelta ambigua da parte dell'utente. Per gli account di tipo cittadino l'accesso deve poter avvenire anche tramite l'identità Google. A seguito dell'autenticazione, il sistema deve riconoscere il ruolo associato all'identità autenticata e abilitare l'accesso alle funzionalità previste per tale ruolo. In caso di autenticazione non riuscita, il sistema deve impedire l'accesso alle funzionalità riservate e fornire un adeguato riscontro all'utente, senza indicare quale dato sia errato.
 
 - **RF3: Visualizzazione per utenti non registrati.** Il sistema deve consentire agli utenti non registrati di accedere a una versione limitata dell'interfaccia e di consultare funzionalità quali la creazione di una lista della spesa in locale e la visualizzazione dei negozi e prodotti.
 
-- **RF4: Registrazione e gestione del profilo cittadino.** Il sistema deve consentire agli utenti cittadini non ancora registrati di creare un account inserendo le informazioni richieste. Il sistema deve validare i dati, conservare le informazioni associate e impedire la creazione di profili che violino i vincoli di unicità previsti. A registrazione completata, l'utente deve poter consultare le informazioni associate al proprio profilo e modificare i dati per i quali è prevista la possibilità di aggiornamento.
+- **RF4: Registrazione e gestione del profilo cittadino.** Il sistema deve consentire agli utenti cittadini non ancora registrati di creare un account inserendo le informazioni richieste (nome, cognome, e-mail e password) oppure tramite la propria identità Google. Il sistema deve validare i dati, inclusa la robustezza della password, conservare le informazioni associate e impedire la creazione di profili che violino i vincoli di unicità previsti. A registrazione completata, e dopo la conferma dell'indirizzo e-mail per gli account creati con password, l'utente deve poter consultare le informazioni associate al proprio profilo e modificare i dati per i quali è prevista la possibilità di aggiornamento. Il sistema deve inoltre consentire al cittadino autenticato di cambiare la password e, in caso di smarrimento, di reimpostarla tramite un link inviato all'indirizzo e-mail associato.
 
 - **RF5: Registrazione e gestione del profilo negozio.** Il sistema deve consentire ai negozianti di registrare il proprio negozio mediante l'inserimento delle informazioni richieste. Il sistema deve validare i dati forniti, conservarli e garantire il rispetto dei vincoli di integrità e unicità previsti, tra cui l'univocità dell'indirizzo, via e civico. A registrazione completata, il negoziante deve poter consultare le informazioni associate al profilo del negozio e aggiornare i dati per i quali è prevista tale possibilità.
 
@@ -165,26 +165,33 @@ Il progetto ha dunque come scopo la realizzazione di un'applicazione mobile per 
 - **Estensioni:**
   1. Quando l'utente decide di procedere alla prenotazione dei prodotti inclusi nella lista, il sistema richiede di completare il login (UC-03) o la registrazione (UC-04).
 
-#### Use Case UC-03: Effettuare il login — RF1, RF2
-- **Riassunto:** Questo use case descrive come un utente non autenticato effettua l'accesso al sistema tramite credenziali locali o autenticazione centralizzata per accedere alle funzionalità del proprio ruolo.
+#### Use Case UC-03: Effettuare il login — RF1, RF2, RF4
+- **Riassunto:** Questo use case descrive come un utente non autenticato effettua l'accesso al sistema tramite credenziali locali o identità Google per accedere alle funzionalità del proprio ruolo. Le superfici di accesso sono separate per cittadino, negozio e operatore.
 - **Descrizione:**
-  1. L'utente apre la pagina principale dell'applicazione e seleziona il campo per fare il login.
-  2. Se l'utente inserisce all'interno degli appositi campi il nome utente e la password, preme sul pulsante "Login" presente nella schermata e nome utente e password sono corretti, si apre la schermata principale dell'applicazione [eccezione 1].
+  1. L'utente apre la pagina di accesso della superficie corrispondente al proprio ruolo (app mobile cittadino, web business negozio, pannello operatore) e seleziona il campo per fare il login.
+  2. Se l'utente inserisce all'interno degli appositi campi l'e-mail e la password, preme sul pulsante "Login" presente nella schermata e le credenziali sono corrette, si apre la schermata principale della propria area [eccezione 1].
+  3. Se l'utente è un cittadino, può autenticarsi anche tramite la propria identità Google, senza inserire credenziali locali.
 - **Eccezioni:**
-  1. Se l'utente inserisce credenziali errate o non registrate, l'applicazione mostra un messaggio di errore opportuno e richiede nuovamente l'inserimento dei dati di accesso.
+  1. Se l'utente inserisce credenziali errate o non registrate, l'applicazione mostra un messaggio di errore opportuno e richiede nuovamente l'inserimento dei dati di accesso, senza indicare quale dato sia errato.
+- **Estensioni:**
+  1. Cambio password: l'utente autenticato può modificare la propria password inserendo quella attuale.
+  2. Recupero password: l'utente che non ricorda la password può richiedere un link di reimpostazione all'indirizzo e-mail associato.
 
 #### Use Case UC-04: Registrazione nuovo utente — RF1, RF4
-- **Riassunto:** Questo use case descrive la procedura con cui un cittadino non registrato crea un nuovo account all'interno del sistema Quali.T.
+- **Riassunto:** Questo use case descrive la procedura con cui un cittadino non registrato crea un nuovo account all'interno del sistema Quali.T, tramite modulo o identità Google.
 - **Descrizione:**
-  1. L'utente accede alla schermata di registrazione e compila i campi obbligatori per il profilo cittadino (nome, cognome, email, password) [eccezione 1].
-  2. Il sistema valida le informazioni inserite e verifica l'univocità dell'indirizzo e-mail fornito [eccezione 2].
-  3. Il sistema invia un messaggio di conferma all'indirizzo e-mail specificato.
-  4. L'utente conferma la registrazione tramite il link ricevuto; il profilo cittadino viene così abilitato.
+  1. L'utente accede alla schermata di registrazione e compila i campi obbligatori per il profilo cittadino (nome, cognome, email, password), oppure seleziona la registrazione tramite la propria identità Google [eccezione 1].
+  2. Il sistema valida le informazioni inserite, inclusa la robustezza della password, e verifica l'univocità dell'indirizzo e-mail fornito [eccezione 2] [eccezione 3].
+  3. Il sistema invia un messaggio di conferma all'indirizzo e-mail specificato, salvo il caso di registrazione tramite Google in cui l'indirizzo è già verificato [estensione 2].
+  4. L'utente conferma la registrazione tramite il link ricevuto; il profilo cittadino viene così abilitato e può accedere al sistema [eccezione 4].
 - **Eccezioni:**
   1. Se l'utente non inserisce tutti i campi obbligatori, il sistema segnala i dati mancanti e blocca il proseguimento della registrazione.
   2. Se l'indirizzo email è già associato a un account cittadino esistente, il sistema segnala la violazione del vincolo di unicità.
+  3. Se la password non rispetta i requisiti di robustezza, il sistema segnala l'errore e blocca la registrazione.
+  4. Se l'utente tenta l'accesso prima di aver confermato l'email, il sistema nega l'accesso e consente il reinvio del messaggio di conferma.
 - **Estensioni:**
   1. Se l'email è già associata a un account di tipo negozio, il sistema consente comunque la creazione del profilo cittadino, legando entrambi i ruoli allo stesso indirizzo e-mail (RF1).
+  2. Se l'utente sceglie la registrazione tramite Google, il sistema acquisisce nome, cognome ed email verificata dal provider e abilita il profilo senza inviare il link di conferma.
 
 ---
 
@@ -309,13 +316,17 @@ Raggruppa nel confine di sistema `Sistema Quali.T` tutti gli attori (`Utente Ano
 
 ## 5. User Story
 
-### US-01 — Collegamenti: RF1, RF2; UC-03
-**Accesso e autenticazione utenti e negozianti**
-Come cittadino o negoziante registrato, voglio autenticarmi tramite le mie credenziali, per poter accedere alle funzionalità riservate al mio ruolo.
+### US-01 — Collegamenti: RF1, RF2, RF4; UC-03
+**Accesso e autenticazione utenti, negozianti e operatore**
+Come cittadino, negoziante o operatore registrato, voglio autenticarmi tramite le mie credenziali (o tramite Google se sono un cittadino), per poter accedere alle funzionalità riservate al mio ruolo.
 - **Criteri di accettazione:**
   - `AC-US01-01`: L'utente inserisce le proprie credenziali per accedere al sistema.
-  - `AC-US01-02`: A seguito dell'autenticazione riuscita, il sistema abilita l'accesso alle funzionalità previste per il ruolo dell'account (cittadino o negoziante).
+  - `AC-US01-02`: A seguito dell'autenticazione riuscita, il sistema abilita l'accesso alle funzionalità previste per il ruolo dell'account (cittadino, negoziante o operatore).
   - `AC-US01-03`: In caso di credenziali errate, il sistema mostra un messaggio di errore e blocca l'accesso, chiedendo un nuovo inserimento delle credenziali.
+  - `AC-US01-04`: Per gli account cittadino, l'utente può autenticarsi anche tramite la propria identità Google.
+  - `AC-US01-05`: Le pagine di accesso e le schermate riservate sono separate per tipologia di account; l'accesso a una funzionalità riservata a un ruolo diverso da quello autenticato è negato.
+  - `AC-US01-06`: L'utente autenticato può cambiare la propria password inserendo quella attuale.
+  - `AC-US01-07`: L'utente che ha smarrito la password può reimpostarla tramite un link monouso inviato all'indirizzo email associato.
 
 ### US-02 — Collegamenti: RF1, RF4; UC-04
 **Registrazione nuovo cittadino**
@@ -324,7 +335,8 @@ Come nuovo cittadino, voglio registrarmi fornendo i miei dati personali ed email
   - `AC-US02-01`: L'utente compila il modulo con nome, cognome, email e password.
   - `AC-US02-02`: Il sistema valida la presenza dei campi obbligatori e l'univocità dell'indirizzo email per il profilo cittadino.
   - `AC-US02-03`: Qualora l'email sia già associata ad un account negoziante, il sistema permette comunque la creazione del profilo cittadino associato alla medesima email.
-  - `AC-US02-04`: Il sistema invia una mail all’utente per verificarne la validità.
+  - `AC-US02-04`: Il sistema invia una mail all’utente per verificarne la validità e abilita l'accesso solo dopo la conferma dell'indirizzo.
+  - `AC-US02-05`: Il cittadino può registrarsi anche tramite la propria identità Google; in tal caso l'email fornita dal provider è considerata già verificata.
 
 ### US-03 — Collegamenti: RF3, RF6, RF9; UC-01
 **Ricerca e consultazione prodotti e negozi**
@@ -429,13 +441,13 @@ Come utente con disabilità visive o motorie, voglio poter navigare l'interfacci
   - `MU-Fig.1b` e `MU-Fig.1c` illustrano la struttura del menu di navigazione principale (hamburger menu) rispettivamente per utenti autenticati (`Home`, `Lista della spesa`, `Negozi`, `Offerte`, `Prenotazioni`, `Recensioni`, `Account`) e visitatori non autenticati (`Home`, `Lista della spesa`, `Negozi`, `Offerte`, `Recensioni`, `Accedi`). **Collegamenti principali:** RF1, RF2, RF3.
 
 - **MU-Fig.2: Schermata di registrazione nuovo cittadino**
-  - `MU-Fig.2` illustra il modulo di registrazione dedicato ai nuovi cittadini, comprensivo dei campi per l'inserimento dei dati personali e delle credenziali di accesso (`Email`, `Via (facoltativo)`, `Password`, `Confirm Password`, pulsante `Registrati`, link *"Hai già un account? Sign In"*). **Collegamenti principali:** RF1, RF4, UC-04, US-02.
+  - `MU-Fig.2` illustra il modulo di registrazione dedicato ai nuovi cittadini, comprensivo dei campi per l'inserimento dei dati personali e delle credenziali di accesso (`Nome`, `Cognome`, `Email`, `Password`, `Confirm Password`, pulsante `Registrati`, pulsante `Registrati con Google`, link *"Hai già un account? Sign In"*). I campi `Telefono`, `Indirizzo` e `Via` sono gestiti nella schermata del profilo (`MU-Fig.4`). **Collegamenti principali:** RF1, RF4, UC-04, US-02.
 
 - **MU-Fig.3: Schermata di autenticazione e login**
-  - `MU-Fig.3` mostra la schermata di accesso al sistema tramite e-mail e password per gli utenti registrati (`Email`, `Password`, pulsante `Accedi`, link *"Non hai un account? Registrati"*). **Collegamenti principali:** RF1, RF2, UC-03, US-01.
+  - `MU-Fig.3` mostra la schermata di accesso all'app mobile per i cittadini registrati (`Email`, `Password`, pulsante `Accedi`, pulsante `Accedi con Google`, link *"Non hai un account? Registrati"*). **Collegamenti principali:** RF1, RF2, UC-03, US-01.
 
 - **MU-Fig.4: Schermata di gestione del profilo e impostazioni utente**
-  - `MU-Fig.4` rappresenta il pannello di gestione del profilo del cittadino (*"Il tuo account"*), con la possibilità di aggiornare le informazioni anagrafiche (`Modifica foto`, `Nome`, `Cognome`, `Email`, `Telefono`, `Indirizzo`) e configurare le preferenze sulle notifiche (`Notifiche offerte`, `Notifiche email`, `Notifiche SMS`), oltre ai pulsanti `Salva modifiche` ed `Esci dall'account`. **Collegamenti principali:** RF4, US-02, US-04.
+  - `MU-Fig.4` rappresenta il pannello di gestione del profilo del cittadino (*"Il tuo account"*), con la possibilità di aggiornare le informazioni anagrafiche (`Modifica foto`, `Nome`, `Cognome`, `Email`, `Telefono`, `Indirizzo`) e configurare le preferenze sulle notifiche (`Notifiche offerte`, `Notifiche email`, `Notifiche SMS`), oltre ai pulsanti `Salva modifiche`, `Cambia password` ed `Esci dall'account`. **Collegamenti principali:** RF4, US-02, US-04.
 
 - **MU-Fig.5a: Ricerca e filtraggio negozi / MU-Fig.5b: Visualizzazione negozi sulla mappa**
   - `MU-Fig.5a` e `MU-Fig.5b` mostrano rispettivamente l'interfaccia di ricerca dei negozi del territorio (*"Trova un negozio"*, barra *"Cerca negozi, prodotti, indirizzi"*) con l'applicazione di filtri (`Tutti`, `Aperti ora`, `Vicini`, `4.5★+`, elenco negozi con valutazione, recensioni, distanza e stato apertura, e pulsante `Mostra sulla mappa`) e la loro rappresentazione interattiva sulla mappa geografica con anteprima del negozio selezionato (*Negozio 1*, stato apertura e indirizzo). **Collegamenti principali:** RF3, RF9, UC-01, US-03.
@@ -514,11 +526,11 @@ La Traceability Matrix serve a verificare, prima della baseline, i collegamenti 
 
 | RF/RNF | Use Case | User Story | Acceptance Criteria | Mockup | Note |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **RF1** | UC-03, UC-04, UC-07 | US-01, US-02, US-06 | AC-US01-02, AC-US02-03 | MU-Fig.1b, MU-Fig.1c, MU-Fig.2, MU-Fig.3, MU-Fig.16, MU-Fig.25 | Gestione tipologie di account e ruoli |
-| **RF2** | UC-03 | US-01 | AC-US01-01 ...03 | MU-Fig.1b, MU-Fig.3, MU-Fig.25 | Autenticazione e accesso credenziali |
+| **RF1** | UC-03, UC-04, UC-07 | US-01, US-02, US-06 | AC-US01-02, AC-US01-05, AC-US02-03 | MU-Fig.1b, MU-Fig.1c, MU-Fig.2, MU-Fig.3, MU-Fig.16, MU-Fig.25 | Gestione tipologie di account, credenziali separate e ruoli |
+| **RF2** | UC-03 | US-01 | AC-US01-01 ...05 | MU-Fig.1b, MU-Fig.3, MU-Fig.25 | Autenticazione per ruolo, accesso con Google e credenziali |
 | **RF3** | UC-01, UC-02 | US-03, US-04 | AC-US03-01, AC-US04-01 ...02 | MU-Fig.1c, MU-Fig.5a, MU-Fig.7, MU-Fig.8, MU-Fig.9 | Consultazione pubblica e lista spesa locale |
-| **RF4** | UC-04 | US-02 | AC-US02-01 ...03 | MU-Fig.2, MU-Fig.4 | Registrazione e gestione profilo cittadino |
-| **RF5** | UC-07 | US-06 | AC-US06-01 ...03 | MU-Fig.15, MU-Fig.16, MU-Fig.19 | Registrazione e profilo negozio |
+| **RF4** | UC-03, UC-04 | US-01, US-02 | AC-US01-06 ...07, AC-US02-01 ...05 | MU-Fig.2, MU-Fig.4 | Registrazione, verifica email, Google, cambio e recupero password |
+| **RF5** | UC-07 | US-06 | AC-US06-01 ...04 | MU-Fig.15, MU-Fig.16, MU-Fig.19 | Registrazione e profilo negozio |
 | **RF6** | UC-01 | US-03 | AC-US03-01 ...03 | MU-Fig.1a, MU-Fig.6a, MU-Fig.9, MU-Fig.10, MU-Fig.11, MU-Fig.20 | Consultazione catalogo prodotti |
 | **RF7** | UC-05, UC-09 | US-05, US-08 | AC-US05-01 ...02, AC-US08-01 ...03 | MU-Fig.12, MU-Fig.14, MU-Fig.19, MU-Fig.21 | Gestione prenotazioni e ritiri |
 | **RF8** | UC-05 | US-05 | AC-US05-01 ...03 | MU-Fig.12, MU-Fig.13, MU-Fig.14 | Consultazione prenotazioni utente |
@@ -559,6 +571,17 @@ Questa sezione documenta le modifiche significative apportate alla baseline, rip
 | ID | Tipo | Descrizione | Origine | Artefatti impattati | GitHub / Stato |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `CH-EASY-01` | Clarification | La proroga aggiunge 30 giorni alla data di scadenza corrente. | Team review | RF6; UC-11 Richiesta proroga; UC-12 Gestione proroga; AC-USXX-YY; D2-SPEC-XX; TEST-XX | `#47/#52 DONE` |
+
+### Modifiche applicate — epica Gestione accessi e autenticazione
+
+| ID | Tipo | Descrizione | Origine | Artefatti impattati | GitHub / Stato |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `CH-ACC-01` | Clarification | Le tre tipologie di account mantengono credenziali separate; la stessa e-mail può essere usata da cittadino e negozio con password distinte; le superfici di accesso sono separate per ruolo e il ruolo è determinato dalla superficie utilizzata. | Sessione di analisi epica accessi | RF1, RF2, UC-03, US-01, AC-US01-05, MU-Fig.3, MU-Fig.25 | Locale — DONE |
+| `CH-ACC-02` | Requirement Change | Registrazione e accesso tramite identità Google per gli account cittadino; l'email fornita dal provider è considerata verificata. | Sessione di analisi epica accessi | RF2, RF4, UC-03, UC-04, US-01, US-02, AC-US01-04, AC-US02-05, MU-Fig.2, MU-Fig.3 | Locale — DONE |
+| `CH-ACC-03` | Requirement Change | Inclusione del cambio password (con password attuale) e del recupero password tramite link monouso via e-mail; autenticazione con e-mail e password e messaggi di errore che non rivelano quale dato sia errato. | Sessione di analisi epica accessi | RF2, RF4, UC-03, US-01, AC-US01-03, AC-US01-06, AC-US01-07, MU-Fig.4 | Locale — DONE |
+| `CH-ACC-04` | Clarification | Campi obbligatori della registrazione cittadino: nome, cognome, e-mail e password; via, telefono e indirizzo passano alla gestione del profilo; la password è soggetta a validazione di robustezza. | Sessione di analisi epica accessi | RF4, UC-04, US-02, AC-US02-01, AC-US02-02, MU-Fig.2, MU-Fig.4 | Locale — DONE |
+| `CH-ACC-05` | Clarification | L'accesso è abilitato solo dopo la conferma dell'e-mail per gli account con password; è previsto il reinvio del messaggio; per gli account Google la verifica è implicita. | Sessione di analisi epica accessi | UC-04, US-02, AC-US02-04, AC-US02-05 | Locale — DONE |
+| `CH-ACC-06` | Clarification | US-01 include anche l'account operatore, con accesso da una superficie separata e senza registrazione self-service. | Sessione di analisi epica accessi | RF2, US-01, AC-US01-02, AC-US01-05, MU-Fig.25 | Locale — DONE |
 
 ### Regole di gestione del living artifact
 - Dopo la baseline, il D1 è un living artifact. Le modifiche significative devono essere tracciate in GitHub e sottoposte a impact analysis; gli artefatti successivi, il codice e i test vengono indicati come impattati solo se già esistenti.
