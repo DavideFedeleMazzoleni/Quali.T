@@ -115,8 +115,9 @@ perché il contratto attuale contraddice più vincoli dell'epica.
 ## 4. Endpoint coinvolti
 
 Tutti gli endpoint di questa specifica sono **pubblici**: non richiedono
-`Authorization: Bearer`, perché servono proprio a creare l'identità. Sono
-comunque soggetti a rate limiting (vedi `C-12`).
+`Authorization: Bearer`, perché servono proprio a creare l'identità. L'unico
+limite applicativo è il cooldown di reinvio basato su database (§4.4); il rate
+limiting per IP resta a carico dell'infrastruttura (`C-12`, `C-27`).
 
 ### 4.1 Riepilogo
 
@@ -127,9 +128,12 @@ comunque soggetti a rate limiting (vedi `C-12`).
 | `POST` | `/utenti/verifica-email/reinvio` | Nessuna | `202` | `400`, `429`, `500` |
 | `POST` | `/utenti/google` | Nessuna (l'`id_token` è la credenziale) | `201` | `400`, `401`, `409`, `500`, `503` |
 
-Formato errori coerente con le convenzioni esistenti:
-`{ "error": "<messaggio in italiano>" }`. Il formato field-level e i codici
-macchina sono oggetto di decisione (`C-14`).
+Formato errori: `{ "error": "<messaggio in italiano>", "codice": "<CODICE_STABILE>" }`.
+Il campo `codice` è in maiuscolo snake case, stabile e indipendente dalla
+lingua, così il client multilingua può tradurre senza dipendere dal testo
+italiano e i test possono distinguere i casi (`C-14`, `CH-ACC-11`). Nelle
+tabelle seguenti, per brevità, è riportato solo il messaggio: ogni risposta di
+errore include anche il campo `codice`.
 
 ### 4.2 `POST /utenti` — registrazione con password
 
@@ -140,7 +144,7 @@ macchina sono oggetto di decisione (`C-14`).
 | `nome` | string | sì | Trim; 1–100 caratteri; lettere Unicode, spazi, apostrofi e trattini; non solo spazi |
 | `cognome` | string | sì | Come `nome` |
 | `email` | string | sì | Trim + minuscolo; massimo 255 caratteri; forma `locale@dominio.tld` |
-| `password` | string | sì | 8–128 caratteri; almeno una lettera e una cifra; vedi `C-03` |
+| `password` | string | sì | 8–128 caratteri (Unicode e spazi ammessi, nessun trim); **nessun** requisito di composizione; rifiutate le password comuni, quelle compromesse note e quelle uguali a email, nome o cognome; vedi §6.1 e §6.2 |
 
 `conferma_password` non è un campo del contratto API: il confronto è lato
 client (`MU-Fig.2`), salvo diversa decisione (`C-16`).
@@ -422,7 +426,7 @@ non va confuso con i log applicativi (`C-07`).
 | :--- | :--- |
 | `nome`, `cognome` | `trim`; lunghezza 1–100; lettere Unicode, spazi, `'`, `-`; rifiuto di soli spazi |
 | `email` | `trim` + `toLowerCase()`; massimo 255; espressione semplice `^[^\s@]+@[^\s@]+\.[^\s@]+$`; nessuna risoluzione DNS |
-| `password` | Non viene mai trimmata; 8–128 caratteri; almeno una lettera e una cifra; nessun limite di simboli |
+| `password` | Non viene mai trimmata; 8–128 caratteri; nessun requisito di maiuscole, cifre o simboli; rifiuto di password comuni e di password uguali a email/nome/cognome |
 | `id_token` | Stringa non vuota; verifica crittografica prima di qualunque accesso al database |
 
 La validazione restituisce il primo errore incontrato, nell'ordine dei campi
@@ -440,6 +444,13 @@ decisione (`C-14`).
 - Confronto con `crypto.timingSafeEqual`.
 - La password in chiaro non deve mai comparire in risposte, log, messaggi di
   errore o tabelle.
+
+**Standard di riferimento.** La policy segue **OWASP ASVS 5.0 Level 2, V6**:
+minimo 8 caratteri, massimo 128, nessuna regola di composizione, nessuna
+scadenza periodica, blocco delle password comuni/compromesse tramite elenco
+locale (nessuna chiamata di rete), Unicode e spazi ammessi. Le basi normative
+sono GDPR art. 5, 25 e 32 e, ove applicabile, NIS2 (UE) 2022/2555 art. 21
+(`CH-ACC-07`).
 
 I parametri sono una proposta: l'intent richiede che siano documentati, non
 fornisce valori (`C-03`).
@@ -521,16 +532,19 @@ indica gli acceptance criteria coperti.
 - **Then** ricevo `400` con `email valida obbligatoria`
 - **And** nessun account viene creato
 
-### S04 — Password non robusta
+### S04 — Password non conforme alla policy
 **AC:** `AC-US02-02`
 
-- **Given** una password di 7 caratteri, oppure composta solo da lettere,
-  oppure solo da cifre, oppure di 129 caratteri
+- **Given** una password di 7 caratteri, di 129 caratteri, una password comune
+  (es. `password123`), oppure una password uguale all'email o a nome+cognome
 - **When** invio `POST /utenti` con gli altri campi validi
-- **Then** ricevo `400` con un messaggio che descrive il requisito violato
+- **Then** ricevo `400` con `codice` coerente (`PASSWORD_NON_VALIDA` o
+  `PASSWORD_COMUNE`)
 - **And** nessun account viene creato
 
-> La policy esatta è subordinata a `C-03`.
+> La policy non impone lettere, cifre o simboli: `aaaaaaaa` è formalmente
+> valida se non compare nell'elenco delle password comuni. La regola è
+> deliberata e deriva da ASVS 5.0 V6 (`CH-ACC-07`).
 
 ### S05 — Email già usata da un cittadino
 **AC:** `AC-US02-02`
