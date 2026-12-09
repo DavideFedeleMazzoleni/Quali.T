@@ -17,6 +17,9 @@ on:
   push:
     branches: [develop]
 
+# Versioni delle azioni con runtime Node 24 (checkout/setup-node v5,
+# paths-filter v4): le versioni precedenti (v4/v4/v3) girano su Node 20,
+# deprecato da GitHub, e generano un warning per job nei run.
 # permissions minime: pull-requests: read serve a dorny/paths-filter
 # per elencare i file modificati nelle PR via API GitHub.
 permissions:
@@ -30,8 +33,8 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -49,8 +52,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
@@ -69,8 +72,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
