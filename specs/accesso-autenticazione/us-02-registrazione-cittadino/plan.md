@@ -101,14 +101,38 @@ Tutto ─> T-22 documentazione finale
 | P1 | Node.js ≥ 24 e npm | `node -v` | Installare Node 24 LTS |
 | P2 | MariaDB ≥ 11 con servizio attivo | `mariadb --version` | Avviare il servizio |
 | P3 | Utente DB con permesso `CREATE DATABASE` su `qualit_test` | `mariadb -u <user> -p -e "SHOW GRANTS"` | Chiedere le credenziali a chi gestisce l'ambiente; **nessun task backend è eseguibile senza** |
-| P4 | Flutter SDK ≥ 3.24 e Dart ≥ 3.5 | `flutter --version` | Installare Flutter (non presente sulla macchina al momento della stesura) |
+| P4 | Flutter SDK ≥ 3.24 e Dart ≥ 3.5 | `flutter --version` | Installare Flutter SDK stabile e aggiungerlo al PATH utente |
 | P5 | Android SDK / emulatore o Chrome per il target web | `flutter devices` | Usare il target web per i widget test e la verifica manuale |
 | P6 | Progetto Google Cloud con client ID Android/Web | Console Google | Solo per la verifica manuale di Google Sign-In; i test usano token firmati in locale |
 
-> **Nota ambiente.** Sulla macchina di sviluppo `root` senza password e
-> `qualit/qualit` non consentono l'accesso e Docker non è disponibile: P3 va
-> risolto prima di T-03. In assenza di Flutter, i task T-16…T-21 restano
-> bloccati ma non impediscono il rilascio backend.
+### Stato ambiente sulla macchina di sviluppo (aggiornato 2026-12-09)
+
+- **P1 OK** — Node `v24.22.0`, npm `12.2.0`.
+- **P2 OK** — MariaDB `13.0.2`, servizio `MariaDB` attivo (`Automatic`), porta 3306.
+- **P3 RISOLTO** — creati gli utenti `qualit_test@127.0.0.1` e
+  `qualit_test@localhost` con `ALL PRIVILEGES ON qualit_test.*` soltanto.
+  Verifiche superate: login via `127.0.0.1`, `DROP/CREATE DATABASE qualit_test`,
+  `CREATE/INSERT/DROP TABLE` dentro `qualit_test`, isolamento dagli altri DB
+  (`USE banca` → errore 1044). La password (casuale) è solo nel password manager
+  locale: va scritta in `backend/.env.test` (gitignored) durante T-03, mai in
+  repo o in chat. Il database `qualit_test` esiste, vuoto; `test/setup.js` di
+  T-03 lo distruggerà e ricreerà a ogni run, come previsto.
+- **P4 OK** — Flutter `3.50.2` stable / Dart `3.14.2` in
+  `C:\Users\yesal\flutter` (ZIP ufficiale, SHA256 verificato contro
+  `releases_windows.json`); `bin\` è nel PATH utente (verificato da una shell
+  nuova). Eseguiti `flutter config --enable-web` e `flutter precache --web`.
+- **P5 OK sul target web** — `flutter devices` elenca `Edge (web)`; smoke test
+  in una directory temporanea: `flutter create --platforms=web`,
+  `flutter test` verde, `flutter build web --release` riuscito (artefatti
+  temporanei rimossi). Chrome **non** è installato: il tentativo via winget è
+  fallito (nessun installer user-scope; hash mismatch dell'installer
+  machine-scope) — installazione manuale possibile ma non bloccante per il
+  target web. Android SDK/emulatore sono assenti e rimandati (servirebbe un
+  JDK 17 a fianco del JDK 25 presente); `flutter doctor` segnala anche
+  l'assenza di Visual Studio, irrilevante per il target web.
+- **P6 rimandato** — serve solo alla verifica manuale di Google Sign-In;
+  i test usano JWKS firmate in locale.
+- Docker non è disponibile sulla macchina e non è richiesto dai prerequisiti.
 
 ---
 
@@ -698,7 +722,9 @@ errori, e confronto riga per riga con le tabelle della specifica.
 
 ## 8. Fase 4 — App Flutter (`mobile/`)
 
-> **Nota.** Flutter non è installato sulla macchina: T-16…T-21 richiedono P4/P5.
+> **Nota.** Flutter 3.50.2/Dart 3.14.2 è installato (P4 OK) e il target web è
+> disponibile via Edge (P5 OK, §3): T-16…T-21 sono eseguibili su web; il
+> target Android resta rimandato.
 > L'app è "minima": solo registrazione, verifica, reinvio e Google. Nessun
 > login, nessun profilo, nessuna persistenza di sessione. I task sono
 > parallelizzabili dopo T-17.
@@ -963,7 +989,8 @@ errore in arancio `#d57853` con icona. Nessuna immagine: solo forme e testo.
 
 **Stima indicativa** (una persona, senza blocchi infrastrutturali):
 M1 1–1,5 giorni; M2 1,5; M3 1; M4 1; M5 0,5; M6 3–4; M7 0,5. Totale ≈ 9–10
-giorni-uomo. Senza Flutter installato, M6 slitta ma M1–M5 restano rilasciabili.
+giorni-uomo. Flutter è installato dal 2026-12-09 (§3), quindi M6 non è più
+condizionata da P4/P5 sul target web.
 
 ---
 
@@ -987,8 +1014,8 @@ HTTP, più il test mobile corrispondente dove l'AC ha una componente UI.
 
 | # | Rischio | Probabilità | Impatto | Mitigazione |
 | :--- | :--- | :--- | :--- | :--- |
-| R1 | Credenziali MariaDB non disponibili per `qualit_test` | Alta | Blocca M1–M5 | Risolvere P3 prima di iniziare; in alternativa un'istanza dedicata concordata con chi gestisce l'ambiente. **Non** usare `qualit` di sviluppo: i test truncano le tabelle |
-| R2 | Flutter assente sulla macchina | Certa oggi | Blocca M6 | Installare SDK; in alternativa rimandare M6 e rilasciare M1–M5 |
+| R1 | Credenziali MariaDB non disponibili per `qualit_test` | Risolta 2026-12-09 (§3) | Blocca M1–M5 | Utente dedicato `qualit_test` creato e verificato; password solo nel password manager locale, da scrivere in `backend/.env.test` in T-03. **Non** usare `qualit` di sviluppo: i test truncano le tabelle |
+| R2 | Flutter assente sulla macchina | Risolta 2026-12-09 (§3) | Blocca M6 | SDK 3.50.2 installato, target web via Edge verificato; un eventuale target Android richiederà Android SDK + JDK 17 |
 | R3 | `google-auth-library` cambia API tra versioni | Media | M4 | Fissare la major in `package.json`; isolare tutto in `lib/google.js` così il cambio tocca un solo file |
 | R4 | Test concorrenti sullo stesso DB | Media | Flakiness | `--runInBand`, `resetDatabase()` in `beforeEach`, transazioni brevi |
 | R5 | `CHECK` non applicati da versioni vecchie di MariaDB | Bassa | Schema diverso in CI | Verificare `SELECT VERSION()`; documentare il minimo (≥ 10.2) |
