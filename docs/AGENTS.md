@@ -131,6 +131,7 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | Prototipo/schema consolidato | `database/Prototipo_Finale_20261007.sql` |
 | Specifiche per area funzionale | `specs/<area>/` (es. `specs/accesso-autenticazione/`) |
 | Specifica di una singola user story | `specs/<area>/<us-slug>/` (es. `specs/accesso-autenticazione/us-02-registrazione-cittadino/`) |
+| Specifica OpenAPI 3 delle API | `docs/oas3.yaml` |
 | Contesto generico e stack | `README.md` |
 | Codice backend | `backend/src/` |
 
@@ -239,6 +240,10 @@ progettazione o l'artefatto da cui dipende la risposta.
   i requisiti in altri file.
 - Considera `specs/` come punto di partenza per nuove specifiche, una cartella per
   area e una per user story, citando gli ID interessati.
+- La specifica OpenAPI 3 delle API vive in `docs/oas3.yaml` ed è attualmente solo
+  un segnaposto con i metadati. Va compilata da zero, senza derivarla dalle rotte
+  già implementate, perché servirà da riferimento per la review delle rotte
+  esistenti.
 - Segnala esplicitamente le lacune: parti dello stack dichiarate ma assenti,
   specifiche vuote, test non ancora configurati.
 

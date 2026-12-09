@@ -1,0 +1,19 @@
+# Specifica OpenAPI 3 delle API di Quali.T.
+#
+# Questo file è il punto di partenza della specifica: al momento contiene solo
+# i metadati del documento. Rotte, schemi ed esempi saranno ricreati da zero,
+# in modo indipendente dall'implementazione, e useranno questa specifica come
+# riferimento per la review delle rotte già esistenti.
+openapi: 3.0.3
+
+info:
+  title: Quali.T API
+  version: 0.1.0
+  description: >-
+    Specifica OpenAPI 3 delle API backend di Quali.T, l'applicazione per la
+    scoperta e la prenotazione dei prodotti locali nella città di Trento.
+    Il documento è attualmente un segnaposto: le API verranno descritte da zero,
+    senza derivarle dal codice esistente, per poterle confrontare con le rotte
+    già implementate.
+
+paths: {}
