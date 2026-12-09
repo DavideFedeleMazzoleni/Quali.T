@@ -1,16 +1,27 @@
 name: CI
 
 # Quality gate sulle Pull Request verso develop.
-# - backend: npm test (Node 24, mock DB, nessuna MariaDB reale)
-# - frontend: npm run build solo se frontend/package.json esiste
-# Entrambi i job usano path filter sulle PR; su push verso develop
-# vengono eseguiti solo se i relativi path esistono.
+# - backend: npm ci + npm test (Node 24; se lo script test manca, --if-present lo salta)
+# - frontend: npm ci + npm run build
+# Su PR i job partono solo se il path filter rileva modifiche nella
+# rispettiva cartella; su push verso develop partono sempre.
+# Non usare hashFiles() negli `if` a livello di job: e' consentita solo
+# negli step (contesto non disponibile prima del checkout), e un
+# workflow che la usa viene rifiutato da GitHub in startup failure.
+# backend/package.json e frontend/package.json sono versionati, quindi
+# il controllo di esistenza non serve.
 
 on:
   pull_request:
     branches: [develop]
   push:
     branches: [develop]
+
+# permissions minime: pull-requests: read serve a dorny/paths-filter
+# per elencare i file modificati nelle PR via API GitHub.
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
   changes:
@@ -32,10 +43,11 @@ jobs:
   backend:
     name: backend (test)
     needs: changes
-    if: ${{ (needs.changes.outputs.backend == 'true' || github.event_name == 'push') && hashFiles('backend/package.json') != '' }}
+    if: ${{ needs.changes.outputs.backend == 'true' || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     defaults:
-      working-directory: backend
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,10 +63,11 @@ jobs:
   frontend:
     name: frontend (build)
     needs: changes
-    if: ${{ (needs.changes.outputs.frontend == 'true' || github.event_name == 'push') && hashFiles('frontend/package.json') != '' }}
+    if: ${{ needs.changes.outputs.frontend == 'true' || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     defaults:
-      working-directory: frontend
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
