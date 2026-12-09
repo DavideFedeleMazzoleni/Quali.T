@@ -114,7 +114,14 @@ router.post("/", async (req, res, next) => {
       await conn.rollback();
     }
     if (error.code === "ER_DUP_ENTRY" || error.errno === 1062) {
-      return res.status(409).json({ error: "Email gia registrata per un negozio." });
+      const dettaglio = `${error.sqlMessage ?? ""} ${error.message ?? ""}`;
+      if (/uk_negozio_email/i.test(dettaglio)) {
+        return res.status(409).json({ error: "Email gia registrata per un negozio." });
+      }
+      // Indice indirizzo: uk_pos_via_cap (schema) / uk_pos_indirizzo (mock test).
+      if (/uk_pos_indirizzo|uk_pos_via_cap|indirizzo/i.test(dettaglio)) {
+        return res.status(409).json({ error: "Indirizzo gia registrato per un altro negozio." });
+      }
     }
     return next(error);
   } finally {
