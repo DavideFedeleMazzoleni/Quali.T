@@ -102,7 +102,7 @@ const promotions = [
                 <p class="featured-eyebrow">Prodotto più cercato:</p>
                 <div class="featured-product-content">
                     <div class="featured-art" aria-hidden="true">
-                        <img src="../../assets/Demo-img/pere.svg">
+                        <img src="../../assets/Demo-Img/pere.svg">
                     </div>
                     <div class="featured-details">
                         <h2>Confettura di pere</h2>
