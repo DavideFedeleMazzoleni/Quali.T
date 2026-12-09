@@ -186,7 +186,47 @@ Regole pratiche:
 
 ---
 
-## 6. Regole operative per la sessione
+## 6. Template per gli `intent.md`
+
+Ogni area funzionale (epica) in `specs/<area>/` deve avere un file `intent.md`
+che descrive il problema e il risultato atteso prima della stesura delle user
+story. Usare il seguente template, sostituendo i segnaposto e mantenendo l'ordine
+delle sezioni.
+
+```markdown
+# Intent: <titolo dell'epica o dell'area funzionale>
+Autore: <autore>. Stato: <bozza | in revisione | approvato>.
+
+## Problema
+Descrivere la situazione attuale: il bisogno non coperto, le funzionalità o le
+user story già esistenti e la lacuna che l'epica deve colmare.
+
+## Risultato atteso
+Descrivere il comportamento osservabile al completamento dell'epica: cosa deve
+poter fare l'attore, quale stato deve raggiungere il sistema e quali effetti
+sono attesi.
+
+## Attori
+Elencare gli attori coinvolti indicando per ciascuno il ruolo (principale o
+secondario) e la relazione con il sistema.
+
+## Riferimenti
+Elencare gli identificatori esistenti coinvolti (RF, RNF, UC, US, AC, mockup)
+senza ripeterne il contenuto e senza crearne di nuovi.
+
+## Vincoli
+Riportare i limiti che la soluzione deve rispettare: requisiti non funzionali,
+regole di dominio, dipendenze da componenti già realizzati ed elementi
+esplicitamente fuori scope.
+
+## Domande aperte
+Elencare i punti non ancora decisi e, per ciascuno, l'impatto sulla
+progettazione o l'artefatto da cui dipende la risposta.
+```
+
+---
+
+## 7. Regole operative per la sessione
 
 - Prima di implementare, individua gli identificatori coinvolti e verifica la
   riga corrispondente nella traceability matrix.
@@ -204,7 +244,7 @@ Regole pratiche:
 
 ---
 
-## 7. Comandi utili
+## 8. Comandi utili
 
 Dal repository:
 
