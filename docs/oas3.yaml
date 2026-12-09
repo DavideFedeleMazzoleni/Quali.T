@@ -1,19 +1,533 @@
 # Specifica OpenAPI 3 delle API di Quali.T.
 #
-# Questo file è il punto di partenza della specifica: al momento contiene solo
-# i metadati del documento. Rotte, schemi ed esempi saranno ricreati da zero,
-# in modo indipendente dall'implementazione, e useranno questa specifica come
-# riferimento per la review delle rotte già esistenti.
+# Contratto derivato da specs/registrazione-cittadino/spec.md (US-02).
+# Le API sono descritte a partire dalla specifica e non dalle rotte esistenti,
+# così da poter essere usate come riferimento per la review del codice.
 openapi: 3.0.3
 
 info:
   title: Quali.T API
-  version: 0.1.0
+  version: 0.2.0
   description: >-
     Specifica OpenAPI 3 delle API backend di Quali.T, l'applicazione per la
     scoperta e la prenotazione dei prodotti locali nella città di Trento.
-    Il documento è attualmente un segnaposto: le API verranno descritte da zero,
-    senza derivarle dal codice esistente, per poterle confrontare con le rotte
-    già implementate.
+    Questa versione copre la registrazione del cittadino (US-02 / RF4 / UC-04):
+    creazione dell'account con password, verifica dell'email e registrazione
+    tramite identità Google. Tutti gli endpoint descritti sono pubblici e non
+    richiedono un token JWT. I codici di errore usano la forma
+    `{ "error": "..." }` prevista dalle convenzioni del progetto.
 
-paths: {}
+servers:
+  - url: http://localhost:3000
+    description: Backend locale (PORT predefinita 3000)
+
+tags:
+  - name: utenti
+    description: >-
+      Registrazione e verifica dell'account cittadino (US-02 / RF4 / UC-04).
+
+x-specifica: specs/accesso-autenticazione/us-02-registrazione-cittadino/spec.md
+
+paths:
+  /utenti:
+    post:
+      tags:
+        - utenti
+      summary: Registra un nuovo cittadino con password
+      description: >-
+        Crea un account cittadino con nome, cognome, email e password
+        (AC-US02-01, AC-US02-02). L'account nasce in stato `in_attesa` e
+        l'accesso resta bloccato finché l'email non viene confermata
+        (AC-US02-04). Se l'email è già associata a un account negozio la
+        registrazione è comunque consentita (AC-US02-03); se è già associata a
+        un account cittadino viene restituito 409. La password è salvata
+        esclusivamente come hash scrypt e non compare mai nelle risposte.
+      operationId: registraCittadino
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrazioneCittadinoRequest'
+            examples:
+              valido:
+                summary: Registrazione con email da normalizzare
+                value:
+                  nome: Mario
+                  cognome: Rossi
+                  email: Mario.Rossi@Email.IT
+                  password: esempio12345
+      responses:
+        '201':
+          description: >-
+            Account creato in stato `in_attesa`. Non viene emesso alcun JWT e
+            non vengono restituiti hash o token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cittadino'
+              examples:
+                creato:
+                  value:
+                    id_utente: 42
+                    nome: Mario
+                    cognome: Rossi
+                    email: mario.rossi@email.it
+                    stato: in_attesa
+        '400':
+          description: >-
+            Campo obbligatorio mancante, email malformata o password non
+            conforme alla policy (vedi C-03 della specifica).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                nomeMancante:
+                  value:
+                    error: nome obbligatorio
+                emailMalformata:
+                  value:
+                    error: email valida obbligatoria
+                passwordNonConforme:
+                  value:
+                    error: password non conforme alla policy
+        '409':
+          description: >-
+            Esiste già un account cittadino con la stessa email (confronto
+            case-insensitive). L'unicità non si applica agli account negozio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                duplicato:
+                  value:
+                    error: email gia registrata
+        '429':
+          description: >-
+            Troppe richieste di registrazione (rate limiting, vedi C-12 della
+            specifica).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                troppeRichieste:
+                  value:
+                    error: troppe richieste, riprova piu tardi
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                erroreInterno:
+                  value:
+                    error: Errore interno del server
+        '503':
+          description: >-
+            Accodamento dell'email di verifica non riuscito; la transazione è
+            stata annullata e nessun account è stato creato (C-17).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                emailNonDisponibile:
+                  value:
+                    error: servizio email non disponibile
+
+  /utenti/verifica-email:
+    post:
+      tags:
+        - utenti
+      summary: Conferma l'indirizzo email del cittadino
+      description: >-
+        Consuma il token monouso ricevuto via email e porta l'account da
+        `in_attesa` ad `attivo` (AC-US02-04). Il token è l'unica credenziale
+        della richiesta. Token sconosciuto, scaduto e già utilizzato
+        producono lo stesso errore 410, per non rivelare lo stato
+        dell'account.
+      operationId: verificaEmailCittadino
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificaEmailRequest'
+            examples:
+              valido:
+                value:
+                  token: 3f9c2a7e-8b1d-4c6f-9a0e-5d2b7c4e1f80
+      responses:
+        '200':
+          description: Email confermata; l'account è ora attivo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CittadinoVerificato'
+              examples:
+                verificato:
+                  value:
+                    email: mario.rossi@email.it
+                    stato: attivo
+        '400':
+          description: Token assente o non valido come tipo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                tokenMancante:
+                  value:
+                    error: token obbligatorio
+        '410':
+          description: >-
+            Token sconosciuto, scaduto o già utilizzato. Il messaggio è
+            volutamente identico nei tre casi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                nonValido:
+                  value:
+                    error: link di verifica non valido o scaduto
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                erroreInterno:
+                  value:
+                    error: Errore interno del server
+
+  /utenti/verifica-email/reinvio:
+    post:
+      tags:
+        - utenti
+      summary: Reinvia il link di verifica dell'email
+      description: >-
+        Genera un nuovo token e invalida quello eventualmente ancora attivo
+        (AC-US02-04). Per ogni email ben formata la risposta è sempre 202,
+        anche se l'indirizzo non è registrato o è già verificato, per evitare
+        l'enumerazione degli account. Per gli account Google non viene inviato
+        nulla.
+      operationId: reinviaVerificaEmail
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReinvioVerificaRequest'
+            examples:
+              valido:
+                value:
+                  email: mario.rossi@email.it
+      responses:
+        '202':
+          description: >-
+            Richiesta accettata. La risposta non indica se l'account esiste o
+            se l'email è già verificata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessaggioResponse'
+              examples:
+                accettata:
+                  value:
+                    message: >-
+                      Se l'indirizzo e' registrato e non ancora verificato,
+                      riceverai una nuova email.
+        '400':
+          description: Email assente o malformata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                emailMalformata:
+                  value:
+                    error: email valida obbligatoria
+        '429':
+          description: Reinvio troppo frequente (vedi C-12 della specifica).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                troppeRichieste:
+                  value:
+                    error: troppe richieste, riprova piu tardi
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                erroreInterno:
+                  value:
+                    error: Errore interno del server
+
+  /utenti/google:
+    post:
+      tags:
+        - utenti
+      summary: Registra un nuovo cittadino tramite identità Google
+      description: >-
+        Verifica l'`id_token` Google e crea un account cittadino con nome,
+        cognome ed email del provider (AC-US02-05). L'email è considerata già
+        verificata, quindi l'account nasce `attivo` e non viene inviata alcuna
+        email di conferma. Se esiste già un account cittadino, Google o
+        locale, con la stessa email viene restituito 409 senza collegare
+        automaticamente le identità. Se l'email appartiene a un negozio il
+        cittadino viene creato (AC-US02-03).
+      operationId: registraCittadinoGoogle
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrazioneGoogleRequest'
+            examples:
+              valido:
+                value:
+                  id_token: eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMyJ9...
+      responses:
+        '201':
+          description: >-
+            Account cittadino creato e già attivo; nessuna email di verifica
+            viene inviata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cittadino'
+              examples:
+                creato:
+                  value:
+                    id_utente: 43
+                    nome: Giulia
+                    cognome: Bianchi
+                    email: giulia.bianchi@gmail.com
+                    stato: attivo
+        '400':
+          description: id_token assente o non valido come tipo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                tokenMancante:
+                  value:
+                    error: id_token obbligatorio
+        '401':
+          description: >-
+            Identità Google non valida: firma, issuer, audience o scadenza
+            errati, email non verificata, oppure dati anagrafici insufficienti.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                identitaNonValida:
+                  value:
+                    error: identita Google non valida
+                emailNonVerificata:
+                  value:
+                    error: email Google non verificata
+                datiInsufficienti:
+                  value:
+                    error: dati anagrafici Google insufficienti
+        '409':
+          description: >-
+            Esiste già un account cittadino, Google o locale, con la stessa
+            email. Non viene effettuato alcun collegamento automatico.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                duplicato:
+                  value:
+                    error: account gia esistente
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                erroreInterno:
+                  value:
+                    error: Errore interno del server
+        '503':
+          description: Chiavi pubbliche di Google non raggiungibili.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                googleNonDisponibile:
+                  value:
+                    error: servizio Google non disponibile
+
+components:
+  schemas:
+    RegistrazioneCittadinoRequest:
+      type: object
+      description: >-
+        Dati per la registrazione con password. I campi sconosciuti, come
+        l'eventuale conferma password gestita dal client, vengono ignorati.
+      required:
+        - nome
+        - cognome
+        - email
+        - password
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: >-
+            Nome del cittadino; spazi iniziali e finali rimossi. Ammessi
+            lettere Unicode, spazi, apostrofi e trattini.
+        cognome:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Cognome del cittadino, con le stesse regole del nome.
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: >-
+            Email normalizzata con trim e minuscolo prima del salvataggio e
+            del controllo di unicità.
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          writeOnly: true
+          description: >-
+            Password in chiaro solo nella richiesta. Deve contenere almeno una
+            lettera e una cifra; la policy definitiva è oggetto della
+            decisione C-03 della specifica.
+
+    VerificaEmailRequest:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          minLength: 1
+          writeOnly: true
+          description: >-
+            Token monouso ricevuto via email. Nel database è conservato solo
+            il suo hash SHA-256.
+
+    ReinvioVerificaRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: Email dell'account per cui richiedere un nuovo link.
+
+    RegistrazioneGoogleRequest:
+      type: object
+      required:
+        - id_token
+      properties:
+        id_token:
+          type: string
+          minLength: 1
+          writeOnly: true
+          description: >-
+            JWT firmato da Google. Vengono verificati firma, issuer, audience,
+            scadenza ed email_verified.
+
+    Cittadino:
+      type: object
+      description: >-
+        Rappresentazione pubblica dell'account cittadino. Non contiene
+        password, hash, token o JWT.
+      required:
+        - id_utente
+        - nome
+        - cognome
+        - email
+        - stato
+      properties:
+        id_utente:
+          type: integer
+          format: int64
+          minimum: 1
+        nome:
+          type: string
+          maxLength: 100
+        cognome:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        stato:
+          $ref: '#/components/schemas/StatoAccount'
+
+    CittadinoVerificato:
+      type: object
+      required:
+        - email
+        - stato
+      properties:
+        email:
+          type: string
+          format: email
+        stato:
+          $ref: '#/components/schemas/StatoAccount'
+
+    StatoAccount:
+      type: string
+      description: >-
+        Stato dell'account. `in_attesa` indica un account con password non
+        ancora verificato; `attivo` abilita il login; `sospeso` è previsto per
+        US-10 e non ha ancora un flusso applicativo.
+      enum:
+        - in_attesa
+        - attivo
+        - sospeso
+
+    MessaggioResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: Messaggio informativo in italiano.
+
+    Errore:
+      type: object
+      description: >-
+        Formato di errore delle convenzioni esistenti. L'eventuale aggiunta di
+        un codice macchina stabile è oggetto della decisione C-14.
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Messaggio di errore in italiano.
