@@ -276,6 +276,9 @@ npm i -D jest supertest cross-env
 | `backend/test/helpers/db.js` | `resetDatabase()` che trunca `email_outbox`, `token_verifica_email`, `utente`, `negozio` con `SET FOREIGN_KEY_CHECKS=0` |
 | `backend/test/helpers/app.js` | Importa `app` da `src/app.js` e lo restituisce per Supertest (nessun `listen`) |
 | `backend/test/helpers/token.js` | Genera token di verifica deterministici e inserisce righe con date controllate |
+| `backend/test/helpers/config-test.js` | Valida in modo puro la configurazione di test (usata da `setup.js` e dal test #3) |
+| `backend/test/setupAfterEnv.js` | `setupFilesAfterEnv`: registra `beforeEach(resetDatabase)` |
+| `backend/src/db.js` | In `NODE_ENV=test` usa `DB_NAME_TEST` (fallback `DB_NAME`): senza questo, l'ordine di import del pool potrebbe agganciare il DB di sviluppo invece di `qualit_test` |
 | `backend/jest.config.js` | `testEnvironment: "node"`, `globalSetup: "./test/setup.js"`, `setupFilesAfterEnv` per il reset, `testMatch` su `test/**/*.test.js`, nessun transform |
 
 **File da modificare**
