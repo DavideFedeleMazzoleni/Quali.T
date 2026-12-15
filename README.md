@@ -54,9 +54,9 @@ stato cambia per branch** (dettaglio per branch in `AGENTS.md` §2):
 | Ambito | Presente oggi | Solo target (ancora assente) |
 | :--- | :--- | :--- |
 | Backend | Node ≥ 24 (ESM), Express 5, `dotenv`; `mariadb` + `src/` sulle feature; `Dockerfile` singolo | JWT (solo prototipo negoziante su `feature/us-06`), Docker Compose |
-| Frontend mobile | — | Flutter: nessun `mobile/` in nessun branch |
+| Frontend mobile | App minima US-02 in `mobile/` su `feature/us-02` (registrazione, verifica email, Google) | Login/profilo (US-01); verifica su device Android/iOS (target sessione: web, D8) |
 | Frontend web | Vue 3 + Vite in `frontend/` (mock **non collegato** a nessuna API) | Integrazione reale con il backend (sessioni US-02/US-06) |
-| Test | `node --test` solo su `feature/us-06` | Jest/Supertest: harness ratificato (decisione D1, `AGENTS.md` §11), da introdurre nelle sessioni TDD |
+| Test | Jest+Supertest su `feature/us-02` (`backend/test`, DB `qualit_test`); `node --test` su `feature/us-06`; Flutter test in `mobile/test` | Adeguamento `feature/us-06` a Jest (D1) nella sua sessione |
 
 Struttura sulle feature branch: `backend/src/` (`app.js`, `db.js`, `index.js`, un
 router per risorsa in `routes/`), `database/` (`schema.sql`, `seed.sql` — solo
@@ -120,13 +120,32 @@ su `develop`/`main` non esistono script SQL).
 
 Backend (entrypoint `backend/index.js` su `develop`/`main`, `backend/src/index.js`
 sulle feature; porta `PORT`, default 3000). Le variabili `DB_HOST`, `DB_PORT`,
-`DB_USER`, `DB_PASSWORD`, `DB_NAME` vanno impostate in un `.env` locale copiato da
+`DB_USER`, `DB_PASSWORD`, `DB_NAME` (più `GOOGLE_CLIENT_IDS` e
+`REINVIO_ATTESA_SECONDI` per US-02) vanno impostate in un `.env` locale copiato da
 `backend/.env.example` (nel repo stanno solo i nomi, mai valori reali):
 
 ```powershell
 cd backend
 npm ci
 npm start
+```
+
+Database di sviluppo: applicare `database/schema.sql` e poi
+`database/seed.sql` (solo sulle feature; guida in `database/README.md`).
+
+Test backend (feature con suite Jest, es. `feature/us-02`): copiare
+`backend/.env.test.example` in `backend/.env.test` con le credenziali
+dell'utente di test, poi `npm test`. La suite distrugge e ricrea il database
+`qualit_test` a ogni run: non puntarla mai al DB di sviluppo.
+
+App mobile (US-02, `mobile/`):
+
+```powershell
+cd mobile
+flutter pub get
+flutter test
+flutter analyze
+flutter run -d edge --dart-define=API_BASE_URL=http://localhost:3000
 ```
 
 Frontend web (presente su `develop` e sulle feature):

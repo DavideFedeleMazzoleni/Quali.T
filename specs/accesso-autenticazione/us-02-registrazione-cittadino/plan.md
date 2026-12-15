@@ -10,7 +10,7 @@
 | Acceptance criteria | `AC-US02-01` … `AC-US02-05` |
 | Branch di lavoro | `feature/us-02` |
 | Riferimento estetico | `origin/frontend` (prototipo Vue, "Prototipo Frontend") |
-| Stato | Pronto per l'implementazione |
+| Stato | Completato — sessione TDD US-02 (2026-12-15), vedi "Stato di esecuzione" per commit e scostamenti |
 | Data | 2026-12-09 |
 
 > **Perimetro.** Backend, database, contratto OpenAPI, documentazione e una
@@ -1079,6 +1079,60 @@ verificate entrambe.
 | Rate limiting per IP e TLS | Infrastruttura | Deployment (`C-27`) |
 | Unicità cross-tabella `negozio`/`utente` | Volutamente assente | `US-06` deve confermarlo |
 | Riconciliazione con `origin/feture/us-06` | Formato hash e framework di test diversi | Merge di `US-06` |
+
+---
+
+## Stato di esecuzione (sessione TDD US-02, 2026-12-15)
+
+Esecuzione task per task su `feature/us-02`, con `npm test` / `flutter test`
+dopo ogni task, lettura del diff e commit dedicato. Base `42577b1`.
+
+| Task | Esito | Commit |
+| :--- | :--- | :--- |
+| T-01 | ✅ solo i residuali (codici nelle tabelle errori §4, rimozione `429` da `POST /utenti`, esiti §9.2): il resto era gia' recepito nel riallineamento (`CH-ACC-07`…`13`, spec approvata, backlog) | `9074e28` |
+| T-03 | ✅ harness Jest/Supertest, `qualit_test`, CI senza `--if-present` | `072e086` |
+| T-02 | ✅ `lib/errori.js` + handler JSON (`400/404/413/500`) | `fa9e85c` |
+| T-04 | ✅ `schema.sql` a 4 tabelle (utente/token/outbox/negozio) | `75ce8de` |
+| T-06 | ✅ `lib/password.js`, `password-comuni.js` (8 438 voci), `token.js`, `validazione.js` | `766f497` |
+| T-05 | ✅ `seed.sql` con hash + `scripts/genera-hash.mjs` | `d238ebf` |
+| T-07 | ✅ `POST /utenti` transazionale + `lib/outbox.js` | `bfaf9b8` |
+| T-08 | ✅ verifica monouso + reinvio con cooldown da env | `242331f` |
+| T-09 | ✅ `POST /utenti/google` con JWKS locali firmate (D7) | `7303c7c` |
+| T-10 | ✅ `PATCH` pubblici rimossi, regressione `404` | `8d0d4c5` |
+| T-11 | ✅ suite E2E backend (5 flussi) | `e6e9d0c` |
+| T-15 | ✅ `docs/oas3.yaml` riscritto e validato con Redocly (2 warning attesi) | `64d4d84` |
+| T-16 | ✅ scaffold Flutter `mobile/`, tema, ARB it/en/de | `b10bfa9` |
+| T-17 | ✅ `ApiClient` + modelli | `14b95a7` |
+| T-18 | ✅ schermata registrazione + controller | `46435a5` |
+| T-19 | ✅ verifica/reinvio/deep link + intent-filter Android | `61b781a` |
+| T-20 | ✅ Google Sign-In mobile (servizio iniettabile) | `a83c713` |
+| T-21 | ✅ accessibilita' AA, i18n, flusso completo, `integration_test/` taggato `e2e` | `45b6808` |
+| T-22 | ✅ questa sezione + backlog/README/AGENTS | (questo commit) |
+
+**Scostamenti registrati**
+
+1. T-03: aggiunti `src/db.js` (preferenza `DB_NAME_TEST` in `NODE_ENV=test`),
+   `test/helpers/config-test.js` e `test/setupAfterEnv.js` rispetto alla lista
+   file originale; `token.js` helper creato senza dipendere da `lib/token.js`.
+2. T-07 caso 12: outbox non scrivibile simulata con `DROP TABLE email_outbox`
+   (e ripristino schema) invece del mock del modulo ESM — stesso atteso
+   `503` + rollback, integrazione piu' reale.
+3. T-09: `GOOGLE_CLIENT_IDS` assente → `503 SERVIZIO_GOOGLE_NON_DISPONIBILE`
+   (fail-fast del validatore resta testato in unit); verifica JWKS locale via
+   stub di `getFederatedSignonCertsAsync` con firma RS256 reale (v11.4.1).
+4. T-15: enum `codice` = 21 valori (la mappa include anche `NON_TROVATO` e
+   `RICHIESTA_TROPPO_GRANDE`, assenti dall'elenco "18" del plan); nomi schema
+   `RegistrazioneRequest/Response`, `VerificaRequest/Response`, ecc.
+5. Flutter: `google_fonts` v9 restituisce `TextTheme` di `material_ui`
+   (incompatibile) — il tema parte da `ThemeData.light()`; la depreca SDK
+   `flutter/material → material_ui` e' soppressa in `analysis_options.yaml`
+   (tocca anche il codice generato). Target verifica web (D8): Android/iOS su
+   device non eseguiti, `integration_test/` resta opzionale non lanciato
+   nella sessione.
+6. Scenario S15 (login negato prima della conferma): endpoint di US-01,
+   in US-02 e' verificata solo la precondizione (`stato = in_attesa`, nessun
+   JWT emesso); la matrice AC e' coperta comunque da test di integrazione
+   reali su ogni AC-US02-xx.
 
 ---
 

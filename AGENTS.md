@@ -40,13 +40,14 @@ Stato reale per branch (non assumere uniformità; verifica con `git ls-files` e
 | :--- | :--- | :--- | :--- |
 | `main` | Stub `backend/index.js` (Express + dotenv, solo `GET /`) | Assente | Nessuno `database/*.sql`, nessuna `specs/`, nessun `oas3.yaml`; `requirements.md` breve/storico |
 | `develop` | Stesso stub `backend/index.js` | `frontend/` Vue: mock con route business/operatore, **nessuna chiamata API** (auth finta via `localStorage`) | `database/` contiene solo `README.md` (nessuno schema SQL); nessuna `specs/` né `oas3.yaml`. CI v5: build frontend + backend `npm test --if-present` (nessuno script `test`) |
-| `feature/us-02` | `backend/src/` (`app.js`, `db.js`, `routes/utenti.js`: `POST /utenti` + due `PATCH` **non autenticati**, password in chiaro — prototipo da riscrivere nella sessione TDD); Express 5 ESM + `mariadb` + `dotenv`; `Dockerfile` singolo, **nessun compose** | Come `develop` (mock non collegato) | `database/schema.sql` e `seed.sql` solo tabella `utente` (seed con password in chiaro, solo sviluppo); `specs/accesso-autenticazione/` con intent + spec/plan US-02 (**target**, non implementate); `docs/oas3.yaml` descrive il **target US-02**, non le rotte esistenti. JWT, Flutter, test: assenti |
+| `feature/us-02` | **US-02 completata** (sessione TDD 2026-12-15): `backend/src/` con `lib/` (`password.js` scrypt parametrizzati, `token.js`, `validazione.js`, `google.js`, `outbox.js`, `errori.js` con `codice`), `routes/utenti.js` con i soli 4 `POST` US-02 (PATCH rimossi); Express 5 ESM + `mariadb` + `google-auth-library`; test Jest/Supertest (`npm test`, DB `qualit_test`); app Flutter minima in `mobile/` (registrazione/verifica/Google, target web D8); `Dockerfile` singolo, **nessun compose**. JWT: assente (US-01) | Come `develop` (mock non collegato) | `database/schema.sql`/`seed.sql` riscritti: `utente` + `token_verifica_email` + `email_outbox` + `negozio` minimale, hash scrypt nel seed; `specs/accesso-autenticazione/` con intent + spec/plan US-02 implementati; `docs/oas3.yaml` allineato all'implementazione (T-15) |
 | `feature/us-06` | `backend/src/` + `routes/negozi.js`, `src/auth/` (hash scrypt senza parametri codificati; JWT negoziante con ruolo hardcoded), `src/negozi/`; dipendenza `jsonwebtoken`; script `test` = `node --test` (3 file in `backend/test/`) | Come `develop` (mock non collegato) | `database/schema.sql`/`seed.sql` **unificati** (`utente` + `negozio`/`pos`/`pos_neg`/`orario_gior`); `specs/.../us-06-registrazione-negozio/` (target) + copia **più vecchia** di spec/plan US-02 (canonica su `feature/us-02`); `oas3.yaml` copre solo US-02 (sezione `/negozi` assente). Flutter: assente |
 | `origin/frontend` | Assente (layout root pre-integrazione) | Prototipo Vite/Vue storico, storia git non correlata | Solo riferimento estetico: mai base di lavoro, mai merge diretto |
 
-Su nessun branch esistono **oggi** `docker-compose.yml`, app Flutter (`mobile/`
-assente) o Jest/Supertest: sono target dichiarati (A3, `CH-ACC-13`, D1), non
-stato attuale. Non assumere file, configurazioni o dipendenze che non esistono.
+Su nessun branch esiste **oggi** `docker-compose.yml` (target A3). App Flutter
+(`mobile/`) e Jest/Supertest esistono su `feature/us-02` dalla sessione TDD
+US-02; sugli altri branch restano target dichiarati (D1, `CH-ACC-13`). Non
+assumere file, configurazioni o dipendenze che non esistono sul branch attivo.
 
 `main` è uno scheletro storico: la sua documentazione (`README.md`,
 `docs/AGENTS.md`) non è il contesto canonico e non va usata per le sessioni; il
@@ -302,9 +303,12 @@ Variabili d'ambiente backend (con default indicati in `src/db.js` e
 `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
 (+ `JWT_SECRET` solo dove il codice JWT esiste, es. `feature/us-06`).
 
-Test: **solo** `feature/us-06` espone `npm test` (`node --test`). Su
-`feature/us-02`, `develop` e `main` non esiste alcuno script `test` (la CI usa
-`npm test --if-present`): non inventarli senza richiesta esplicita.
+Test: `feature/us-02` espone `npm test` (Jest + Supertest su DB `qualit_test`,
+configurazione in `backend/.env.test`, vedi `.env.test.example`);
+`feature/us-06` espone `npm test` (`node --test`, da adeguare a Jest secondo D1
+nella sua sessione). Su `develop` e `main` non esiste alcuno script `test`:
+non inventarli senza richiesta esplicita. Mobile US-02: `flutter test` +
+`flutter analyze` in `mobile/`.
 
 Frontend web (presente su `develop`, `feature/us-02`, `feature/us-06`):
 
