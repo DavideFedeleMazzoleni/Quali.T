@@ -38,6 +38,7 @@
   "reinvioTitolo": "Bestätigungslink erneut senden",
   "reinvioCorpo": "Gib die bei der Registrierung verwendete E-Mail ein: Wir senden dir einen neuen Bestätigungslink.",
   "inviaReinvio": "Neuen Link senden",
+  "messaggioGenericoReinvio": "Falls die Adresse registriert und noch nicht bestätigt ist, erhältst du eine neue E-Mail.",
   "attesaSecondi": "Warte noch {secondi} Sekunden, bevor du es erneut versuchst",
   "@attesaSecondi": {
     "placeholders": {

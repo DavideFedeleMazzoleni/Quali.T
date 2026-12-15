@@ -295,6 +295,12 @@ abstract class AppLocalizations {
   /// **'Invia nuovo link'**
   String get inviaReinvio;
 
+  /// No description provided for @messaggioGenericoReinvio.
+  ///
+  /// In it, this message translates to:
+  /// **'Se l\'indirizzo è registrato e non ancora verificato, riceverai una nuova email.'**
+  String get messaggioGenericoReinvio;
+
   /// No description provided for @attesaSecondi.
   ///
   /// In it, this message translates to:

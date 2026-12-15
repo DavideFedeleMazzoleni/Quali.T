@@ -38,6 +38,7 @@
   "reinvioTitolo": "Resend verification link",
   "reinvioCorpo": "Enter the email you signed up with: we will send you a new confirmation link.",
   "inviaReinvio": "Send new link",
+  "messaggioGenericoReinvio": "If the address is registered and not yet verified, you will receive a new email.",
   "attesaSecondi": "Wait another {secondi} seconds before trying again",
   "@attesaSecondi": {
     "placeholders": {

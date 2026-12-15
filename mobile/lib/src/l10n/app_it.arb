@@ -38,6 +38,7 @@
   "reinvioTitolo": "Reinvia link di verifica",
   "reinvioCorpo": "Inserisci l'email usata per registrarti: ti invieremo un nuovo link di conferma.",
   "inviaReinvio": "Invia nuovo link",
+  "messaggioGenericoReinvio": "Se l'indirizzo è registrato e non ancora verificato, riceverai una nuova email.",
   "attesaSecondi": "Attendi ancora {secondi} secondi prima di riprovare",
   "@attesaSecondi": {
     "placeholders": {

@@ -20,8 +20,9 @@ class RegistrazionePage extends StatefulWidget {
   final ApiClient apiClient;
   final RegistrazioneController? controller;
 
-  /// Azione "Reinvia email" dalla schermata di successo (T-19); null = disabilitata.
-  final VoidCallback? onReinvia;
+  /// Azione "Reinvia email" dalla schermata di successo (T-19), con l'email
+  /// registrata; null = pulsante disabilitato.
+  final ValueChanged<String>? onReinvia;
 
   /// Slot per il pulsante Google (T-20): null finche' non collegato.
   final Widget? googleButton;
@@ -159,7 +160,9 @@ class _RegistrazionePageState extends State<RegistrazionePage> {
             ),
             const SizedBox(height: DesignToken.spazioL),
             FilledButton(
-              onPressed: widget.onReinvia,
+              onPressed: widget.onReinvia == null
+                  ? null
+                  : () => widget.onReinvia!(emailMostrata),
               child: Text(l10n.reinviaEmail),
             ),
           ],

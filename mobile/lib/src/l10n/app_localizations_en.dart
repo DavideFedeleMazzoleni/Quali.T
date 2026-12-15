@@ -117,6 +117,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviaReinvio => 'Send new link';
 
   @override
+  String get messaggioGenericoReinvio =>
+      'If the address is registered and not yet verified, you will receive a new email.';
+
+  @override
   String attesaSecondi(int secondi) {
     return 'Wait another $secondi seconds before trying again';
   }
