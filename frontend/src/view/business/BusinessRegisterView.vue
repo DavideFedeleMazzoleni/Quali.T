@@ -1,5 +1,4 @@
 <script setup>
-import '../../assets/css/business/register.css'
 import { reactive, ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 const router = useRouter()
@@ -13,11 +12,6 @@ function submit() {
 }
 </script>
 <template>
-
-    <header class="page-heading">
-
-    </header>
-
 
 <main class="wide-auth">
   <a href="/home.html" class="back-home">← Torna alla home</a>
@@ -36,6 +30,6 @@ function submit() {
     <div class="field full"><button class="main-button">Invia registrazione</button></div>
   </form>
   <p v-if="message" role="status">{{ message }}</p>
-  <p>Hai già un account? Accedi</p>
+  <p class="register-hint">Hai già un account? <RouterLink to="/business/login">Accedi</RouterLink></p>
   </main>
 </template>

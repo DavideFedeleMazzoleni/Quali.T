@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "design:check": "node scripts/check-design.mjs"
   },
   "dependencies": {
     "chart.js": "^4.6.2",

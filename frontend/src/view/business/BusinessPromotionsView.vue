@@ -1,5 +1,4 @@
 <script setup>
-import '../../assets/css/business/promotions.css'
 import { reactive, ref } from 'vue'
 const form=reactive({title:'',type:'percentuale',value:'',start:'',end:''}); const offers=ref([{title:'Sconto prodotti stagionali',type:'-15%',end:'30/11/2026'}]); const message=ref('')
 function create(){offers.value.push({title:form.title,type:form.type==='percentuale'?`-${form.value}%`:form.type==='2x1'?'2x1':`€ ${form.value}`,end:form.end});message.value='Promozione aggiunta alla demo.'}

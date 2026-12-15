@@ -45,6 +45,8 @@ Done — è in [`AGENTS.md`](AGENTS.md); i requisiti normativi sono in
 [`docs/requirements.md`](docs/requirements.md): le modifiche significative sono
 registrate come `CH-*` nella sua §8, mai applicate in silenzio.
 
+Per l'interfaccia il flusso aggiunge il gate di design descritto in `AGENTS.md` ?12: prima le decisioni (`DESIGN.md`, `frontend/design/tokens.css`), poi il catalogo componenti (`frontend/design/library.html`), poi il mockup con wireframe, sei domande e approvazione umana in `frontend/design/MOCKUP-REVIEW.md`, infine l'implementazione con verifica locale (lint, `npm run design:check`, screenshot 1280/390 px, WCAG 2.1 AA). I mockup normativi `MU-Fig.15?25` restano in `docs/requirements.md`: gli scostamenti si approvano in `MOCKUP-REVIEW.md` o si registrano come `CH-*`.
+
 ## 3. Architettura e modelli
 
 Lo stack dichiarato a progetto è: backend Node.js/Express/MariaDB/JWT/Docker,
@@ -55,7 +57,7 @@ stato cambia per branch** (dettaglio per branch in `AGENTS.md` §2):
 | :--- | :--- | :--- |
 | Backend | Node ≥ 24 (ESM), Express 5, `dotenv`; `mariadb` + `src/` sulle feature; `Dockerfile` singolo | JWT (solo prototipo negoziante su `feature/us-06`), Docker Compose |
 | Frontend mobile | — | Flutter: nessun `mobile/` in nessun branch |
-| Frontend web | Vue 3 + Vite in `frontend/` (mock **non collegato** a nessuna API) | Integrazione reale con il backend (sessioni US-02/US-06) |
+| Frontend web | Vue 3 + Vite in `frontend/` (mock **non collegato** a nessuna API); design system in `DESIGN.md` + `frontend/design/` (token, library, mockup, verifica) | Integrazione reale con il backend (sessioni US-02/US-06) |
 | Test | `node --test` solo su `feature/us-06` | Jest/Supertest: harness ratificato (decisione D1, `AGENTS.md` §11), da introdurre nelle sessioni TDD |
 
 Struttura sulle feature branch: `backend/src/` (`app.js`, `db.js`, `index.js`, un
@@ -134,15 +136,28 @@ Frontend web (presente su `develop` e sulle feature):
 ```powershell
 cd frontend
 npm ci
-npm run dev     # sviluppo
-npm run build   # build statica (gate CI)
+npm run dev          # sviluppo
+npm run design:check # gate design deterministico (colori, alt, token, catalogo)
+npm run build        # build statica (gate CI)
 ```
+
+Design system (dalla root, senza aggiungere dipendenze):
+
+```powershell
+npx --yes @google/design.md@0.5.0 lint DESIGN.md
+cd frontend
+npm run dev   # catalogo: /design/library.html ? mockup: /design/mockup.html
+```
+
+Con il server di sviluppo attivo, verifiche manuali e screenshot a 1280?720 e
+390?844 con `agent-browser` (output in `frontend/design/verifica/`).
 
 ## 8. Riferimenti
 
 - Requisiti normativi: [`docs/requirements.md`](docs/requirements.md)
   (RF/RNF/UC/US/AC, mockup, traceability, §8 change `CH-*`).
 - Contesto sessioni e decisioni: [`AGENTS.md`](AGENTS.md).
+- Design system: [`DESIGN.md`](DESIGN.md); token, library, mockup e revisione in `frontend/design/` (vedi `frontend/design/MOCKUP-REVIEW.md`).
 - Backlog: [`docs/backlog.md`](docs/backlog.md) (solo feature); contratto API:
   `docs/oas3.yaml` (solo feature); specifiche: `specs/<area>/<us-slug>/`.
 - Repository di riferimento del corso (anno precedente, fonte metodologica non

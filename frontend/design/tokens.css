@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Quali.T — Design tokens
+   Unica fonte di valori grezzi (colori, font, dimensioni, spaziature, raggi,
+   ombre, movimento). Riferimento: DESIGN.md (contratto) e library.html.
+   ========================================================================== */
+
+@font-face {
+    font-family: "Fraunces";
+    src: url("../src/assets/fonts/Fraunces[SOFT,WONK,opsz,wght].woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Fraunces";
+    src: url("../src/assets/fonts/Fraunces-Italic[SOFT,WONK,opsz,wght].woff2") format("woff2");
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../src/assets/fonts/Inter-VariableFont_opsz,wght.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../src/assets/fonts/Inter-Italic-VariableFont_opsz,wght.ttf") format("truetype");
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+
+    /* Colori — ruoli (contrasto verificato in DESIGN.md) */
+    --color-bg: #f4ede7;
+    --color-surface: #fffaf2;
+    --color-surface-raised: #ffffff;
+
+    --color-text: #41513b;
+    --color-text-muted: #55604a;
+
+    --color-primary: #41513b;
+    --color-primary-hover: #33412e;
+    --color-on-primary: #ffffff;
+    --color-secondary: #61734f;
+    --color-on-secondary: #ffffff;
+    --color-secondary-light: #7d8f5f; /* solo decorativo/supporto: mai testo su fondo chiaro */
+
+    --color-accent: #9c4522;
+    --color-accent-hover: #7f3518;
+    --color-on-accent: #ffffff;
+    --color-accent-soft: #fdeee2;
+    --color-accent-decorative: #d57853; /* solo decorativo */
+
+    --color-success: #2f6b3f;
+    --color-on-success: #ffffff;
+    --color-success-soft: #e9eddf;
+
+    --color-warning: #6b5a1e;
+    --color-on-warning: #ffffff;
+    --color-warning-soft: #f3f0e5;
+
+    --color-danger: #9b2c2c;
+    --color-danger-hover: #7f2222;
+    --color-on-danger: #ffffff;
+    --color-danger-soft: #fbe6e3;
+
+    --color-border: rgba(65, 81, 59, 0.16);
+    --color-border-strong: rgba(65, 81, 59, 0.32);
+    --color-focus: #9c4522;
+    --color-overlay: rgba(65, 81, 59, 0.45);
+
+    /* Tipografia */
+    --font-display: "Fraunces", Georgia, serif;
+    --font-body: "Inter", Arial, sans-serif;
+
+    --font-size-display: 3.5rem;
+    --font-size-h1: 2.5rem;
+    --font-size-h2: 1.5rem;
+    --font-size-h3: 0.75rem;
+    --font-size-body: 1rem;
+    --font-size-body-sm: 0.875rem;
+    --font-size-caption: 0.75rem;
+    --font-size-label: 0.875rem;
+    --font-size-metric: 2.25rem;
+
+    --line-height-tight: 1.1;
+    --line-height-heading: 1.25;
+    --line-height-body: 1.6;
+
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    --letter-spacing-tight: -0.02em;
+    --letter-spacing-wide: 0.12em;
+
+    /* Spaziature — scala 4 / 8 / 16 / 24 / 32 / 48 / 64 */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --space-3xl: 64px;
+
+    /* Layout e dimensioni strutturali */
+    --layout-min: 320px;
+    --layout-container: 1210px;
+    --layout-auth: 850px;
+    --layout-auth-card: 480px;
+    --layout-reading: 480px;
+    --layout-hero-image: 470px;
+    --layout-header: 72px;
+    --layout-table-min: 720px;
+    --layout-chart: 178px;
+    --layout-scroll-thumb: 34px;
+    --layout-float-scroll: 65px;
+    --layout-float-thumb: 25px;
+    --layout-logo: 115px;
+    --layout-logo-sm: 105px;
+    --layout-home-logo: 125px;
+    --layout-home-logo-max: 55px;
+    --layout-menu-min: 150px;
+    --layout-card-cover: 230px;
+    --layout-card-copy: 260px;
+    --layout-tablet-image: 220px;
+    --layout-hero-tablet: 380px;
+    --layout-hero-mobile: 320px;
+    --layout-card-min: 220px;
+    --layout-textarea-min: 120px;
+    --layout-discount-col: 135px;
+    --layout-status-min: 88px;
+
+    --border-width: 1px;
+    --border-width-strong: 2px;
+    --border-width-accent: 4px;
+    --focus-width: 3px;
+    --focus-offset: 2px;
+    --scrollbar-width: 5px;
+    --scrollbar-offset: 3px;
+    --control-height: 44px;
+    --control-height-sm: 36px;
+    --control-height-lg: 48px;
+
+    /* Raggi */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 28px;
+    --radius-full: 9999px;
+
+    /* Ombre */
+    --shadow-sm: 0 4px 14px rgba(65, 81, 59, 0.06);
+    --shadow-md: 0 12px 35px rgba(65, 81, 59, 0.09);
+    --shadow-lg: 0 22px 55px rgba(65, 81, 59, 0.13);
+    --shadow-focus: 0 0 0 4px rgba(156, 69, 34, 0.2);
+
+    /* Movimento */
+    --transition-fast: 150ms ease-out;
+    --transition-base: 250ms cubic-bezier(0.2, 0.7, 0.3, 1);
+    --transition-slow: 350ms cubic-bezier(0.2, 0.7, 0.3, 1);
+
+    /* Alias legacy — solo per la migrazione in corso; non usare nel nuovo codice */
+    --green-dark: var(--color-primary);
+    --green: var(--color-secondary);
+    --green-light: var(--color-secondary-light);
+    --green-pale: var(--color-success-soft);
+    --cream: var(--color-bg);
+    --cream-light: var(--color-surface);
+    --white: var(--color-surface-raised);
+    --orange: var(--color-accent);
+    --orange-light: var(--color-accent-decorative);
+    --orange-pale: var(--color-accent-soft);
+    --text: var(--color-text);
+    --muted: var(--color-text-muted);
+    --border: var(--color-border);
+    --font-title: var(--font-display);
+    --font-size-md: var(--font-size-body);
+    --header-height: var(--layout-header);
+    --space-2: var(--space-sm);
+    --container: var(--layout-container);
+    --transition: var(--transition-base);
+}

@@ -1,5 +1,4 @@
 <script setup>
-import '../../assets/css/operator/shop-moderation.css'
 import { ref } from 'vue'
 const reports=ref([
 {id:'NEG-041',shop:'Orto di Casa',reason:'Recensione contestata',date:'19/11/2026',status:'Da esaminare',detail:'Segnalazione relativa a una recensione critica e alla gestione di uno sconto.'},
