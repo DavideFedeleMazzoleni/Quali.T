@@ -6,12 +6,12 @@ La colonna **Stato** riporta lo stato di completamento.
 
 | Stato | Priorità | ID | User Story | SP | Riferimenti | Dipende da | Sprint |
 | :---: | :---: | :--- | :--- | :---: | :--- | :--- | :--- |
-| Da fare | 1 | US-01 | Accesso e autenticazione utenti e negozianti | 3 | RF1, RF2; UC-03 | US-02, US-06 | Sprint 1 |
-| In corso | 1 | US-02 | Registrazione nuovo cittadino | 5 | RF1, RF4; UC-04 | - | Sprint 1 |
+| Da fare | 1 | US-01 | Accesso e autenticazione utenti e negozianti | 3 | RF1, RF2, RF4; UC-03 | US-02, US-06 | Sprint 1 |
+| In corso | 1 | US-02 | Registrazione nuovo cittadino | 5 | RF1, RF4; UC-04; Issue #1 | - | Sprint 1 |
 | Da fare | 1 | US-03 | Ricerca e consultazione prodotti e negozi | 8 | RF3, RF6, RF9; UC-01 | - | Sprint 2 |
 | Da fare | 2 | US-04 | Gestione della lista spesa locale ed accesso offline | 2 | RF3, RF13; UC-02 | US-01 | Sprint 3 |
 | Da fare | 3 | US-05 | Prenotazione prodotti | 3 | RF7, RF8, RF15; UC-05, UC-10 | US-03 | Sprint 3 |
-| Da fare | 1 | US-06 | Registrazione e gestione del profilo negozio | 5 | RF1, RF5; UC-07 | - | Sprint 1 |
+| In corso | 1 | US-06 | Registrazione e gestione del profilo negozio | 5 | RF1, RF5; UC-07; Issue #2 | - | Sprint 1 |
 | Da fare | 1 | US-07 | Gestione catalogo prodotti, categorie e promozioni | 5 | RF10, RF11, RF12; UC-08 | US-06 | Sprint 2 |
 | Da fare | 3 | US-08 | Gestione prenotazioni e conferma ritiri | 3 | RF7, RF14; UC-09 | US-06 | Sprint 3 |
 | Da fare | 3 | US-09 | Valutazione ed eventuale segnalazione del negozio | 3 | RF14; UC-06 | US-01 | Sprint 3 |
