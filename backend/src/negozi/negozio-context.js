@@ -6,7 +6,7 @@ export async function attachNegozioContext(req, res, next) {
   try {
     conn = await pool.getConnection();
     const rows = await conn.query(
-      `SELECT id_negozio, nome, email, telefono, tipo
+      `SELECT id_negozio, nome, email, telefono, tipo, stato_account
        FROM negozio
        WHERE id_negozio = ?`,
       [req.auth.idNegozio],
