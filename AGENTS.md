@@ -370,3 +370,18 @@ improvvisando codice in sessione: vanno ratificate dal team (indicativamente
 | A1 | Harness test backend: Jest + Supertest (pianificato) vs `node:test` (usato su `feature/us-06`) | Plan US-02 Q9/T-03; `backend/package.json` di `feature/us-06`; DoD intent epica | Vale la decisione scritta nel plan della US in lavorazione; l'altro branch si adegua nella sua sessione |
 | A2 | Formato hash password: `scrypt$16384$8$1$salt$key` (parametri codificati) vs `scrypt$salt$key` (default Node impliciti) | Plan US-02 Q2/T-06; `backend/src/auth/password.js` su `feature/us-06` | Idem A1. Nessun dato reale: se il team sceglie il formato codificato, nessun vincolo di migrazione |
 | A3 | `docker-compose.yml` dichiarato in stack ma assente su tutti i branch | `README.md` (stack target) | Finché non viene aggiunto (sessione dedicata), lo stack va letto come "target": vedi §2 |
+
+### Esiti ratificati (sessione di riallineamento SDD, 2026-12-15)
+
+Decisioni assunte dal team in sede di approvazione del piano di riallineamento.
+Valgono come default per le sessioni TDD successive; una modifica richiede una
+nuova decisione registrata qui o come `CH-*` in `docs/requirements.md` §8.
+
+| ID | Decisione ratificata |
+| :--- | :--- |
+| D1 (= A1) | Harness test backend **Jest + Supertest** per tutte le US. `feature/us-06`, che usa `node:test`, si adegua nella sua sessione TDD. |
+| D2 (= A2) | Formato hash password `scrypt$16384$8$1$<salt>$<hash>` con parametri codificati (plan US-02 Q2/T-06). |
+| D3 | L'agente può eseguire commit e aprire la PR verso `develop` con `gh` (se installato e autenticato); **il merge resta sempre umano**, con approvazione di un altro membro (§7). |
+| D4 | Sprint Backlog in doppia forma leggera: milestone GitHub «Sprint 1» come indice delle Issue dello sprint + `docs/backlog.md` come documento di progetto (D2). |
+| D5 | GitFlow ridotto: le PR si chiudono su `develop`; `main` resta ramo storico senza deploy finché non viene aperto uno sprint dedicato. La variante è dichiarata nel `README.md` §6 (Git Workflow) e va riportata nel D2. |
+| D6 | Naming dei nuovi branch: `feature/us-NN-slug` (allineato al template PR). I branch esistenti `feature/us-02` e `feature/us-06` non vengono rinominati. |

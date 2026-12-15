@@ -329,7 +329,7 @@ Come cittadino, negoziante o operatore registrato, voglio autenticarmi tramite l
   - `AC-US01-07`: L'utente che ha smarrito la password può reimpostarla tramite un link monouso inviato all'indirizzo email associato.
 
 ### US-02 — Collegamenti: RF1, RF4; UC-04
-**Registrazione nuovo cittadino**
+**Registrazione nuovo cittadino** — Issue GitHub: #1 (milestone Sprint 1)
 Come nuovo cittadino, voglio registrarmi fornendo i miei dati personali ed email, per poter attivare un profilo e prenotare i prodotti dei negozi locali.
 - **Criteri di accettazione:**
   - `AC-US02-01`: L'utente compila il modulo con nome, cognome, email e password.
@@ -363,7 +363,7 @@ Come cittadino registrato, voglio inviare la prenotazione dei prodotti seleziona
   - `AC-US05-03`: Se il cittadino è stato bandito dal prenotare prodotti a causa di mancati ritiri precedenti, la prenotazione viene bloccata.
 
 ### US-06 — Collegamenti: RF1, RF5; UC-07
-**Registrazione e gestione del profilo negozio**
+**Registrazione e gestione del profilo negozio** — Issue GitHub: #2 (milestone Sprint 1)
 Come negoziante, voglio registrare la mia attività commerciale con i dati identificativi e l'indirizzo esatto, per renderla visibile ai cittadini sulla mappa.
 - **Criteri di accettazione:**
   - `AC-US06-01`: Il negoziante inserisce denominazione, indirizzo completo (via e civico), orari di apertura e recapiti.
@@ -582,6 +582,13 @@ Questa sezione documenta le modifiche significative apportate alla baseline, rip
 | `CH-ACC-04` | Clarification | Campi obbligatori della registrazione cittadino: nome, cognome, e-mail e password; via, telefono e indirizzo passano alla gestione del profilo; la password è soggetta a validazione di robustezza. | Sessione di analisi epica accessi | RF4, UC-04, US-02, AC-US02-01, AC-US02-02, MU-Fig.2, MU-Fig.4 | Locale — DONE |
 | `CH-ACC-05` | Clarification | L'accesso è abilitato solo dopo la conferma dell'e-mail per gli account con password; è previsto il reinvio del messaggio; per gli account Google la verifica è implicita. | Sessione di analisi epica accessi | UC-04, US-02, AC-US02-04, AC-US02-05 | Locale — DONE |
 | `CH-ACC-06` | Clarification | US-01 include anche l'account operatore, con accesso da una superficie separata e senza registrazione self-service. | Sessione di analisi epica accessi | RF2, US-01, AC-US01-02, AC-US01-05, MU-Fig.25 | Locale — DONE |
+| `CH-ACC-07` | Clarification | Policy password allineata a OWASP ASVS 5.0 Level 2 (V6): min 8, max 128 caratteri, nessuna regola di composizione, rifiuto delle password comuni/compromesse; basi normative GDPR art. 5/25/32 e, ove applicabile, NIS2 art. 21. | Sessione di analisi epica accessi (decisioni Q2 del plan US-02) | RF2, RF4, UC-03, UC-04, US-01, US-02, AC-US01-06, AC-US02-02 | #1 · Locale — DONE |
+| `CH-ACC-08` | Clarification | Reinvio dell'email di verifica con cooldown di 60 s per email (`429` oltre soglia); risposta `202` generica anche per email sconosciute o già verificate. | Decisioni Q10 del plan US-02 | UC-04, US-02, AC-US02-04 | #1 · Locale — DONE |
+| `CH-ACC-09` | Clarification | Stato account modellato come enum `in_attesa`/`attivo`/`sospeso`: le registrazioni con password nascono `in_attesa`, quelle Google `attivo`; nessun flusso di sospensione in questa epica (solo predisposizione per US-10). | Decisioni Q3 del plan US-02 (domanda aperta 4 dell'intent) | RF2, RF4, UC-03, UC-04, US-01, US-02, AC-US02-04, AC-US02-05 | #1 · Locale — DONE |
+| `CH-ACC-10` | Clarification | Email di verifica solo simulata in sviluppo (outbox): token in chiaro solo nel corpo email, mai loggato né restituito in API; verifica tramite `POST` con token nel body e deep link `qualit://verifica-email`; nessun endpoint di debug. | Decisioni Q5 del plan US-02 | UC-04, US-02, AC-US02-04, RNF5, RNF12 | #1 · Locale — DONE |
+| `CH-ACC-11` | Clarification | Formato errori esteso con campo `codice` stabile (maiuscolo snake case) accanto a `error`, per consentire localizzazione lato client e test stabili su status+codice. | Decisioni Q7 del plan US-02 (concern C-14 della spec) | RF4, UC-04, US-02, RNF8 | #1 · Locale — DONE |
+| `CH-ACC-12` | Requirement Change | Nel contratto API il campo è `password` (la colonna DB resta `pw` con hash); i `PATCH /utenti` pubblici esistenti vengono rimossi perché scrivono password in chiaro senza autenticazione. | Decisioni Q4 del plan US-02 | RF4, UC-04, US-01, US-02, AC-US01-06 | #1 · Locale — DONE |
+| `CH-ACC-13` | Clarification | Perimetro US-02 include un'app Flutter minima in `mobile/` (registrazione e verifica email) con estetica derivata da `origin/frontend`; login/JWT restano in US-01. | Decisioni Q1 del plan US-02 | RF4, UC-04, US-02, MU-Fig.2 | #1 · Locale — DONE |
 
 ### Regole di gestione del living artifact
 - Dopo la baseline, il D1 è un living artifact. Le modifiche significative devono essere tracciate in GitHub e sottoposte a impact analysis; gli artefatti successivi, il codice e i test vengono indicati come impattati solo se già esistenti.

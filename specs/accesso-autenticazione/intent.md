@@ -1,5 +1,5 @@
 # Intent: Gestione accessi e autenticazione
-Autore: Team Quali.T. Stato: bozza.
+Autore: Team Quali.T. Stato: approvato (sessione di riallineamento SDD, 2026-12-15; decisioni Q1–Q12 del plan US-02 registrate come `CH-ACC-07`…`CH-ACC-13` in `docs/requirements.md` §8).
 
 ## Problema
 
