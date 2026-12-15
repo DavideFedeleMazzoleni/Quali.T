@@ -2,6 +2,8 @@ name: CI
 
 # Quality gate sulle Pull Request verso develop e sui push dei branch feature/**.
 # - backend: npm ci + npm test (Node 24; se lo script test manca, --if-present lo salta)
+#   con un servizio MariaDB di test: quando T-03 introduce la suite DB-backed,
+#   la CI ha gia' il database `qualit_test` e le variabili DB_* necessarie.
 # - frontend: npm ci + npm run build
 # Su PR i job partono solo se il path filter rileva modifiche nella
 # rispettiva cartella; su push (develop e feature/**) partono sempre.
@@ -51,6 +53,24 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    # Database di test per la suite DB-backed (T-03). Con lo script `test`
+    # ancora assente, `npm test --if-present` non lo usa: il servizio parte
+    # ma resta inutilizzato finche' la suite non esiste.
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_DATABASE: qualit_test
+          MARIADB_USER: qualit_test
+          MARIADB_PASSWORD: qualit_test
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -62,6 +82,13 @@ jobs:
       - run: npm test --if-present
         env:
           JWT_SECRET: ci-test-secret
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_USER: qualit_test
+          DB_PASSWORD: qualit_test
+          DB_NAME_TEST: qualit_test
+          REINVIO_ATTESA_SECONDI: '60'
+          GOOGLE_CLIENT_IDS: test-client-id
 
   frontend:
     name: frontend (build)
