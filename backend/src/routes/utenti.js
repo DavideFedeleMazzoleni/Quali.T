@@ -3,8 +3,12 @@ import pool from "../db.js";
 import { inviaErrore } from "../lib/errori.js";
 import { accodaVerificaEmail } from "../lib/outbox.js";
 import { hashPassword } from "../lib/password.js";
-import { generaToken } from "../lib/token.js";
-import { validaRegistrazione } from "../lib/validazione.js";
+import { generaToken, hashToken } from "../lib/token.js";
+import {
+  normalizzaEmail,
+  validaEmail,
+  validaRegistrazione,
+} from "../lib/validazione.js";
 
 const router = Router();
 
@@ -90,6 +94,168 @@ router.post("/", async (req, res) => {
       return inviaErrore(res, "SERVIZIO_EMAIL_NON_DISPONIBILE");
     }
     console.error("POST /utenti errore", err?.code ?? err?.errno ?? "sconosciuto");
+    return inviaErrore(res, "ERRORE_INTERNO");
+  } finally {
+    if (conn) conn.release();
+  }
+});
+
+// US-02 / CH-ACC-08: finestra di cooldown reinvio da env, fallback 60s.
+function leggiAttesaReinvioSecondi() {
+  const raw = process.env.REINVIO_ATTESA_SECONDI;
+  if (raw === undefined || String(raw).trim() === "") return 60;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) return 60;
+  return Math.floor(n);
+}
+
+const MESSAGGIO_REINVIO =
+  "Se l'indirizzo e' registrato e non ancora verificato, riceverai una nuova email.";
+
+// US-02 / RF4 / UC-04: conferma email con token monouso (AC-US02-04, S09-S12).
+router.post("/verifica-email", async (req, res) => {
+  const token = req.body?.token;
+  if (typeof token !== "string" || token === "") {
+    return inviaErrore(res, "TOKEN_OBBLIGATORIO");
+  }
+
+  let conn;
+  let inTransazione = false;
+  try {
+    conn = await pool.getConnection();
+    await conn.beginTransaction();
+    inTransazione = true;
+
+    const righe = await conn.query(
+      "SELECT t.id_token, t.data_utilizzo, t.data_scadenza, u.id_utente AS fk_utente, u.email " +
+        "FROM token_verifica_email t JOIN utente u ON u.id_utente = t.fk_utente " +
+        "WHERE t.token_hash = ? FOR UPDATE",
+      [hashToken(token)],
+    );
+    const riga = Array.isArray(righe) ? righe[0] : null;
+    const scaduto =
+      !riga || new Date(riga.data_scadenza).getTime() <= Date.now();
+
+    if (!riga || riga.data_utilizzo != null || scaduto) {
+      await conn.rollback();
+      inTransazione = false;
+      // Stesso messaggio per ignoto, scaduto e gia' usato (spec §4.3).
+      return inviaErrore(res, "LINK_NON_VALIDO");
+    }
+
+    await conn.query(
+      "UPDATE token_verifica_email SET data_utilizzo = NOW() WHERE id_token = ?",
+      [riga.id_token],
+    );
+    await conn.query(
+      "UPDATE utente SET stato = 'attivo', data_verifica_email = NOW() WHERE id_utente = ?",
+      [riga.fk_utente],
+    );
+    await conn.commit();
+    inTransazione = false;
+
+    return res.status(200).json({ email: riga.email, stato: "attivo" });
+  } catch (err) {
+    if (conn && inTransazione) {
+      try {
+        await conn.rollback();
+      } catch {
+        // Rilascio in finally.
+      }
+    }
+    console.error("POST /utenti/verifica-email errore", err?.code ?? err?.errno ?? "sconosciuto");
+    return inviaErrore(res, "ERRORE_INTERNO");
+  } finally {
+    if (conn) conn.release();
+  }
+});
+
+// US-02 / RF4 / UC-04: reinvio link di verifica con cooldown (AC-US02-04, S13-S14).
+router.post("/verifica-email/reinvio", async (req, res) => {
+  const emailRaw = req.body?.email;
+  if (typeof emailRaw !== "string") {
+    return inviaErrore(res, "CAMPO_OBBLIGATORIO", { error: "email obbligatoria" });
+  }
+  const email = normalizzaEmail(emailRaw);
+  if (!validaEmail(email)) {
+    return inviaErrore(res, "EMAIL_NON_VALIDA");
+  }
+
+  const rispostaGenerica = () => res.status(202).json({ message: MESSAGGIO_REINVIO });
+
+  let conn;
+  let inTransazione = false;
+  try {
+    conn = await pool.getConnection();
+    await conn.beginTransaction();
+    inTransazione = true;
+
+    const righe = await conn.query(
+      "SELECT id_utente, stato, pw, google_sub FROM utente WHERE email = ? FOR UPDATE",
+      [email],
+    );
+    const utente = Array.isArray(righe) ? righe[0] : null;
+
+    // Email sconosciuta, account attivo o solo Google: 202 generico, nessuna scrittura.
+    if (!utente || utente.stato !== "in_attesa" || (utente.google_sub && !utente.pw)) {
+      await conn.rollback();
+      inTransazione = false;
+      return rispostaGenerica();
+    }
+
+    const attesa = leggiAttesaReinvioSecondi();
+    if (attesa > 0) {
+      const ultimi = await conn.query(
+        "SELECT data_creazione FROM token_verifica_email WHERE fk_utente = ? " +
+          "ORDER BY id_token DESC LIMIT 1",
+        [utente.id_utente],
+      );
+      const ultimo = Array.isArray(ultimi) ? ultimi[0] : null;
+      if (ultimo && Date.now() - new Date(ultimo.data_creazione).getTime() < attesa * 1000) {
+        await conn.rollback();
+        inTransazione = false;
+        return inviaErrore(res, "TROPPE_RICHIESTE");
+      }
+    }
+
+    await conn.query(
+      "UPDATE token_verifica_email SET data_utilizzo = NOW() " +
+        "WHERE fk_utente = ? AND data_utilizzo IS NULL",
+      [utente.id_utente],
+    );
+    const token = generaToken();
+    await conn.query(
+      "INSERT INTO token_verifica_email (fk_utente, token_hash, data_creazione, data_scadenza) " +
+        "VALUES (?, ?, NOW(), DATE_ADD(NOW(), INTERVAL 24 HOUR))",
+      [utente.id_utente, token.hash],
+    );
+
+    try {
+      await accodaVerificaEmail(conn, {
+        utente: { id_utente: utente.id_utente, email },
+        token,
+      });
+    } catch (errOutbox) {
+      errOutbox.tipo = "outbox";
+      throw errOutbox;
+    }
+
+    await conn.commit();
+    inTransazione = false;
+    return rispostaGenerica();
+  } catch (err) {
+    if (conn && inTransazione) {
+      try {
+        await conn.rollback();
+      } catch {
+        // Rilascio in finally.
+      }
+    }
+    if (err?.tipo === "outbox") {
+      console.error("POST /utenti/verifica-email/reinvio errore outbox", err.code ?? err.errno ?? "sconosciuto");
+      return inviaErrore(res, "SERVIZIO_EMAIL_NON_DISPONIBILE");
+    }
+    console.error("POST /utenti/verifica-email/reinvio errore", err?.code ?? err?.errno ?? "sconosciuto");
     return inviaErrore(res, "ERRORE_INTERNO");
   } finally {
     if (conn) conn.release();
