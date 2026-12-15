@@ -1,0 +1,55 @@
+{
+  "@@locale": "it",
+  "appTitle": "Quali.T",
+  "creaProfilo": "Crea il tuo profilo",
+  "nome": "Nome",
+  "cognome": "Cognome",
+  "email": "Email",
+  "password": "Password",
+  "confermaPassword": "Conferma password",
+  "registrati": "Registrati",
+  "haiGiaAccount": "Hai già un account?",
+  "campoObbligatorio": "Campo obbligatorio",
+  "nomeNonValido": "Nome non valido",
+  "cognomeNonValido": "Cognome non valido",
+  "emailNonValida": "Inserisci un indirizzo email valido",
+  "passwordNonValida": "La password deve avere da 8 a 128 caratteri",
+  "passwordComune": "Password troppo comune, scegline un'altra",
+  "confermaDiversa": "Le password non coincidono",
+  "emailGiaRegistrata": "Questa email è già registrata",
+  "emailGiaRegistrataAiuto": "Prova ad accedere oppure recupera la password.",
+  "controllaEmailTitolo": "Controlla la tua email",
+  "controllaEmailCorpo": "Abbiamo inviato un link di verifica a {email}. Aprirlo per attivare il tuo account.",
+  "@controllaEmailCorpo": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "reinviaEmail": "Reinvia email",
+  "verificaInCorso": "Verifica in corso…",
+  "verificaSuccessoTitolo": "Email confermata",
+  "verificaSuccessoCorpo": "Il tuo account è attivo. Ora puoi accedere.",
+  "linkNonValidoTitolo": "Link non valido o scaduto",
+  "linkNonValidoCorpo": "Questo link non funziona più: potrebbe essere scaduto o già usato.",
+  "richiediNuovoLink": "Richiedi un nuovo link",
+  "erroreRete": "Problema di connessione. Controlla la rete e riprova.",
+  "richiestaScaduta": "La richiesta ha impiegato troppo tempo. Riprova.",
+  "riprova": "Riprova",
+  "reinvioTitolo": "Reinvia link di verifica",
+  "reinvioCorpo": "Inserisci l'email usata per registrarti: ti invieremo un nuovo link di conferma.",
+  "inviaReinvio": "Invia nuovo link",
+  "attesaSecondi": "Attendi ancora {secondi} secondi prima di riprovare",
+  "@attesaSecondi": {
+    "placeholders": {
+      "secondi": { "type": "int" }
+    }
+  },
+  "troppeRichieste": "Troppe richieste: riprova più tardi.",
+  "googleRegistrati": "Registrati con Google",
+  "googleImpossibile": "Impossibile completare la registrazione con Google. Riprova.",
+  "accountGiaEsistente": "Esiste già un account con questa email. Accedi invece di registrarti.",
+  "servizioGoogleNonDisponibile": "Servizio Google non disponibile. Riprova tra poco.",
+  "googleSuccessoTitolo": "Account attivo",
+  "googleSuccessoCorpo": "La tua email è già verificata tramite Google. Ora puoi accedere.",
+  "erroreGenerico": "Si è verificato un errore imprevisto. Riprova."
+}

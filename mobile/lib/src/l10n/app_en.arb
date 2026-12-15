@@ -1,0 +1,55 @@
+{
+  "@@locale": "en",
+  "appTitle": "Quali.T",
+  "creaProfilo": "Create your profile",
+  "nome": "First name",
+  "cognome": "Last name",
+  "email": "Email",
+  "password": "Password",
+  "confermaPassword": "Confirm password",
+  "registrati": "Sign up",
+  "haiGiaAccount": "Already have an account?",
+  "campoObbligatorio": "Required field",
+  "nomeNonValido": "Invalid first name",
+  "cognomeNonValido": "Invalid last name",
+  "emailNonValida": "Enter a valid email address",
+  "passwordNonValida": "Password must be 8 to 128 characters long",
+  "passwordComune": "This password is too common, please choose another",
+  "confermaDiversa": "Passwords do not match",
+  "emailGiaRegistrata": "This email is already registered",
+  "emailGiaRegistrataAiuto": "Try signing in or recover your password.",
+  "controllaEmailTitolo": "Check your email",
+  "controllaEmailCorpo": "We sent a verification link to {email}. Open it to activate your account.",
+  "@controllaEmailCorpo": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "reinviaEmail": "Resend email",
+  "verificaInCorso": "Verifying…",
+  "verificaSuccessoTitolo": "Email confirmed",
+  "verificaSuccessoCorpo": "Your account is active. You can now sign in.",
+  "linkNonValidoTitolo": "Link invalid or expired",
+  "linkNonValidoCorpo": "This link no longer works: it may have expired or already been used.",
+  "richiediNuovoLink": "Request a new link",
+  "erroreRete": "Connection problem. Check your network and try again.",
+  "richiestaScaduta": "The request took too long. Please try again.",
+  "riprova": "Try again",
+  "reinvioTitolo": "Resend verification link",
+  "reinvioCorpo": "Enter the email you signed up with: we will send you a new confirmation link.",
+  "inviaReinvio": "Send new link",
+  "attesaSecondi": "Wait another {secondi} seconds before trying again",
+  "@attesaSecondi": {
+    "placeholders": {
+      "secondi": { "type": "int" }
+    }
+  },
+  "troppeRichieste": "Too many requests: please try again later.",
+  "googleRegistrati": "Sign up with Google",
+  "googleImpossibile": "Could not complete Google sign-up. Please try again.",
+  "accountGiaEsistente": "An account with this email already exists. Sign in instead.",
+  "servizioGoogleNonDisponibile": "Google service unavailable. Please try again soon.",
+  "googleSuccessoTitolo": "Account active",
+  "googleSuccessoCorpo": "Your email is already verified through Google. You can now sign in.",
+  "erroreGenerico": "An unexpected error occurred. Please try again."
+}
