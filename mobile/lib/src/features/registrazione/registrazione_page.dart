@@ -1,4 +1,4 @@
-// US-02 / T-18: schermata di registrazione (MU-Fig.2) — nome, cognome, email,
+// US-02 / T-18: schermata di registrazione (MU-Fig.2) â€” nome, cognome, email,
 // password e conferma. Successo: "controlla la tua email" con pulsante reinvio
 // (collegato alla sheet nel T-19 tramite onReinvia).
 import 'package:flutter/material.dart';
@@ -89,7 +89,7 @@ class _RegistrazionePageState extends State<RegistrazionePage> {
           alignment: Alignment.centerLeft,
           child: Text(
             messaggioPerCodiceErrore(l10n, codice),
-            style: const TextStyle(color: DesignToken.arancio),
+            style: const TextStyle(color: DesignToken.erroreTesto),
           ),
         ),
       ),
@@ -119,7 +119,7 @@ class _RegistrazionePageState extends State<RegistrazionePage> {
                     Text(
                       messaggioPerCodiceErrore(l10n, codice),
                       style: const TextStyle(
-                        color: DesignToken.arancio,
+                        color: DesignToken.erroreTesto,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

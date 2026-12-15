@@ -130,7 +130,7 @@ class _ReinvioSheetState extends State<ReinvioSheet> {
               container: true,
               child: Text(
                 messaggioPerCodiceErrore(l10n, _codiceErroreCampo!),
-                style: const TextStyle(color: DesignToken.arancio),
+                style: const TextStyle(color: DesignToken.erroreTesto),
               ),
             ),
           ],
@@ -141,7 +141,7 @@ class _ReinvioSheetState extends State<ReinvioSheet> {
               container: true,
               child: Text(
                 messaggioPerCodiceErrore(l10n, _codiceErroreGenerale!),
-                style: const TextStyle(color: DesignToken.arancio),
+                style: const TextStyle(color: DesignToken.erroreTesto),
               ),
             ),
           ],
@@ -152,7 +152,7 @@ class _ReinvioSheetState extends State<ReinvioSheet> {
               container: true,
               child: Text(
                 l10n.attesaSecondi(_secondiAttesa),
-                style: const TextStyle(color: DesignToken.arancio),
+                style: const TextStyle(color: DesignToken.erroreTesto),
               ),
             ),
           ],

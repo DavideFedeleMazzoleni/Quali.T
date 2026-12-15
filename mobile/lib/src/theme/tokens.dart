@@ -8,6 +8,10 @@ abstract final class DesignToken {
   static const Color verdeChiaro = Color(0xFF7D8F5F);
   static const Color crema = Color(0xFFF4EDE7);
   static const Color arancio = Color(0xFFD57853);
+
+  // Testo di errore: derivato scuro dell'arancio, contrasto >= 4.5:1 su bianco
+  // e crema (l'arancio puro e' 3.16:1 su bianco, sotto la soglia AA).
+  static const Color erroreTesto = Color(0xFF9C3D1E);
   static const Color testoSecondario = Color(0xFF5A5A52);
 
   static const double spazioXs = 4;
