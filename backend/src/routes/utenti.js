@@ -1,41 +1,96 @@
 import { Router } from "express";
 import pool from "../db.js";
+import { inviaErrore } from "../lib/errori.js";
+import { accodaVerificaEmail } from "../lib/outbox.js";
+import { hashPassword } from "../lib/password.js";
+import { generaToken } from "../lib/token.js";
+import { validaRegistrazione } from "../lib/validazione.js";
 
 const router = Router();
 
-// US-02 / RF4 / UC-04: creazione account cittadino (tabella `utente`).
-// Body JSON: { "email": string, "pw": string }
+// US-02 / RF4 / UC-04: registrazione cittadino con password (AC-US02-01..04).
+// Body JSON: { "nome", "cognome", "email", "password" } (la colonna DB resta `pw`).
+// L'account nasce `in_attesa` con token di verifica e voce outbox, in un'unica
+// transazione: nessun JWT, nessun segreto nella risposta (spec §4.2, S21).
 router.post("/", async (req, res) => {
-  const { email, pw } = req.body ?? {};
-
-  if (!email || typeof email !== "string" || !email.includes("@")) {
-    return res.status(400).json({ error: "email valida obbligatoria" });
+  const esito = validaRegistrazione(req.body);
+  if (esito.errore) {
+    return inviaErrore(res, esito.errore.codice, { error: esito.errore.messaggio });
   }
-  if (!pw || typeof pw !== "string" || pw.trim() === "") {
-    return res.status(400).json({ error: "pw obbligatoria" });
-  }
+  const { nome, cognome, email, password } = esito.valori;
 
-  const emailPulita = email.trim().toLowerCase();
   let conn;
-
+  let inTransazione = false;
   try {
+    // Hash fuori dalla transazione: CPU-bound, non tenere la connessione.
+    const hash = await hashPassword(password);
+
     conn = await pool.getConnection();
-    const result = await conn.query(
-      "INSERT INTO utente (email, punti, pw) VALUES (?, 0, ?)",
-      [emailPulita, pw],
+    await conn.beginTransaction();
+    inTransazione = true;
+
+    const risultato = await conn.query(
+      "INSERT INTO utente (nome, cognome, email, pw, stato) VALUES (?, ?, ?, ?, 'in_attesa')",
+      [nome, cognome, email, hash],
+    );
+    const idUtente = Number(risultato.insertId);
+
+    // Un solo token attivo per utente: invalida gli eventuali precedenti.
+    await conn.query(
+      "UPDATE token_verifica_email SET data_utilizzo = NOW() " +
+        "WHERE fk_utente = ? AND data_utilizzo IS NULL",
+      [idUtente],
+    );
+    const token = generaToken();
+    await conn.query(
+      "INSERT INTO token_verifica_email (fk_utente, token_hash, data_creazione, data_scadenza) " +
+        "VALUES (?, ?, NOW(), DATE_ADD(NOW(), INTERVAL 24 HOUR))",
+      [idUtente, token.hash],
     );
 
+    try {
+      await accodaVerificaEmail(conn, {
+        utente: { id_utente: idUtente, email },
+        token,
+      });
+    } catch (errOutbox) {
+      errOutbox.tipo = "outbox";
+      throw errOutbox;
+    }
+
+    await conn.commit();
+    inTransazione = false;
+
     return res.status(201).json({
-      id_utente: Number(result.insertId),
-      email: emailPulita,
-      punti: 0,
+      id_utente: idUtente,
+      nome,
+      cognome,
+      email,
+      stato: "in_attesa",
     });
   } catch (err) {
-    if (err && (err.code === "ER_DUP_ENTRY" || err.errno === 1062)) {
-      return res.status(409).json({ error: "email gia registrata" });
+    if (conn && inTransazione) {
+      try {
+        await conn.rollback();
+      } catch {
+        // La connessione verra' rilasciata/comunque scartata dal pool.
+      }
     }
-    console.error(err);
-    return res.status(500).json({ error: "Errore interno del server" });
+    const duplicata =
+      err &&
+      (err.code === "ER_DUP_ENTRY" ||
+        err.errno === 1062 ||
+        /uk_utente_(email|google_sub)/.test(err.sqlMessage ?? ""));
+    if (duplicata) {
+      return inviaErrore(res, "EMAIL_GIA_REGISTRATA");
+    }
+    if (err?.tipo === "outbox") {
+      // Solo codice/errno: i parametri SQL possono contenere il token (outbox).
+      console.error("POST /utenti errore outbox", err.code ?? err.errno ?? "sconosciuto");
+      return inviaErrore(res, "SERVIZIO_EMAIL_NON_DISPONIBILE");
+    }
+    console.error("POST /utenti errore", err?.code ?? err?.errno ?? "sconosciuto");
+    return inviaErrore(res, "ERRORE_INTERNO");
   } finally {
     if (conn) conn.release();
   }
