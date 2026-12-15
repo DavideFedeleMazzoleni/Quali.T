@@ -406,7 +406,7 @@ restano nel plan US-02 §3, questa tabella è solo l'esito sintetico.
 | :--- | :--- | :--- |
 | P1 Node/npm | OK | `node -v` → `v24.22.0`, `npm -v` → `12.2.0` |
 | P2 MariaDB | OK | Servizio `MariaDB` attivo, versione `13.0.2`, porta 3306 |
-| P3 DB/usente `qualit_test` | Chiuso lato dati; **manca solo il segreto** | Il database `qualit_test` esiste ed è vuoto (verificato su disco). Il login senza password è respinto con `1045`, coerente con l'utente `qualit_test` protetto da password descritto nel plan, ma non probante da solo: la verifica definitiva è lo script di connessione dopo aver scritto `backend/.env.test` (gitignored), mai in repo o chat |
+| P3 DB/usente `qualit_test` | OK (verificato 2026-12-15) | Login di `qualit_test` su `127.0.0.1:3306`; `DROP`/`CREATE DATABASE qualit_test`; `CREATE`/`INSERT`/`SELECT`/`DROP` su tabella; isolamento dagli altri DB (`USE banca` negato). Password solo in `backend/.env.test` (gitignored), mai in repo o chat |
 | P4 Flutter/Dart | OK | `flutter --version` → `3.50.2` stable |
 | P5 target verifica | OK (web) | `flutter devices` elenca `Edge (web)`; Android SDK assente e rimandato (D8) |
 | P6 Google | Chiuso da D7 | Nessun progetto Google Cloud richiesto dai test |
