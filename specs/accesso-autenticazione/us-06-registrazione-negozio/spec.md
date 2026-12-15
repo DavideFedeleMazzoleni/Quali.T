@@ -378,11 +378,11 @@ con lo stesso indirizzo possono produrre una sola registrazione.
 | `AC-US06-03` | S01, S08, S09, S10 | `POST /negozi`, `PUT /negozi/me` |
 | `AC-US06-04` | S11, S12, S13, S14, S15 | `GET /negozi/me`, `PUT /negozi/me` |
 
-**Definition of done backend:** test node/Jest per validazione, conflitti,
+**Definition of done backend (specifica US-06, aggiuntiva rispetto alla DoD di progetto):** test node/Jest per validazione, conflitti,
 geocoding, transazioni e autorizzazione; nessun test deve usare una password
 in chiaro nel database.
 
-**Definition of done frontend:** schermata coerente con `MU-Fig.16`,
+**Definition of done frontend (specifica US-06, aggiuntiva rispetto alla DoD di progetto):** schermata coerente con `MU-Fig.16`,
 validazione locale, gestione degli stati `400/409/422/503`, esito positivo,
 accessibilita WCAG 2.1 AA e localizzazione in italiano.
 

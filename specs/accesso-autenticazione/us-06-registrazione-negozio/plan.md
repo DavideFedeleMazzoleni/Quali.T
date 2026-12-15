@@ -291,7 +291,11 @@ Aggiornare:
 | Prototipo Vue non usa API | Registrazione demo | Integration test e sostituzione del draft con fetch |
 | Coordinate errate dal provider | Negozio su mappa sbagliata | Ammettere solo match deterministico e risultati in range |
 
-## 12. Definition of Done
+## 12. Definition of Done (specifica US-06)
+
+Questa sezione estende, non sostituisce, la Definition of Done di progetto
+(`.github/pull_request_template.md`): prima di chiudere l'issue vanno
+verificate entrambe.
 
 - tutti i quattro AC hanno almeno uno scenario e un test;
 - registrazione, lettura e aggiornamento funzionano end-to-end;
