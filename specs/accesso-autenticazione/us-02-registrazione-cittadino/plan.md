@@ -273,6 +273,11 @@ npm i -D jest supertest cross-env
 > limita a verificare che il database sia raggiungibile. Le asserzioni sulle
 > quattro tabelle sono in T-04.
 
+> **Accoppiamento CI.** Il commit che introduce lo script `test` in
+> `backend/package.json` deve rimuovere `--if-present` dallo step `npm test`
+> in `.github/workflows/ci.yml`, rendendo obbligatoria la suite in CI: la CI
+> non deve poter passare a vuoto finché l'harness esiste.
+
 **AC:** tutti (prerequisito trasversale).
 
 ---
