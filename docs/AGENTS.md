@@ -132,6 +132,7 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | Specifiche per area funzionale | `specs/<area>/` (es. `specs/accesso-autenticazione/`) |
 | Specifica di una singola user story | `specs/<area>/<us-slug>/` (es. `specs/accesso-autenticazione/us-02-registrazione-cittadino/`) |
 | Specifica OpenAPI 3 delle API | `docs/oas3.yaml` |
+| Definition of Done di progetto (canonica; da verificare prima di chiudere issue/PR) | `.github/pull_request_template.md` (sezione "Definition of Done") |
 | Contesto generico e stack | `README.md` |
 | Codice backend | `backend/src/` |
 
@@ -192,7 +193,9 @@ Regole pratiche:
 Ogni area funzionale (epica) in `specs/<area>/` deve avere un file `intent.md`
 che descrive il problema e il risultato atteso prima della stesura delle user
 story. Usare il seguente template, sostituendo i segnaposto e mantenendo l'ordine
-delle sezioni.
+delle sezioni. Nella sezione "Vincoli" va indicata anche l'eventuale Definition
+of Done specifica dell'epica, da intendersi come estensione della DoD di
+progetto (`.github/pull_request_template.md`), non come sua sostituzione.
 
 ```markdown
 # Intent: <titolo dell'epica o dell'area funzionale>
@@ -231,6 +234,11 @@ progettazione o l'artefatto da cui dipende la risposta.
 
 - Prima di implementare, individua gli identificatori coinvolti e verifica la
   riga corrispondente nella traceability matrix.
+- Prima di dichiarare chiuso un issue o una PR, verifica la Definition of Done
+  di progetto (`.github/pull_request_template.md`, sezione "Definition of Done")
+  voce per voce e riporta l'esito nella tabella AC ↔ verifica della PR; le voci
+  non applicabili vanno marcate N/A con motivazione. Le DoD di epica o di user
+  story (intent, spec, plan) sono aggiuntive, non sostitutive.
 - Non aggiungere dipendenze o scelte architetturali non presenti nello stack o
   non richieste esplicitamente.
 - Mantieni italiano per documentazione, commenti, messaggi utente e nomi dei

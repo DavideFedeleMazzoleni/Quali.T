@@ -58,7 +58,7 @@ Al completamento dell'epica il comportamento osservabile è il seguente.
 - **Convenzioni esistenti:** un router per risorsa, query parametrizzate, errori JSON nella forma `{ "error": "..." }`, messaggi in italiano e citazione degli identificatori nei commenti.
 - **Schema dati:** l'epica è proprietaria dello schema; sono ammesse nuove tabelle e colonne e la ristrutturazione delle tabelle esistenti, mantenendo naming italiano e senza vincoli di compatibilità con i dati di prototipo.
 - **Documentazione:** `docs/oas3.yaml` va compilato come contratto delle API dell'epica; ogni modifica normativa è tracciata nella sezione 8 di `docs/requirements.md`.
-- **Definition of done:** test di integrazione Jest e Supertest per ogni acceptance criterion backend; verifica delle schermate rispetto ai mockup e ai criteri di accessibilità. Il tooling di test frontend non è ancora dichiarato nello stack.
+- **Definition of done specifica dell'epica (aggiuntiva rispetto alla DoD di progetto in `.github/pull_request_template.md`):** test di integrazione Jest e Supertest per ogni acceptance criterion backend; verifica delle schermate rispetto ai mockup e ai criteri di accessibilità. Il tooling di test frontend non è ancora dichiarato nello stack.
 - **Fuori scope:** moderazione e sospensione account (`US-10`), eliminazione account, 2FA, login social diversi da Google, collegamento Google/account locale, refresh token e revoca centralizzata delle sessioni, invio SMTP reale, provisioning self-service dell'operatore e funzionalità di ruoli non previsti.
 
 ## Domande aperte
