@@ -1,0 +1,166 @@
+import assert from "node:assert/strict";
+import jwt from "jsonwebtoken";
+import request from "supertest";
+import { afterAll, afterEach, beforeAll, jest, test } from "@jest/globals";
+import app from "../src/app.js";
+import { hashPassword, verifyPassword } from "../src/auth/password.js";
+import pool from "../src/db.js";
+
+let passwordHash;
+
+beforeAll(async () => {
+  process.env.JWT_SECRET = "test-secret-for-shop-auth";
+  passwordHash = await hashPassword("negozio-pass-123");
+});
+
+afterAll(() => {
+  delete process.env.JWT_SECRET;
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+async function postLogin(rows, body) {
+  jest.spyOn(pool, "getConnection").mockImplementation(async () => ({
+    query: async (sql) => {
+      assert.match(sql, /FROM negozio/i);
+      return rows;
+    },
+    release() {},
+  }));
+
+  return request(app).post("/negozi/login").send(body);
+}
+
+test("shop login returns a one-hour JWT with the shop role", async () => {
+  const response = await postLogin([{
+    id_negozio: 17,
+    email: "negozio@example.it",
+    pw: passwordHash,
+    stato_account: "attivo",
+  }], {
+    email: " NEGOZIO@example.it ",
+    password: "negozio-pass-123",
+  });
+  const body = response.body;
+
+  assert.equal(response.status, 200);
+  const claims = jwt.verify(body.token, process.env.JWT_SECRET);
+  assert.equal(claims.sub, "17");
+  assert.equal(claims.role, "negoziante");
+  assert.ok(claims.exp - claims.iat <= 60 * 60);
+  assert.equal(body.email, "negozio@example.it");
+});
+
+test("shop login gives the same generic error for bad password and unverified email", async () => {
+  const badPassword = await postLogin([{
+    id_negozio: 17,
+    email: "negozio@example.it",
+    pw: passwordHash,
+    stato_account: "attivo",
+  }], { email: "negozio@example.it", password: "wrong-password" });
+  const unverified = await postLogin([{
+    id_negozio: 17,
+    email: "negozio@example.it",
+    pw: passwordHash,
+    stato_account: "in_attesa",
+  }], { email: "negozio@example.it", password: "negozio-pass-123" });
+
+  assert.equal(badPassword.status, 401);
+  assert.equal(unverified.status, 401);
+  assert.deepEqual(badPassword.body, unverified.body);
+});
+
+test("shop can change its own password after authentication", async () => {
+  const oldHash = await hashPassword("password-attuale-lunga");
+  const token = jwt.sign({ role: "negoziante" }, process.env.JWT_SECRET, {
+    subject: "17",
+    expiresIn: "1h",
+  });
+  let updatedHash;
+  jest.spyOn(pool, "getConnection").mockImplementation(async () => ({
+    query: async (sql, params) => {
+      if (sql.includes("SELECT pw, email, nome, stato_account")) {
+        return [{
+          pw: oldHash,
+          email: "negozio@example.it",
+          nome: "Negozio locale",
+          stato_account: "attivo",
+        }];
+      }
+      if (sql.includes("UPDATE negozio")) {
+        updatedHash = params[0];
+        return { affectedRows: 1 };
+      }
+      throw new Error(`Unexpected query: ${sql}`);
+    },
+    release() {},
+  }));
+
+  const response = await request(app)
+    .post("/negozi/me/password")
+    .set("authorization", `Bearer ${token}`)
+    .send({
+      currentPassword: "password-attuale-lunga",
+      newPassword: "nuova-password-lunga",
+    });
+
+  assert.equal(response.status, 204);
+  assert.equal(await verifyPassword("nuova-password-lunga", updatedHash), true);
+});
+
+test("authenticated shop can read its own profile without password data", async () => {
+  const token = jwt.sign({ role: "negoziante" }, process.env.JWT_SECRET, {
+    subject: "17",
+    expiresIn: "1h",
+  });
+  let connectionNumber = 0;
+  jest.spyOn(pool, "getConnection").mockImplementation(async () => {
+    connectionNumber += 1;
+    return {
+      query: async (sql) => {
+        if (connectionNumber === 1) {
+          assert.match(sql, /stato_account/);
+          return [{
+            id_negozio: 17,
+            nome: "Negozio locale",
+            email: "negozio@example.it",
+            stato_account: "attivo",
+          }];
+        }
+        if (sql.includes("FROM negozio")) {
+          return [{
+            id_negozio: 17,
+            nome: "Negozio locale",
+            email: "negozio@example.it",
+            stato_account: "attivo",
+          }];
+        }
+        return [{
+          id_pos: 5,
+          via: "Via Roma",
+          civico: "10",
+          comune: "Trento",
+          cap: "38122",
+          latitudine: 46.07,
+          longitudine: 11.12,
+          g_set: "lun",
+          ora_aper: "08:00:00",
+          ora_chius: "18:00:00",
+        }];
+      },
+      release() {},
+    };
+  });
+
+  const response = await request(app)
+    .get("/negozi/me")
+    .set("authorization", `Bearer ${token}`);
+  const body = response.body;
+
+  assert.equal(response.status, 200);
+  assert.equal(body.id_negozio, 17);
+  assert.equal(body.posizioni[0].civico, "10");
+  assert.equal("pw" in body, false);
+});
