@@ -1,0 +1,34 @@
+# Quali.T — .gitignore unico di root (assorbe quelli di backend/ e frontend/)
+
+# Dipendenze
+node_modules/
+
+# Ambiente: segreti solo in locale; il solo esempio versionato è .env.example
+.env
+.env.*
+!.env.example
+
+# Build frontend
+frontend/dist/
+frontend/dist-ssr/
+*.local
+
+# Log
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Editor e sistemi operativi
+frontend/.vscode/*
+!frontend/.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
