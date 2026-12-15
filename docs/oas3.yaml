@@ -1,6 +1,6 @@
 # Specifica OpenAPI 3 delle API di Quali.T.
 #
-# Contratto derivato da specs/registrazione-cittadino/spec.md (US-02).
+# Contratto derivato da specs/accesso-autenticazione/us-02-registrazione-cittadino/spec.md (US-02).
 # Le API sono descritte a partire dalla specifica e non dalle rotte esistenti,
 # così da poter essere usate come riferimento per la review del codice.
 openapi: 3.0.3
@@ -523,8 +523,9 @@ components:
     Errore:
       type: object
       description: >-
-        Formato di errore delle convenzioni esistenti. L'eventuale aggiunta di
-        un codice macchina stabile è oggetto della decisione C-14.
+        Formato di errore delle convenzioni esistenti, esteso dal campo
+        `codice` stabile secondo la decisione CH-ACC-11 (requirements §8);
+        lo schema completo è aggiornato dal task T-15 del plan US-02.
       required:
         - error
       properties:

@@ -8,9 +8,9 @@
 | User story | `US-02 — Collegamenti: RF1, RF4; UC-04` |
 | Acceptance criteria | `AC-US02-01` … `AC-US02-05` |
 | Mockup | `MU-Fig.2` (registrazione), `MU-Fig.4` (profilo, solo per i campi esclusi) |
-| Change collegate | `CH-ACC-01`, `CH-ACC-02`, `CH-ACC-04`, `CH-ACC-05` |
+| Change collegate | `CH-ACC-01`, `CH-ACC-02`, `CH-ACC-04`, `CH-ACC-05`, `CH-ACC-07`…`CH-ACC-13` |
 | Fonti | `docs/requirements.md` §2, §4 (`UC-04`), §5, §8; `database/schema.sql`; `backend/src/routes/utenti.js` |
-| Stato | Proposta in revisione |
+| Stato | Approvata (sessione di riallineamento SDD, 2026-12-15; decisioni Q1–Q12 recepite e registrate come `CH-ACC-07`…`CH-ACC-13`) |
 | Data | 2026-12-09 |
 
 > **Nota preliminare sugli identificatori.** La richiesta indica scenari
