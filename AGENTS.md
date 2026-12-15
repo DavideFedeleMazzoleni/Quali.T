@@ -393,3 +393,20 @@ nuova decisione registrata qui o come `CH-*` in `docs/requirements.md` §8.
 | D4 | Sprint Backlog in doppia forma leggera: milestone GitHub «Sprint 1» come indice delle Issue dello sprint + `docs/backlog.md` come documento di progetto (D2). |
 | D5 | GitFlow ridotto: le PR si chiudono su `develop`; `main` resta ramo storico senza deploy finché non viene aperto uno sprint dedicato. La variante è dichiarata nel `README.md` §6 (Git Workflow) e va riportata nel D2. |
 | D6 | Naming dei nuovi branch: `feature/us-NN-slug` (allineato al template PR). I branch esistenti `feature/us-02` e `feature/us-06` non vengono rinominati. |
+| D7 | Google per `AC-US02-05`: la verifica automatizzata usa JWKS firmate in locale e `GOOGLE_CLIENT_IDS=test-client-id`; non serve un progetto Google Cloud per `npm test`. I client ID reali servono solo alla verifica manuale di Google Sign-In e restano rimandati. |
+| D8 | Flutter per US-02: target di verifica = `flutter test` più il target web (Edge). Android SDK/emulatore restano rimandati (richiedono JDK 17 accanto al JDK 25 presente) e non bloccano alcun AC; Chrome non è richiesto, `flutter test` non apre device. |
+| D9 | CI backend: il job usa un servizio `mariadb:11` con database `qualit_test` e credenziali di test passate come variabili d'ambiente, non da `backend/.env.test` (che resta gitignored e solo locale). |
+
+### Prerequisiti US-02 verificati (2026-12-15)
+
+Stato ambiente ricontrollato dopo il riallineamento documentale; i dettagli
+restano nel plan US-02 §3, questa tabella è solo l'esito sintetico.
+
+| # | Esito | Evidenza |
+| :--- | :--- | :--- |
+| P1 Node/npm | OK | `node -v` → `v24.22.0`, `npm -v` → `12.2.0` |
+| P2 MariaDB | OK | Servizio `MariaDB` attivo, versione `13.0.2`, porta 3306 |
+| P3 DB/usente `qualit_test` | Chiuso lato dati; **manca solo il segreto** | Il database `qualit_test` esiste ed è vuoto; l'utente omonimo esiste e richiede password; la password è nel password manager locale e va scritta in `backend/.env.test` (gitignored) prima di T-03, mai in repo o chat |
+| P4 Flutter/Dart | OK | `flutter --version` → `3.50.2` stable |
+| P5 target verifica | OK (web) | `flutter devices` elenca `Edge (web)`; Android SDK assente e rimandato (D8) |
+| P6 Google | Chiuso da D7 | Nessun progetto Google Cloud richiesto dai test |
