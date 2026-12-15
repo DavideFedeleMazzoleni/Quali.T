@@ -1,5 +1,7 @@
 # Piano di implementazione — US-02 Registrazione nuovo cittadino
 
+> Nota di allineamento: questa è una copia presente sul branch `feature/us-06`, più vecchia della copia canonica sul branch `feature/us-02`. Non sincronizzarla a mano: la copia canonica è su `feature/us-02`.
+
 | Campo | Valore |
 | :--- | :--- |
 | Specifica | `specs/accesso-autenticazione/us-02-registrazione-cittadino/spec.md` |
@@ -152,7 +154,7 @@ documentate.
 | :--- | :--- |
 | `specs/accesso-autenticazione/us-02-registrazione-cittadino/spec.md` | Stato → "Approvata"; §4.2 policy password ASVS 5.0; §6.1 nuova tabella validazione; §6.2 invarianti hashing; `S04` riscritto (7 caratteri, 129 caratteri, password comune, password = email); §4.1 rimozione del "rate limiting" generico e citazione del solo cooldown; §4.x tutte le tabelle errori con colonna `codice`; §9 concern chiusi con esito |
 | `docs/requirements.md` §8 | Aggiungere `CH-ACC-07` (password ASVS 5.0 + GDPR/NIS2), `CH-ACC-08` (cooldown reinvio 60 s), `CH-ACC-09` (stato account), `CH-ACC-10` (outbox + deep link + `POST`), `CH-ACC-11` (campo `codice`), `CH-ACC-12` (rimozione `PATCH` pubblici), `CH-ACC-13` (app Flutter `mobile/`); stato "Locale — DONE" |
-| `docs/AGENTS.md` | Correggere il riferimento stantio alla cartella `specs/`, elencare `mobile/` e `backend/src/lib/`, aggiornare le dipendenze introdotte |
+| `AGENTS.md` | Correggere il riferimento stantio alla cartella `specs/`, elencare `mobile/` e `backend/src/lib/`, aggiornare le dipendenze introdotte |
 | `docs/backlog.md` | `US-02` → "In corso"; nota che `US-01` dipende da T-07…T-10 |
 
 **Test-first.** Non applicabile (solo documentazione). Verifica: `git diff`
@@ -1055,7 +1057,7 @@ verificate entrambe.
 - `specs/accesso-autenticazione/us-02-registrazione-cittadino/spec.md` — requisiti e scenari.
 - `specs/accesso-autenticazione/intent.md` — vincoli dell'epica.
 - `docs/requirements.md` §2, §4 (`UC-04`), §5, §8 — tracciabilità e change.
-- `docs/AGENTS.md` — convenzioni di codice e struttura.
+- `AGENTS.md` — convenzioni di codice e struttura.
 - `database/schema.sql`, `database/seed.sql` — modello dati.
 - `backend/src/routes/utenti.js`, `backend/src/app.js`, `backend/src/db.js` — codice esistente.
 - `origin/frontend:src/assets/base.css` — palette e font di riferimento.

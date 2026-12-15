@@ -744,7 +744,7 @@ cambiano contratto, schema o test.
 | ID | Tipo | Descrizione e impatto | Default proposto | Bloccante |
 | :--- | :--- | :--- | :--- | :--- |
 | `C-01` | Ambiguità | La richiesta cita `AC-US04-xx`, ma `US-04` è la lista della spesa. Gli AC pertinenti sono `AC-US02-01…05`. | Usare `AC-US02-xx` | No, confermare |
-| `C-02` | Convenzione | `docs/AGENTS.md` prevede `specs/accesso-autenticazione/us-02-registrazione-cittadino/`; la specifica è stata richiesta in `specs/registrazione-cittadino/`. | Mantenere il path richiesto e aggiungere un rimando nell'area | No |
+| `C-02` | Convenzione | `AGENTS.md` prevede `specs/accesso-autenticazione/us-02-registrazione-cittadino/`; la specifica è stata richiesta in `specs/registrazione-cittadino/`. | Mantenere il path richiesto e aggiungere un rimando nell'area | No |
 | `C-03` | Requisito mancante | L'intent (domanda 3) non quantifica la robustezza della password né la scadenza del link di reset. Senza policy i test di S04 non sono deterministici. | Min 8, max 128, almeno una lettera e una cifra; link reset fuori scope | **Sì** |
 | `C-04` | Requisito mancante | L'intent (domanda 4) chiede se modellare subito lo stato account. La scelta cambia lo schema e la precondizione del login. | Enum `in_attesa/attivo/sospeso`, senza flusso di sospensione | **Sì** |
 | `C-05` | Conflitto di contratto | L'endpoint esistente usa `pw`; la specifica propone `password` nel body e mantiene `pw` come colonna hash. `AGENTS.md` vieta rinomini non richiesti. | `password` nel contratto API, `pw` nel database; breaking change accettato perché non esistono client | **Sì** |
@@ -799,4 +799,4 @@ cambiano contratto, schema o test.
 | `backend/package.json` | Dipendenze Google e Jest/Supertest, script `test` |
 | `docs/oas3.yaml` | Contratto dei quattro endpoint, schemi ed errori |
 | `docs/requirements.md` §8 | Registrazione delle decisioni come `CH-ACC-07+` |
-| `docs/AGENTS.md` | Aggiornare lo stato di `specs/` e le dipendenze effettivamente introdotte |
+| `AGENTS.md` | Aggiornare lo stato di `specs/` e le dipendenze effettivamente introdotte |

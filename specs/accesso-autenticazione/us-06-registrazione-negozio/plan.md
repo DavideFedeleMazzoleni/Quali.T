@@ -1,5 +1,7 @@
 # Piano di implementazione - US-06 Registrazione e gestione del profilo negozio
 
+> Spec di target: non implementata. La realizza la sessione TDD US-06 (AC-US06-01…04).
+
 | Campo | Valore |
 | :--- | :--- |
 | Specifica | `specs/accesso-autenticazione/us-06-registrazione-negozio/spec.md` |

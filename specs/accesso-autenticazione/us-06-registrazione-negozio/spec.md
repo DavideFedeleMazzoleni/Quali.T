@@ -1,5 +1,7 @@
 # Specifica tecnica - US-06 Registrazione e gestione del profilo negozio
 
+> Spec di target: non implementata. La realizza la sessione TDD US-06 (AC-US06-01…04).
+
 | Campo | Valore |
 | :--- | :--- |
 | Area | Accesso e autenticazione (`specs/accesso-autenticazione/intent.md`) |
@@ -37,6 +39,8 @@ consultazione e modifica del relativo profilo, in coerenza con
   criteri della presente user story.
 
 ## 2. Stato attuale e gap
+
+> Nota di allineamento: questa sezione descrive lo stato di partenza per la sessione TDD US-06; i gap elencati sono il lavoro da svolgere, non uno stato già realizzato.
 
 | Elemento | Stato | Gap rispetto a `US-06` |
 | :--- | :--- | :--- |

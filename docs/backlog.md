@@ -1,6 +1,6 @@
 # Backlog — Quali.T
 
-Backlog delle user story del progetto Quali.T, derivato da `docs/backlog.pdf`.
+Backlog delle user story del progetto Quali.T, derivato dalla baseline di progetto (il PDF sorgente non è versionato nel repository; la fonte normativa in repo è `docs/requirements.md`).
 
 La colonna **Stato** riporta lo stato di completamento.
 
