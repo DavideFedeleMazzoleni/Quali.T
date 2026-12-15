@@ -8,8 +8,8 @@
 | User story | `US-06 - Collegamenti: RF1, RF5; UC-07` |
 | Acceptance criteria | `AC-US06-01` ... `AC-US06-04` |
 | Mockup | `MU-Fig.16` (registrazione), `MU-Fig.19` (dashboard) |
-| Fonti | `docs/requirements.md` §2 (`RF1`, `RF5`), §4 (`UC-07`), §5 (`US-06`), §6 (`MU-Fig.16`, `MU-Fig.19`); `database/schema.sql`; `backend/src/routes/negozi.js` |
-| Stato | Proposta in revisione |
+| Fonti | `docs/requirements.md` §2 (`RF1`, `RF5`), §4 (`UC-07`), §5 (`US-06`), §6 (`MU-Fig.16`, `MU-Fig.19`), §8 (`CH-ACC-14`); `database/schema.sql`; `backend/src/routes/negozi.js` |
+| Stato | Implementata su `feature/us-06` (sessione TDD US-06, 2026-12-15) |
 | Data | 2026-12-09 |
 
 ## 1. Scopo e perimetro
@@ -44,14 +44,14 @@ consultazione e modifica del relativo profilo, in coerenza con
 
 | Elemento | Stato | Gap rispetto a `US-06` |
 | :--- | :--- | :--- |
-| `POST /negozi` | Implementato | Valida nome, email, password, tipo, telefono, via/CAP e orari; manca il civico separato, il comune, il geocoding e le coordinate |
-| `GET /negozi/me` | Implementato | Richiede JWT negoziante e restituisce il profilo; il contratto non espone ancora la geolocalizzazione |
-| `PUT /negozi/me` | Implementato | Aggiorna profilo e posizioni, ma non distingue chiaramente l'indirizzo dalla gestione geografica |
-| Tabella `negozio` | Presente | Mancano campi eventuali per stato/account e dati aggiuntivi; il profilo ha gia email, password, telefono e tipo |
-| Tabella `pos` | Presente | Contiene `via` e `cap`, ma non `civico`, `comune`, latitudine o longitudine |
-| Frontend `BusinessRegisterView.vue` | Prototipo locale | Compila un draft solo in `localStorage`; non invoca `POST /negozi` |
+| `POST /negozi` | Implementato | Sessione TDD US-06: campi separati `via`/`civico`/`comune`/`cap`, campo API `password`, geocodifica obbligatoria con coordinate persistite, univocita a quattro campi (`CH-ACC-14`) |
+| `GET /negozi/me` | Implementato | Richiede JWT negoziante e restituisce il profilo completo, coordinate incluse |
+| `PUT /negozi/me` | Implementato | Aggiorna profilo e posizioni rivalidando indirizzo e geocodifica; duplicato indirizzo -> `409` |
+| Tabella `negozio` | Presente | Il profilo ha gia email, password (hash), telefono, tipo e `stato_account` |
+| Tabella `pos` | Presente in `schema.sql` | Colonne `via`, `civico`, `comune`, `cap`, `latitudine`, `longitudine`; unica su `via+civico+comune+cap` |
+| Frontend `BusinessRegisterView.vue` | Collegato alle API | Form strutturato (indirizzo, tipo, orari per giorno) che invoca `POST /negozi` via `src/api/business.js` e mostra gli errori `400/409/422/503` |
 | Dashboard | Prototipo | Mostra dati demo; non e ancora alimentata da `GET /negozi/me` |
-| OpenAPI | Segnaposto | Le API negozio non sono documentate nel contratto |
+| OpenAPI | Presente | Gli endpoint `/negozi` sono documentati in `docs/oas3.yaml` |
 
 ## 3. Flussi
 

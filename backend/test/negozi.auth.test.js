@@ -163,5 +163,6 @@ test("authenticated shop can read its own profile without password data", async 
   assert.equal(response.status, 200);
   assert.equal(body.id_negozio, 17);
   assert.equal(body.posizioni[0].civico, "10");
+  assert.equal(body.posizioni[0].latitudine, 46.07);
   assert.equal("pw" in body, false);
 });

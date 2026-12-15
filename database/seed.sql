@@ -36,20 +36,20 @@ ON DUPLICATE KEY UPDATE
     telefono = VALUES(telefono),
     tipo = VALUES(tipo);
 
-INSERT IGNORE INTO pos (via, cap)
+INSERT IGNORE INTO pos (via, civico, comune, cap, latitudine, longitudine)
 VALUES
-    ('Via Giuseppe Verdi 10', '38122'),
-    ('Via Andrea Maffei 12', '38122'),
-    ('Piazza Dante 5', '38122');
+    ('Via Giuseppe Verdi', '10', 'Trento', '38122', 46.0690000, 11.1210000),
+    ('Via Andrea Maffei', '12', 'Trento', '38122', 46.0680000, 11.1190000),
+    ('Piazza Dante', '5', 'Trento', '38122', 46.0720000, 11.1210000);
 
 INSERT IGNORE INTO pos_neg (fk_pos, fk_negozio)
 SELECT p.id_pos, n.id_negozio
 FROM pos p
 JOIN negozio n
-WHERE (p.via, p.cap) IN (
-    ('Via Giuseppe Verdi 10', '38122'),
-    ('Via Andrea Maffei 12', '38122'),
-    ('Piazza Dante 5', '38122')
+WHERE (p.via, p.civico, p.comune, p.cap) IN (
+    ('Via Giuseppe Verdi', '10', 'Trento', '38122'),
+    ('Via Andrea Maffei', '12', 'Trento', '38122'),
+    ('Piazza Dante', '5', 'Trento', '38122')
 )
 AND n.email IN (
     'supermercato.trentonord@email.it',
@@ -57,22 +57,22 @@ AND n.email IN (
     'mercatino.trento@email.it'
 )
 AND (
-    (p.via = 'Via Giuseppe Verdi 10' AND n.email = 'supermercato.trentonord@email.it')
-    OR (p.via = 'Via Andrea Maffei 12' AND n.email = 'rossi.trento@email.it')
-    OR (p.via = 'Piazza Dante 5' AND n.email = 'mercatino.trento@email.it')
+    (p.via = 'Via Giuseppe Verdi' AND n.email = 'supermercato.trentonord@email.it')
+    OR (p.via = 'Via Andrea Maffei' AND n.email = 'rossi.trento@email.it')
+    OR (p.via = 'Piazza Dante' AND n.email = 'mercatino.trento@email.it')
 );
 
 INSERT IGNORE INTO orario_gior (g_set, ora_aper, ora_chius, fk_pos)
 SELECT 'lun', '08:00:00', '18:00:00', id_pos
 FROM pos
-WHERE via = 'Via Giuseppe Verdi 10' AND cap = '38122';
+WHERE via = 'Via Giuseppe Verdi' AND civico = '10' AND comune = 'Trento' AND cap = '38122';
 
 INSERT IGNORE INTO orario_gior (g_set, ora_aper, ora_chius, fk_pos)
 SELECT 'mar', '08:30:00', '19:00:00', id_pos
 FROM pos
-WHERE via = 'Via Andrea Maffei 12' AND cap = '38122';
+WHERE via = 'Via Andrea Maffei' AND civico = '12' AND comune = 'Trento' AND cap = '38122';
 
 INSERT IGNORE INTO orario_gior (g_set, ora_aper, ora_chius, fk_pos)
 SELECT 'ven', '09:00:00', '20:00:00', id_pos
 FROM pos
-WHERE via = 'Piazza Dante 5' AND cap = '38122';
+WHERE via = 'Piazza Dante' AND civico = '5' AND comune = 'Trento' AND cap = '38122';

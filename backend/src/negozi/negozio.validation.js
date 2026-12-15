@@ -25,10 +25,12 @@ export function validatePosizioni(posizioni) {
     if (
       !posizione ||
       !isString(posizione.via, 255) ||
+      !isString(posizione.civico, 20) ||
+      !isString(posizione.comune, 255) ||
       typeof posizione.cap !== "string" ||
       !/^\d{5}$/.test(posizione.cap)
     ) {
-      return "Ogni posizione richiede via e CAP valido.";
+      return "Ogni posizione richiede via, civico, comune e CAP valido.";
     }
 
     if (!Array.isArray(posizione.orari)) {
@@ -77,8 +79,14 @@ export function validateRegistrazione(body) {
     return "email valida obbligatoria.";
   }
 
-  if (typeof body.pw !== "string" || body.pw.length === 0 || body.pw.length > 255) {
-    return "pw obbligatoria (massimo 255 caratteri).";
+  // Contratto API: nel body il campo è `password` (CH-ACC-12); `pw` resta
+  // solo il nome della colonna che contiene l'hash nel database.
+  if (
+    typeof body.password !== "string"
+    || body.password.length < 8
+    || body.password.length > 255
+  ) {
+    return "password obbligatoria (minimo 8 caratteri).";
   }
 
   if (!tipiNegozio.has(body.tipo)) {
@@ -117,8 +125,12 @@ export function validateAggiornamento(body) {
     return "telefono deve contenere al massimo 20 caratteri.";
   }
 
-  if (body.email !== undefined || body.pw !== undefined) {
-    return "email e pw non sono modificabili da questo endpoint.";
+  if (
+    body.email !== undefined
+    || body.pw !== undefined
+    || body.password !== undefined
+  ) {
+    return "email e password non sono modificabili da questo endpoint.";
   }
 
   return validatePosizioni(body.posizioni);

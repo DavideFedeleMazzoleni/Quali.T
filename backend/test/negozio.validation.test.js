@@ -6,20 +6,51 @@ import {
 
 const posizioneValida = {
   via: "Via Roma",
+  civico: "10",
+  comune: "Trento",
   cap: "38122",
   orari: [
     { g_set: "lun", ora_aper: "08:00", ora_chius: "18:00" },
   ],
 };
 
+const registrazioneValida = {
+  nome: "Negozio locale",
+  email: "negozio@example.it",
+  password: "negozio-pass-123",
+  tipo: "permanente",
+  posizioni: [posizioneValida],
+};
+
 test("validates a shop registration matching the schema", () => {
+  expect(validateRegistrazione(registrazioneValida)).toBeNull();
+});
+
+test("rejects a position without a separate civico or comune", () => {
+  const { civico: _civico, ...senzaCivico } = posizioneValida;
   expect(validateRegistrazione({
-    nome: "Negozio locale",
-    email: "negozio@example.it",
-    pw: "password",
-    tipo: "permanente",
-    posizioni: [posizioneValida],
-  })).toBeNull();
+    ...registrazioneValida,
+    posizioni: [senzaCivico],
+  })).toMatch(/civico/);
+
+  const { comune: _comune, ...senzaComune } = posizioneValida;
+  expect(validateRegistrazione({
+    ...registrazioneValida,
+    posizioni: [senzaComune],
+  })).toMatch(/comune/);
+});
+
+test("registration uses the password API field, not the pw column", () => {
+  const { password: _password, ...senzaPassword } = registrazioneValida;
+  expect(validateRegistrazione({
+    ...senzaPassword,
+    pw: "negozio-pass-123",
+  })).toMatch(/password/);
+
+  expect(validateRegistrazione({
+    ...registrazioneValida,
+    password: "corta",
+  })).toMatch(/password/);
 });
 
 test("rejects duplicate weekdays and invalid opening intervals", () => {
@@ -32,20 +63,14 @@ test("rejects duplicate weekdays and invalid opening intervals", () => {
   };
 
   expect(validateRegistrazione({
-    nome: "Negozio locale",
-    email: "negozio@example.it",
-    pw: "password",
-    tipo: "permanente",
+    ...registrazioneValida,
     posizioni: [invalid],
   })).toMatch(/Orario non valido/);
 });
 
 test("rejects equal times when time values use different formats", () => {
   expect(validateRegistrazione({
-    nome: "Negozio locale",
-    email: "negozio@example.it",
-    pw: "password",
-    tipo: "permanente",
+    ...registrazioneValida,
     posizioni: [{
       ...posizioneValida,
       orari: [{ g_set: "lun", ora_aper: "08:00", ora_chius: "08:00:00" }],
@@ -57,6 +82,13 @@ test("profile updates do not allow credential fields", () => {
   expect(validateAggiornamento({
     nome: "Negozio locale",
     email: "altro@example.it",
+    tipo: "permanente",
+    posizioni: [posizioneValida],
+  })).toMatch(/non sono modificabili/);
+
+  expect(validateAggiornamento({
+    nome: "Negozio locale",
+    password: "nuova-password-lunga",
     tipo: "permanente",
     posizioni: [posizioneValida],
   })).toMatch(/non sono modificabili/);

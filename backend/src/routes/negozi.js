@@ -13,6 +13,7 @@ import {
   risolviOrigine,
 } from "../negozi/geographic-search.js";
 import { attachNegozioContext } from "../negozi/negozio-context.js";
+import { GeocodingError, geocodificaIndirizzo } from "../negozi/geocoding.js";
 import {
   validateAggiornamento,
   validateRegistrazione,
@@ -20,11 +21,70 @@ import {
 
 const router = Router();
 
+function normalizzaPosizione(posizione, coordinate) {
+  return {
+    via: posizione.via.trim().replace(/\s+/g, " "),
+    civico: posizione.civico.trim(),
+    comune: posizione.comune.trim().replace(/\s+/g, " "),
+    cap: posizione.cap,
+    latitudine: coordinate.latitudine,
+    longitudine: coordinate.longitudine,
+    orari: posizione.orari,
+  };
+}
+
+// AC-US06-03: ogni posizione viene geocodificata dal server prima di
+// qualunque scrittura; se il provider fallisce la registrazione si ferma.
+async function geocodificaPosizioni(posizioni) {
+  const geocodificate = [];
+  for (const posizione of posizioni) {
+    const coordinate = await geocodificaIndirizzo({
+      via: posizione.via.trim(),
+      civico: posizione.civico.trim(),
+      comune: posizione.comune.trim(),
+      cap: posizione.cap,
+    });
+    geocodificate.push(normalizzaPosizione(posizione, coordinate));
+  }
+  return geocodificate;
+}
+
+function rispondiErroreGeocoding(res, error) {
+  const status = error.code === "GEOCODING_UNAVAILABLE" ? 503 : 422;
+  return res.status(status).json({ error: error.message });
+}
+
+// Distingue il conflitto email da quello sull'indirizzo (AC-US06-02).
+// Restituisce true se ha già risposto al client.
+function rispondiConflittoDuplicato(error, res) {
+  if (error.code !== "ER_DUP_ENTRY" && error.errno !== 1062) {
+    return false;
+  }
+  const dettaglio = `${error.sqlMessage ?? ""} ${error.message ?? ""}`;
+  if (/uk_negozio_email/i.test(dettaglio)) {
+    res.status(409).json({ error: "Email gia registrata per un negozio." });
+    return true;
+  }
+  if (/uk_pos_indirizzo|indirizzo/i.test(dettaglio)) {
+    res.status(409).json({ error: "Indirizzo gia registrato per un altro negozio." });
+    return true;
+  }
+  return false;
+}
+
 async function inserisciPosizioni(conn, idNegozio, posizioni) {
   for (const posizione of posizioni) {
     const result = await conn.query(
-      "INSERT INTO pos (via, cap) VALUES (?, ?)",
-      [posizione.via.trim(), posizione.cap],
+      `INSERT INTO pos (via, civico, comune, cap, latitudine, longitudine)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        posizione.via,
+        posizione.civico,
+        posizione.comune,
+        posizione.cap,
+        posizione.latitudine,
+        posizione.longitudine,
+      ],
     );
     const idPosizione = Number(result.insertId);
 
@@ -151,14 +211,24 @@ router.post("/", async (req, res, next) => {
     return res.status(400).json({ error: validationError });
   }
 
+  let posizioniGeocodificate;
+  try {
+    posizioniGeocodificate = await geocodificaPosizioni(req.body.posizioni);
+  } catch (error) {
+    if (error instanceof GeocodingError) {
+      return rispondiErroreGeocoding(res, error);
+    }
+    return next(error);
+  }
+
   let conn;
   try {
     conn = await pool.getConnection();
     // Keep the shop and all its positions and hours in one atomic operation.
     await conn.beginTransaction();
 
-    const { nome, email, pw, telefono = null, tipo, posizioni } = req.body;
-    const hashedPassword = await hashPassword(pw);
+    const { nome, email, password, telefono = null, tipo } = req.body;
+    const hashedPassword = await hashPassword(password);
     const result = await conn.query(
       `INSERT INTO negozio (nome, email, pw, telefono, tipo)
        VALUES (?, ?, ?, ?, ?)`,
@@ -166,7 +236,7 @@ router.post("/", async (req, res, next) => {
     );
 
     const idNegozio = Number(result.insertId);
-    await inserisciPosizioni(conn, idNegozio, posizioni);
+    await inserisciPosizioni(conn, idNegozio, posizioniGeocodificate);
     const negozio = await leggiNegozio(conn, idNegozio);
     await conn.commit();
 
@@ -175,15 +245,8 @@ router.post("/", async (req, res, next) => {
     if (conn) {
       await conn.rollback();
     }
-    if (error.code === "ER_DUP_ENTRY" || error.errno === 1062) {
-      const dettaglio = `${error.sqlMessage ?? ""} ${error.message ?? ""}`;
-      if (/uk_negozio_email/i.test(dettaglio)) {
-        return res.status(409).json({ error: "Email gia registrata per un negozio." });
-      }
-      // Indice indirizzo: uk_pos_via_cap (schema) / uk_pos_indirizzo (mock test).
-      if (/uk_pos_indirizzo|uk_pos_via_cap|indirizzo/i.test(dettaglio)) {
-        return res.status(409).json({ error: "Indirizzo gia registrato per un altro negozio." });
-      }
+    if (rispondiConflittoDuplicato(error, res)) {
+      return undefined;
     }
     return next(error);
   } finally {
@@ -208,6 +271,16 @@ router.put("/me", authenticate, attachNegozioContext, async (req, res, next) => 
   const validationError = validateAggiornamento(req.body);
   if (validationError) {
     return res.status(400).json({ error: validationError });
+  }
+
+  let posizioniGeocodificate;
+  try {
+    posizioniGeocodificate = await geocodificaPosizioni(req.body.posizioni);
+  } catch (error) {
+    if (error instanceof GeocodingError) {
+      return rispondiErroreGeocoding(res, error);
+    }
+    return next(error);
   }
 
   let conn;
@@ -248,7 +321,7 @@ router.put("/me", authenticate, attachNegozioContext, async (req, res, next) => 
       );
     }
 
-    await inserisciPosizioni(conn, req.negozio.id_negozio, req.body.posizioni);
+    await inserisciPosizioni(conn, req.negozio.id_negozio, posizioniGeocodificate);
     const negozio = await leggiNegozio(conn, req.negozio.id_negozio);
     await conn.commit();
 
@@ -256,6 +329,9 @@ router.put("/me", authenticate, attachNegozioContext, async (req, res, next) => 
   } catch (error) {
     if (conn) {
       await conn.rollback();
+    }
+    if (rispondiConflittoDuplicato(error, res)) {
+      return undefined;
     }
     return next(error);
   } finally {

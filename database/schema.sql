@@ -40,10 +40,17 @@ CREATE TABLE IF NOT EXISTS negozio (
 CREATE TABLE IF NOT EXISTS pos (
     id_pos INT AUTO_INCREMENT,
     via VARCHAR(255) NOT NULL,
+    civico VARCHAR(20) NOT NULL,
+    comune VARCHAR(255) NOT NULL,
     cap CHAR(5) NOT NULL,
+    latitudine DECIMAL(10, 7) NOT NULL,
+    longitudine DECIMAL(10, 7) NOT NULL,
 
     PRIMARY KEY (id_pos),
-    UNIQUE KEY uk_pos_via_cap (via, cap)
+    CONSTRAINT chk_pos_latitudine CHECK (latitudine BETWEEN -90 AND 90),
+    CONSTRAINT chk_pos_longitudine CHECK (longitudine BETWEEN -180 AND 180),
+    -- AC-US06-02 (CH-ACC-14): univocità dell'indirizzo su via+civico+comune+CAP.
+    UNIQUE KEY uk_pos_indirizzo (via, civico, comune, cap)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS pos_neg (
