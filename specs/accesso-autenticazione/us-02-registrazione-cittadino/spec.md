@@ -125,7 +125,7 @@ limiting per IP resta a carico dell'infrastruttura (`C-12`, `C-27`).
 
 | Metodo | Path | Auth | Successo | Errori previsti |
 | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/utenti` | Nessuna | `201` | `400`, `409`, `429`, `500`, `503` |
+| `POST` | `/utenti` | Nessuna | `201` | `400`, `409`, `500`, `503` |
 | `POST` | `/utenti/verifica-email` | Nessuna (il token è la credenziale) | `200` | `400`, `410`, `500` |
 | `POST` | `/utenti/verifica-email/reinvio` | Nessuna | `202` | `400`, `429`, `500` |
 | `POST` | `/utenti/google` | Nessuna (l'`id_token` è la credenziale) | `201` | `400`, `401`, `409`, `500`, `503` |
@@ -165,15 +165,18 @@ client (`MU-Fig.2`), salvo diversa decisione (`C-16`).
 
 Non vengono restituiti `pw`, hash, token o JWT.
 
-| Status | Caso | Corpo / messaggio |
-| :--- | :--- | :--- |
-| `400` | Campo obbligatorio assente o vuoto | `{ "error": "nome obbligatorio" }` e analoghi per `cognome`, `email`, `password` |
-| `400` | Email malformata o troppo lunga | `{ "error": "email valida obbligatoria" }` |
-| `400` | Password fuori policy | `{ "error": "<motivo sintetico>" }` |
-| `409` | Email già associata a un account **cittadino** | `{ "error": "email gia registrata" }` |
-| `429` | Troppe richieste (se il rate limiting è attivo) | `{ "error": "troppe richieste, riprova piu tardi" }` |
-| `500` | Errore inatteso | `{ "error": "Errore interno del server" }` |
-| `503` | Accodamento email non riuscito, transazione annullata | `{ "error": "servizio email non disponibile" }` |
+| Status | Codice | Caso | Corpo / messaggio |
+| :--- | :--- | :--- | :--- |
+| `400` | `CAMPO_OBBLIGATORIO` | Campo obbligatorio assente o vuoto | `{ "error": "nome obbligatorio" }` e analoghi per `cognome`, `email`, `password` |
+| `400` | `NOME_NON_VALIDO` / `COGNOME_NON_VALIDO` | Anagrafica fuori regola | `{ "error": "<campo> non valido" }` |
+| `400` | `EMAIL_NON_VALIDA` | Email malformata o troppo lunga | `{ "error": "email valida obbligatoria" }` |
+| `400` | `PASSWORD_NON_VALIDA` / `PASSWORD_COMUNE` | Password fuori policy | `{ "error": "<motivo sintetico>" }` |
+| `409` | `EMAIL_GIA_REGISTRATA` | Email già associata a un account **cittadino** | `{ "error": "email gia registrata" }` |
+| `500` | `ERRORE_INTERNO` | Errore inatteso | `{ "error": "Errore interno del server" }` |
+| `503` | `SERVIZIO_EMAIL_NON_DISPONIBILE` | Accodamento email non riuscito, transazione annullata | `{ "error": "servizio email non disponibile" }` |
+
+Nessun `429` su questo endpoint: l'unico limite applicativo di US-02 è il
+cooldown di reinvio (§4.4); il rate limiting per IP è infrastrutturale (`C-27`).
 
 **Regole di risposta**
 
@@ -199,11 +202,11 @@ Non vengono restituiti `pw`, hash, token o JWT.
 { "email": "mario.rossi@email.it", "stato": "attivo" }
 ```
 
-| Status | Caso | Corpo / messaggio |
-| :--- | :--- | :--- |
-| `400` | `token` assente o non stringa | `{ "error": "token obbligatorio" }` |
-| `410` | Token sconosciuto, scaduto o già utilizzato | `{ "error": "link di verifica non valido o scaduto" }` |
-| `500` | Errore inatteso | `{ "error": "Errore interno del server" }` |
+| Status | Codice | Caso | Corpo / messaggio |
+| :--- | :--- | :--- | :--- |
+| `400` | `TOKEN_OBBLIGATORIO` | `token` assente o non stringa | `{ "error": "token obbligatorio" }` |
+| `410` | `LINK_NON_VALIDO` | Token sconosciuto, scaduto o già utilizzato | `{ "error": "link di verifica non valido o scaduto" }` |
+| `500` | `ERRORE_INTERNO` | Errore inatteso | `{ "error": "Errore interno del server" }` |
 
 **Regole di risposta**
 
@@ -229,11 +232,12 @@ verificata)
 { "message": "Se l'indirizzo e' registrato e non ancora verificato, riceverai una nuova email." }
 ```
 
-| Status | Caso | Corpo / messaggio |
-| :--- | :--- | :--- |
-| `400` | Email assente o malformata | `{ "error": "email valida obbligatoria" }` |
-| `429` | Reinvio troppo frequente | `{ "error": "troppe richieste, riprova piu tardi" }` |
-| `500` | Errore inatteso | `{ "error": "Errore interno del server" }` |
+| Status | Codice | Caso | Corpo / messaggio |
+| :--- | :--- | :--- | :--- |
+| `400` | `CAMPO_OBBLIGATORIO` | Email assente o vuota | `{ "error": "email obbligatoria" }` |
+| `400` | `EMAIL_NON_VALIDA` | Email malformata | `{ "error": "email valida obbligatoria" }` |
+| `429` | `TROPPE_RICHIESTE` | Reinvio entro il cooldown di 60 s (`REINVIO_ATTESA_SECONDI`) | `{ "error": "troppe richieste, riprova piu tardi" }` |
+| `500` | `ERRORE_INTERNO` | Errore inatteso | `{ "error": "Errore interno del server" }` |
 
 **Regole di risposta**
 
@@ -264,15 +268,15 @@ verificata)
 }
 ```
 
-| Status | Caso | Corpo / messaggio |
-| :--- | :--- | :--- |
-| `400` | `id_token` assente o non stringa | `{ "error": "id_token obbligatorio" }` |
-| `401` | Firma, issuer, audience o scadenza non validi | `{ "error": "identita Google non valida" }` |
-| `401` | `email_verified` assente o falso | `{ "error": "email Google non verificata" }` |
-| `401` | `given_name`/`family_name` mancanti e non ricavabili | `{ "error": "dati anagrafici Google insufficienti" }` (`C-25`) |
-| `409` | Esiste già un account cittadino (Google o locale) con la stessa email | `{ "error": "account gia esistente" }` |
-| `500` | Errore inatteso | `{ "error": "Errore interno del server" }` |
-| `503` | Chiavi pubbliche Google non raggiungibili | `{ "error": "servizio Google non disponibile" }` |
+| Status | Codice | Caso | Corpo / messaggio |
+| :--- | :--- | :--- | :--- |
+| `400` | `ID_TOKEN_OBBLIGATORIO` | `id_token` assente o non stringa | `{ "error": "id_token obbligatorio" }` |
+| `401` | `IDENTITA_GOOGLE_NON_VALIDA` | Firma, issuer, audience o scadenza non validi | `{ "error": "identita Google non valida" }` |
+| `401` | `EMAIL_GOOGLE_NON_VERIFICATA` | `email_verified` assente o falso | `{ "error": "email Google non verificata" }` |
+| `401` | `DATI_GOOGLE_INSUFFICIENTI` | `given_name`/`family_name` mancanti e non ricavabili | `{ "error": "dati anagrafici Google insufficienti" }` (`C-25`) |
+| `409` | `ACCOUNT_GIA_ESISTENTE` | Esiste già un account cittadino (Google o locale) con la stessa email | `{ "error": "account gia esistente" }` |
+| `500` | `ERRORE_INTERNO` | Errore inatteso | `{ "error": "Errore interno del server" }` |
+| `503` | `SERVIZIO_GOOGLE_NON_DISPONIBILE` | Chiavi pubbliche Google non raggiungibili | `{ "error": "servizio Google non disponibile" }` |
 
 **Regole di risposta**
 
@@ -786,6 +790,26 @@ cambiano contratto, schema o test.
 8. Formato errori e codici per la localizzazione (`C-14`).
 9. Migrazione/azzeramento dati e seed (`C-18`, `C-19`).
 10. Tooling di test (`C-20`).
+
+### 9.2 Esiti di chiusura (task T-01 del plan, sessione di riallineamento 2026-12-15)
+
+I default storici della tabella §9 sono superati dalle decisioni Q1–Q12 del
+plan, registrate in `docs/requirements.md` §8 come `CH-ACC-07`…`CH-ACC-13`
+(stato "Locale — DONE"). In particolare:
+
+| Concern | Esito |
+| :--- | :--- |
+| `C-03` | **Chiuso da `CH-ACC-07`**: policy OWASP ASVS 5.0 L2 — min 8, max 128, nessuna composizione (la regola "almeno una lettera e una cifra" della tabella è superata), blocco password comuni. |
+| `C-04` | **Chiuso da `CH-ACC-09`**: enum `in_attesa`/`attivo`/`sospeso`, nessun flusso di sospensione. |
+| `C-05` | **Chiuso da `CH-ACC-12`**: body `password`, colonna DB `pw`. |
+| `C-06` | **Chiuso da `CH-ACC-12`**: rimozione dei `PATCH` pubblici (task T-10). |
+| `C-07`, `C-08` | **Chiusi da `CH-ACC-10`**: outbox solo sviluppo, `POST` + deep link, nessun endpoint di debug. |
+| `C-09`, `C-25` | **Chiusi** (Q6 del plan): `google-auth-library`, `GOOGLE_CLIENT_IDS`, `given_name`/`family_name` obbligatori; task T-09. |
+| `C-12` | **Chiuso da `CH-ACC-08`**: solo cooldown reinvio 60 s su DB; §4.1/§4.2 non prevedono più `429` generico. |
+| `C-14` | **Chiuso da `CH-ACC-11`**: campo `codice` in tutte le tabelle errori di §4. |
+| `C-18`, `C-19` | **Chiusi** (Q8): `schema.sql`/`seed.sql` riscritti senza migrazione; task T-04/T-05. |
+| `C-20` | **Chiuso** (Q9, D1 in `AGENTS.md` §11): Jest + Supertest + `cross-env`; task T-03. |
+| `C-01`, `C-02`, `C-10`, `C-11`, `C-13`, `C-15`, `C-16`, `C-17`, `C-21`, `C-22`, `C-23`, `C-24`, `C-26`, `C-27`, `C-28` | **Chiusi con i default non bloccanti** accettati in Q12 (detaglio nel plan §1). |
 
 ---
 
