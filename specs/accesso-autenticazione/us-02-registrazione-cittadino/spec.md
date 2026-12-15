@@ -725,11 +725,11 @@ indica gli acceptance criteria coperti.
 | `AC-US02-04` | S01, S09–S15, S21, S22 | `POST /utenti`, `POST /utenti/verifica-email`, `POST /utenti/verifica-email/reinvio` |
 | `AC-US02-05` | S16–S20 | `POST /utenti/google`, `POST /utenti` |
 
-**Definition of done backend:** un test di integrazione Jest + Supertest per
+**Definition of done backend (specifica US-02, aggiuntiva rispetto alla DoD di progetto):** un test di integrazione Jest + Supertest per
 ogni scenario, con database MariaDB di test e reset tra i casi. Le dipendenze
 di test e lo script `test` non esistono ancora (`C-20`).
 
-**Definition of done frontend:** schermata `MU-Fig.2` con validazione locale,
+**Definition of done frontend (specifica US-02, aggiuntiva rispetto alla DoD di progetto):** schermata `MU-Fig.2` con validazione locale,
 gestione dei `409`, messaggio "controlla la tua email", schermata di esito
 verifica e pulsante di reinvio; conformità WCAG 2.1 AA e localizzazione
 it/en/de. Il tooling di test frontend non è dichiarato nell'intent.

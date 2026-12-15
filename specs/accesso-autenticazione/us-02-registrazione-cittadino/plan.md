@@ -1000,7 +1000,11 @@ HTTP, più il test mobile corrispondente dove l'AC ha una componente UI.
 
 ---
 
-## 13. Definition of Done
+## 13. Definition of Done (specifica US-02)
+
+Questa sezione estende, non sostituisce, la Definition of Done di progetto
+(`.github/pull_request_template.md`): prima di chiudere l'issue vanno
+verificate entrambe.
 
 **Backend**
 
