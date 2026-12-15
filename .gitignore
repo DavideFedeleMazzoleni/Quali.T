@@ -32,3 +32,6 @@ frontend/.vscode/*
 *.njsproj
 *.sln
 *.sw?
+
+# Documenti sorgente locali (D1, D2, PDF SDD): non versionati
+info/

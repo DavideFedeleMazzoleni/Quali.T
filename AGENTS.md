@@ -44,8 +44,13 @@ Stato reale per branch (non assumere uniformità; verifica con `git ls-files` e
 | `feature/us-06` | `backend/src/` + `routes/negozi.js`, `src/auth/` (hash scrypt senza parametri codificati; JWT negoziante con ruolo hardcoded), `src/negozi/`; dipendenza `jsonwebtoken`; script `test` = `node --test` (3 file in `backend/test/`) | Come `develop` (mock non collegato) | `database/schema.sql`/`seed.sql` **unificati** (`utente` + `negozio`/`pos`/`pos_neg`/`orario_gior`); `specs/.../us-06-registrazione-negozio/` (target) + copia **più vecchia** di spec/plan US-02 (canonica su `feature/us-02`); `oas3.yaml` copre solo US-02 (sezione `/negozi` assente). Flutter: assente |
 | `origin/frontend` | Assente (layout root pre-integrazione) | Prototipo Vite/Vue storico, storia git non correlata | Solo riferimento estetico: mai base di lavoro, mai merge diretto |
 
-Su nessun branch esistono `docker-compose.yml`, app Flutter (`mobile/` assente) o
-Jest/Supertest: non assumere file, configurazioni o dipendenze che non esistono.
+Su nessun branch esistono **oggi** `docker-compose.yml`, app Flutter (`mobile/`
+assente) o Jest/Supertest: sono target dichiarati (A3, `CH-ACC-13`, D1), non
+stato attuale. Non assumere file, configurazioni o dipendenze che non esistono.
+
+`main` è uno scheletro storico: la sua documentazione (`README.md`,
+`docs/AGENTS.md`) non è il contesto canonico e non va usata per le sessioni; il
+contesto aggiornato vive su `develop`.
 
 Convenzioni osservabili nel codice delle feature (`backend/src/`; su
 `main`/`develop` il backend è lo stub `backend/index.js` con solo `GET /`):
@@ -131,6 +136,7 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | :--- | :--- |
 | Requisiti funzionali e non funzionali, use case, user story, acceptance criteria, mockup, matrice di tracciabilità | `docs/requirements.md` |
 | Documento sorgente D1 | Nessun PDF versionato nel repository: la fonte in repo è `docs/requirements.md` (estratto D1, Rev. 1.0) |
+| Documenti sorgente locali (D1, D2, PDF SDD) | `info/` — non versionata (`.gitignore`), solo copia locale; la fonte normativa in repo resta `docs/requirements.md` |
 | Contesto per agenti (canonico) | `AGENTS.md` in root (`docs/AGENTS.md` è solo un rimando) |
 | Schema del database (solo `feature/us-02`/`feature/us-06`; assente su `develop`/`main`) | `database/schema.sql` — vedi `database/README.md` |
 | Dati di esempio (solo feature; password di prova, solo sviluppo) | `database/seed.sql` |
@@ -359,17 +365,19 @@ scrivere codice:
 
 ---
 
-## 11. Decisioni di partenza da ratificare (team)
+## 11. Decisioni di progetto e stato
 
-Queste divergenze sono già registrate nelle spec/plan delle US. Non risolverle
-improvvisando codice in sessione: vanno ratificate dal team (indicativamente
-15 minuti) **prima** della sessione TDD che le impatta.
+Le divergenze A1 e A2 sono state chiuse dalle decisioni ratificate D1 e D2; A3
+resta aperta perché Docker non è disponibile nell'ambiente di lavoro corrente.
+Le decisioni ratificate valgono come default per le sessioni TDD successive; una
+modifica richiede una nuova decisione registrata qui o come `CH-*` in
+`docs/requirements.md` §8.
 
-| ID | Divergenza | Dove risulta | Default temporaneo |
+| ID | Divergenza | Dove risulta | Stato / default |
 | :--- | :--- | :--- | :--- |
-| A1 | Harness test backend: Jest + Supertest (pianificato) vs `node:test` (usato su `feature/us-06`) | Plan US-02 Q9/T-03; `backend/package.json` di `feature/us-06`; DoD intent epica | Vale la decisione scritta nel plan della US in lavorazione; l'altro branch si adegua nella sua sessione |
-| A2 | Formato hash password: `scrypt$16384$8$1$salt$key` (parametri codificati) vs `scrypt$salt$key` (default Node impliciti) | Plan US-02 Q2/T-06; `backend/src/auth/password.js` su `feature/us-06` | Idem A1. Nessun dato reale: se il team sceglie il formato codificato, nessun vincolo di migrazione |
-| A3 | `docker-compose.yml` dichiarato in stack ma assente su tutti i branch | `README.md` (stack target) | Finché non viene aggiunto (sessione dedicata), lo stack va letto come "target": vedi §2 |
+| A1 | Harness test backend: Jest + Supertest (pianificato) vs `node:test` (usato su `feature/us-06`) | Plan US-02 Q9/T-03; `backend/package.json` di `feature/us-06`; DoD intent epica | **Chiusa da D1**: Jest + Supertest per tutte le US; `feature/us-06` si adegua nella sua sessione |
+| A2 | Formato hash password: `scrypt$16384$8$1$salt$key` (parametri codificati) vs `scrypt$salt$key` (default Node impliciti) | Plan US-02 Q2/T-06; `backend/src/auth/password.js` su `feature/us-06` | **Chiusa da D2**: formato con parametri codificati; nessun dato reale da migrare |
+| A3 | `docker-compose.yml` dichiarato in stack ma assente su tutti i branch | `README.md` (stack target) | **Aperta**: Docker non disponibile; sessione dedicata. Finché manca, lo stack va letto come target (§2) |
 
 ### Esiti ratificati (sessione di riallineamento SDD, 2026-12-15)
 
