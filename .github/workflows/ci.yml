@@ -1,16 +1,17 @@
 name: CI
 
-# Quality gate sulle Pull Request verso develop.
+# Quality gate sulle Pull Request verso develop e sui push dei branch feature/**,
+# così gli esiti sono verificabili già prima dell'apertura della PR.
 # - backend: npm test (Node 24, mock DB, nessuna MariaDB reale)
 # - frontend: npm run build solo se frontend/package.json esiste
-# Entrambi i job usano path filter sulle PR; su push verso develop
-# vengono eseguiti solo se i relativi path esistono.
+# Entrambi i job usano path filter sulle PR; vengono eseguiti solo se i
+# relativi path esistono.
 
 on:
   pull_request:
     branches: [develop]
   push:
-    branches: [develop]
+    branches: [develop, "feature/**"]
 
 jobs:
   changes:

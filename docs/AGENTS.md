@@ -133,6 +133,7 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | Specifica di una singola user story | `specs/<area>/<us-slug>/` (es. `specs/accesso-autenticazione/us-02-registrazione-cittadino/`) |
 | Specifica OpenAPI 3 delle API | `docs/oas3.yaml` |
 | Definition of Done di progetto (canonica; da verificare prima di chiudere issue/PR) | `.github/pull_request_template.md` (sezione "Definition of Done") |
+| Diagrammi dei componenti e delle classi (aggiornati a fine sprint) | `docs/diagrams/` (indice: `docs/diagrams/README.md`) |
 | Contesto generico e stack | `README.md` |
 | Codice backend | `backend/src/` |
 
@@ -239,6 +240,19 @@ progettazione o l'artefatto da cui dipende la risposta.
   voce per voce e riporta l'esito nella tabella AC ↔ verifica della PR; le voci
   non applicabili vanno marcate N/A con motivazione. Le DoD di epica o di user
   story (intent, spec, plan) sono aggiuntive, non sostitutive.
+- Nella tabella AC ↔ verifica ogni voce deve citare evidenza riproducibile
+  (file di test e caso, comando eseguito con esito, oppure esempio
+  richiesta/risposta per una verifica manuale): un'attestazione generica senza
+  riscontro non è una verifica.
+- Per gli RNF pertinenti documenta metodo, esito e limiti della verifica. Gli
+  RNF di misura (prestazioni, scalabilità, accessibilità/SUS) sono di
+  competenza delle US-11…US-14: per le altre US vanno marcati N/A con rimando
+  a tali US, non spuntati come verificati in locale.
+- Se `gh` è installato e autenticato (`gh auth status` positivo), l'agente può
+  aprire la PR verso `develop` con il template compilato e verificare gli
+  esiti CI (la CI gira anche sui push `feature/**`); l'approvazione resta di
+  un altro membro. Il login di `gh` è un atto interattivo dell'utente: non
+  inserire mai credenziali in repository, chat o script.
 - Non aggiungere dipendenze o scelte architetturali non presenti nello stack o
   non richieste esplicitamente.
 - Mantieni italiano per documentazione, commenti, messaggi utente e nomi dei
