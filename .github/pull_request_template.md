@@ -7,6 +7,9 @@
 ## Definition of Done
 > Fonte canonica di progetto: questa checklist. Va verificata voce per voce prima di
 > chiudere l'issue; le voci non applicabili vanno marcate N/A con motivazione.
+> Ogni verifica nella tabella "AC ↔ verifica" deve citare evidenza riproducibile
+> (file di test e caso, comando eseguito con esito, oppure esempio richiesta/risposta
+> per una verifica manuale); sono vietate attestazioni generiche senza riscontro.
 > Le Definition of Done specifiche di epica/user story (es. `specs/<area>/intent.md`,
 > `spec.md`/`plan.md` della US) si applicano **in aggiunta**, non in sostituzione.
 ### Da verificare prima della chiusura dell'issue
@@ -16,10 +19,10 @@
 - [ ] spec.md e plan.md della US sono presenti; le differenze tra piano ed esecuzione sono annotate (N/A se non applicabile, es. bugfix senza spec).
 - [ ] docs/oas3.yaml descrive ogni endpoint nuovo o modificato.
 - [ ] docs/backlog.md aggiornato con lo stato delle US completate.
-- [ ] I requisiti non funzionali pertinenti sono verificati, con modalità ed esito documentati.
+- [ ] I requisiti non funzionali pertinenti sono verificati, con modalità, esito e limiti documentati (per gli RNF di misura — prestazioni, scalabilità, accessibilità/SUS — rimando alle US-11…US-14).
 - [ ] Nessuna credenziale nel repository: i valori reali stanno solo nel file .env, mentre .env.example riporta solo i nomi.
 - [ ] La traceability RF → US → AC → test è aggiornata.
 ### Gate di review e di sprint
 - [ ] La Pull Request verso develop è approvata da un altro membro.
-- [ ] I diagrammi dei componenti e delle classi sono aggiornati in docs/diagrams/ (fine sprint).
-- [ ] La retrospettiva dello sprint è scritta.
+- [ ] I diagrammi dei componenti e delle classi sono aggiornati in docs/diagrams/ (fine sprint; bozza predisposta dall'agente, validazione e spunta di un membro umano).
+- [ ] La retrospettiva dello sprint è scritta (bozza predisposta dall'agente, validazione e spunta di un membro umano).

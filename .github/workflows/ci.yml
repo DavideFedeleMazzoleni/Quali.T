@@ -1,10 +1,10 @@
 name: CI
 
-# Quality gate sulle Pull Request verso develop.
+# Quality gate sulle Pull Request verso develop e sui push dei branch feature/**.
 # - backend: npm ci + npm test (Node 24; se lo script test manca, --if-present lo salta)
 # - frontend: npm ci + npm run build
 # Su PR i job partono solo se il path filter rileva modifiche nella
-# rispettiva cartella; su push verso develop partono sempre.
+# rispettiva cartella; su push (develop e feature/**) partono sempre.
 # Non usare hashFiles() negli `if` a livello di job: e' consentita solo
 # negli step (contesto non disponibile prima del checkout), e un
 # workflow che la usa viene rifiutato da GitHub in startup failure.
@@ -15,7 +15,7 @@ on:
   pull_request:
     branches: [develop]
   push:
-    branches: [develop]
+    branches: [develop, "feature/**"]
 
 # Versioni delle azioni con runtime Node 24 (checkout/setup-node v5,
 # paths-filter v4): le versioni precedenti (v4/v4/v3) girano su Node 20,
