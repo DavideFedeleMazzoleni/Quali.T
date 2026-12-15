@@ -150,6 +150,8 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | Diagrammi dei componenti e delle classi (aggiornati a fine sprint) | `docs/diagrams/` (indice: `docs/diagrams/README.md`) |
 | Contesto generico e stack | `README.md` |
 | Codice backend | `backend/src/` sulle feature; `backend/index.js` (stub) su `develop`/`main` |
+| Design system (contratto, token, catalogo, mockup) | `DESIGN.md` in root; `frontend/design/tokens.css`, `library.css`, `library.html`, `mockup.html`, `MOCKUP-REVIEW.md`; screenshot in `frontend/design/verifica/` |
+| Controllo deterministico del design | `frontend/scripts/check-design.mjs` (`cd frontend; npm run design:check`) |
 
 Contenuti di `docs/requirements.md`:
 
@@ -317,6 +319,16 @@ npm run build   # build statica: è il gate CI del frontend
 
 Database: vedi `database/README.md` (su `develop`/`main` non esistono script SQL).
 
+Design system (dalla root, senza nuove dipendenze):
+
+```powershell
+npx --yes @google/design.md@0.5.0 lint DESIGN.md   # struttura e token di DESIGN.md
+cd frontend
+npm run design:check                              # colori grezzi, alt, catalogo, token
+npm run dev                                       # poi /design/library.html e /design/mockup.html
+# screenshot con agent-browser a 1280x720 e 390x844 in frontend/design/verifica/
+```
+
 ---
 
 ## 9. Mappa dei branch e avvio di una sessione
@@ -396,6 +408,10 @@ nuova decisione registrata qui o come `CH-*` in `docs/requirements.md` §8.
 | D7 | Google per `AC-US02-05`: la verifica automatizzata usa JWKS firmate in locale e `GOOGLE_CLIENT_IDS=test-client-id`; non serve un progetto Google Cloud per `npm test`. I client ID reali servono solo alla verifica manuale di Google Sign-In e restano rimandati. |
 | D8 | Flutter per US-02: target di verifica = `flutter test` più il target web (Edge). Android SDK/emulatore restano rimandati (richiedono JDK 17 accanto al JDK 25 presente) e non bloccano alcun AC; Chrome non è richiesto, `flutter test` non apre device. |
 | D9 | CI backend: il job usa un servizio `mariadb:11` con database `qualit_test` e credenziali di test passate come variabili d'ambiente, non da `backend/.env.test` (che resta gitignored e solo locale). |
+| D10 | Design system con metodo "prima si decide, poi si genera": `DESIGN.md` (contratto) e `frontend/design/tokens.css` (valori) come fonte unica; `frontend/design/library.html` catalogo dei componenti; `frontend/design/mockup.html` e `MOCKUP-REVIEW.md` per la revisione umana. I mockup MU-Fig.15?25 restano normativi: ogni scostamento va approvato in `MOCKUP-REVIEW.md` o registrato come `CH-*` in `docs/requirements.md` ?8. |
+| D11 | Perimetro iniziale del design framework: solo prototipo web business/operatore e landing; app mobile Flutter rimandata. Identit? visiva esistente (verde/crema/terracotta, Fraunces/Inter) mantenuta e corretta sui contrasti (WCAG 2.1 AA, RNF7); nessun tema scuro. |
+| D12 | Tooling design via `npx`/CLI (`@google/design.md@0.5.0`, `agent-browser`), nessuna dipendenza nuova in `package.json`; il gate deterministico `npm run design:check` e il lint `DESIGN.md` girano in CI. |
+| D13 | Migrazione incrementale: token, base e componenti condivisi subito nel ramo design; il resto del prototipo e le nuove schermate si allineano per slice/US, rimuovendo i CSS per-pagina vuoti e gli alias legacy solo a migrazione completata. |
 
 ### Prerequisiti US-02 verificati (2026-12-15)
 
@@ -410,3 +426,44 @@ restano nel plan US-02 §3, questa tabella è solo l'esito sintetico.
 | P4 Flutter/Dart | OK | `flutter --version` → `3.50.2` stable |
 | P5 target verifica | OK (web) | `flutter devices` elenca `Edge (web)`; Android SDK assente e rimandato (D8) |
 | P6 Google | Chiuso da D7 | Nessun progetto Google Cloud richiesto dai test |
+
+---
+
+## 12. Interfaccia e design system
+
+Il design segue la metodologia "prima si decide, poi si genera": il contratto
+sta in `DESIGN.md`, i valori in `frontend/design/tokens.css`, i componenti in
+`frontend/design/library.html` + `library.css`, la revisione in
+`frontend/design/MOCKUP-REVIEW.md`. Dettaglio delle decisioni in ?11 (D10?D13).
+
+### Flusso per una nuova schermata o modifica UI
+
+1. **Decisione e inventario:** individua la US/mockup normativo (MU-Fig.*) e
+   aggiorna wireframe ASCII e sei domande in `MOCKUP-REVIEW.md` prima di
+   scrivere HTML/CSS.
+2. **Contratto:** se serve un valore o un componente nuovo, aggiungilo prima a
+   `DESIGN.md` e `tokens.css`/`library.css`, poi esegui
+   `npx --yes @google/design.md@0.5.0 lint DESIGN.md`.
+3. **Mockup:** aggiorna `frontend/design/mockup.html` per la slice e ottieni
+   approvazione umana su `MOCKUP-REVIEW.md`; gli scostamenti dai mockup
+   normativi vanno elencati o registrati come `CH-*`.
+4. **Implementazione:** usa classi della library e token (`var(--...)`). Niente
+   colori grezzi, niente `<style scoped>` con valori hardcoded, niente stili
+   inline cromatici. Le pagine Vue usano `<main>` una sola volta (il wrapper in
+   `App.vue` ? un `div`).
+5. **Verifica locale:** `npm run design:check`, `npm run build`, screenshot a
+   1280?720 e 390?844 senza overflow orizzontale, controllo `agent-browser a11y`
+   e aggiornamento di `frontend/design/verifica/`.
+
+### Gate design (bloccante per PR che toccano `frontend/`)
+
+- `npx --yes @google/design.md@0.5.0 lint DESIGN.md` ? 0 errori, 0 warning.
+- `cd frontend; npm run design:check` ? esito OK.
+- `cd frontend; npm run build` ? esito OK.
+- Nessuna regressione WCAG 2.1 AA locale: contrasto ? 4.5:1 per il testo,
+  `:focus-visible` visibile, label esplicite, `alt` su tutte le immagini,
+  landmark unici. La verifica completa resta di US-14 (`AC-US14-01/02`).
+- Screenshot 1280/390 in `frontend/design/verifica/` e `MOCKUP-REVIEW.md`
+  aggiornati; approvazione umana del mockup dove cambia la UI.
+- `docs/requirements.md`, `docs/oas3.yaml` e `docs/backlog.md` non si modificano
+  per il solo design framework; ogni cambio normativo richiede `CH-*`.

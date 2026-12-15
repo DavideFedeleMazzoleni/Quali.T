@@ -19,7 +19,7 @@ function logout() {
 <template>
   <div class="backoffice">
     <Navbar v-if="!isGuest" :role="role" @logout="logout" />
-    <main class="app-content"><RouterView /></main>
+    <div class="app-content"><RouterView /></div>
     <footer v-if="!isGuest" class="backoffice-footer"></footer>
     <CustomScrollbar />
   </div>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quali.T — Mockup vertical slice</title>
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="../src/assets/base.css">
+    <link rel="stylesheet" href="library.css">
+    <link rel="stylesheet" href="../src/assets/css/business/dashboard.css">
+    <style>
+        /* Struttura della rassegna dei mockup: solo token. */
+        .mockup-page {
+            width: min(calc(100% - var(--space-2xl)), var(--layout-container));
+            margin: 0 auto;
+            padding: var(--space-xl) 0 var(--space-3xl);
+        }
+        .mockup-intro {
+            max-width: var(--layout-reading);
+            margin-bottom: var(--space-2xl);
+        }
+        .mockup-intro h1 {
+            margin: 0 0 var(--space-sm);
+            font-family: var(--font-display);
+            font-size: var(--font-size-h1);
+            font-weight: var(--font-weight-medium);
+            line-height: var(--line-height-tight);
+            letter-spacing: var(--letter-spacing-tight);
+            color: var(--color-text);
+        }
+        .mockup-intro p {
+            margin: 0;
+            color: var(--color-text-muted);
+            font-size: var(--font-size-body-sm);
+            line-height: var(--line-height-body);
+        }
+        .mockup-screen {
+            margin-top: var(--space-2xl);
+            padding-top: var(--space-lg);
+            border-top: var(--border-width) solid var(--color-border);
+        }
+        .mockup-screen > h2 {
+            margin: 0 0 var(--space-xs);
+            font-family: var(--font-display);
+            font-size: var(--font-size-h2);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text);
+        }
+        .mockup-screen > .mockup-meta {
+            margin: 0 0 var(--space-lg);
+            color: var(--color-text-muted);
+            font-size: var(--font-size-body-sm);
+        }
+        .mockup-frame {
+            overflow: hidden;
+            border: var(--border-width) solid var(--color-border-strong);
+            border-radius: var(--radius-xl);
+            background: var(--color-bg);
+            box-shadow: var(--shadow-sm);
+        }
+        .mockup-frame .qualit-navbar {
+            border-radius: 0;
+        }
+        .mockup-frame .auth-wrap {
+            min-height: auto;
+            padding: var(--space-2xl) var(--space-md);
+        }
+    </style>
+</head>
+<body>
+    <main class="mockup-page">
+        <header class="mockup-intro">
+            <p class="eyebrow">Quali.T · Design system</p>
+            <h1>Mockup — vertical slice iniziale</h1>
+            <p>Quattro schermate normative del prototipo web: accesso riservato, registrazione negozio, dashboard negoziante e moderazione utenti. I valori sono quelli di <code>DESIGN.md</code> e <code>tokens.css</code>. La revisione è tracciata in <code>MOCKUP-REVIEW.md</code>.</p>
+        </header>
+
+        <section class="mockup-screen" aria-labelledby="screen-login">
+            <h2 id="screen-login">Accesso negoziante / operatore</h2>
+            <p class="mockup-meta">MU-Fig.25 · US-02/US-06 · card centrata, ruolo esplicito, link alla registrazione negozio</p>
+            <div class="mockup-frame">
+                <div class="auth-wrap">
+                    <section class="auth-card">
+                        <a href="/home.html" class="back-home">← Torna alla home</a>
+                        <span class="eyebrow">Quali.T · Accesso riservato</span>
+                        <h1>Entra nella tua area.</h1>
+                        <p>Accedi al pannello dedicato alla gestione del negozio o alla moderazione comunale.</p>
+                        <form>
+                            <div class="field">
+                                <label for="m-role">Tipo di account</label>
+                                <select id="m-role">
+                                    <option>Negoziante</option>
+                                    <option>Operatore / amministratore</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="m-email">E-mail</label>
+                                <input id="m-email" type="email" autocomplete="username" placeholder="nome@esempio.it">
+                            </div>
+                            <div class="field">
+                                <label for="m-password">Password</label>
+                                <input id="m-password" type="password" autocomplete="current-password">
+                            </div>
+                            <button type="button" class="main-button">Accedi</button>
+                        </form>
+                        <p class="register-hint">Non hai ancora una vetrina? <a href="#screen-register">Registra il negozio</a></p>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section class="mockup-screen" aria-labelledby="screen-register">
+            <h2 id="screen-register">Registrazione negozio</h2>
+            <p class="mockup-meta">MU-Fig.16 · US-06 · colonna centrata 850px, due colonne su desktop, una su mobile</p>
+            <div class="mockup-frame">
+                <div class="wide-auth">
+                    <a href="/home.html" class="back-home">← Torna alla home</a>
+                    <span class="eyebrow">Quali.T · Area business</span>
+                    <h1>Crea la tua <span>vetrina</span> online.</h1>
+                    <p>Completa i dati del tuo negozio e conferma l'abbonamento mensile.</p>
+                    <form class="form-grid">
+                        <div class="field">
+                            <label for="m-business">Denominazione attività</label>
+                            <input id="m-business" placeholder="Es. Orto di Casa">
+                        </div>
+                        <div class="field">
+                            <label for="m-owner">Referente</label>
+                            <input id="m-owner" placeholder="Nome e cognome">
+                        </div>
+                        <div class="field">
+                            <label for="m-vat">Partita IVA</label>
+                            <input id="m-vat" inputmode="numeric">
+                        </div>
+                        <div class="field">
+                            <label for="m-phone">Telefono</label>
+                            <input id="m-phone" type="tel">
+                        </div>
+                        <div class="field">
+                            <label for="m-street">Via</label>
+                            <input id="m-street">
+                        </div>
+                        <div class="field">
+                            <label for="m-number">Numero civico</label>
+                            <input id="m-number">
+                        </div>
+                        <div class="field">
+                            <label for="m-city">Comune</label>
+                            <input id="m-city" value="Trento">
+                        </div>
+                        <div class="field">
+                            <label for="m-hours">Orari di apertura</label>
+                            <input id="m-hours" placeholder="Es. Lun–Sab 8:00–19:00">
+                        </div>
+                        <div class="field full">
+                            <label for="m-reg-email">E-mail account</label>
+                            <input id="m-reg-email" type="email" autocomplete="email">
+                        </div>
+                        <div class="field full">
+                            <label for="m-reg-password">Password</label>
+                            <input id="m-reg-password" type="password" autocomplete="new-password" minlength="8">
+                        </div>
+                        <div class="field full">
+                            <button type="button" class="main-button">Invia registrazione</button>
+                        </div>
+                    </form>
+                    <p class="register-hint">Hai già un account? <a href="#screen-login">Accedi</a></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mockup-screen" aria-labelledby="screen-dashboard">
+            <h2 id="screen-dashboard">Dashboard negoziante</h2>
+            <p class="mockup-meta">MU-Fig.19 · US-07/US-10 · quattro metriche, grafico visite, prodotti più richiesti, promozioni in corso</p>
+            <div class="mockup-frame">
+                <header class="qualit-navbar">
+                    <a class="qualit-brand" href="/home.html">Quali.T</a>
+                    <nav class="qualit-nav" aria-label="Navigazione negoziante">
+                        <a href="#" class="selected" aria-current="page">Dashboard</a>
+                        <a href="#">Catalogo</a>
+                        <a href="#">Prodotti</a>
+                        <a href="#">Promozioni</a>
+                        <a href="#">Prenotazioni</a>
+                    </nav>
+                    <div class="qualit-nav-actions">
+                        <span class="role-label">Orto di Casa</span>
+                        <button class="logout-button" type="button">Esci</button>
+                    </div>
+                </header>
+                <div class="business-dashboard">
+                    <header class="dashboard-heading">
+                        <p class="eyebrow">Pannello di gestione</p>
+                        <h1>Dashboard</h1>
+                        <p class="dashboard-subtitle">Il tuo negozio, in un colpo d'occhio.</p>
+                    </header>
+                    <section class="cards" aria-label="Riepilogo attività">
+                        <article class="card">
+                            <h2>Visite (7 giorni)</h2>
+                            <h1>1.248</h1>
+                            <p class="metric-note metric-note--positive">+18% rispetto alla settimana scorsa</p>
+                        </article>
+                        <article class="card">
+                            <h2>Prenotazioni ricevute</h2>
+                            <h1>42</h1>
+                            <p class="metric-note">12 in attesa di conferma</p>
+                        </article>
+                        <article class="card">
+                            <h2>Prodotti in vetrina</h2>
+                            <h1>128</h1>
+                            <p class="metric-note">9 in esaurimento scorte</p>
+                        </article>
+                        <article class="card">
+                            <h2>Promozioni attive</h2>
+                            <h1>3</h1>
+                            <p class="metric-note">1 in scadenza</p>
+                        </article>
+                    </section>
+                    <div class="dashboard-content-grid dashboard-content-grid--top">
+                        <section class="dashboard-panel visits-panel">
+                            <div class="panel-heading">
+                                <h2>Visualizzazioni degli ultimi 7 giorni</h2>
+                                <span class="chart-legend"><i></i> Visite</span>
+                            </div>
+                            <div class="chart" role="img" aria-label="Grafico delle visite giornaliere: lunedì 145, martedì 171, mercoledì 158, giovedì 210, venerdì 186, sabato 232, domenica 190">
+                                <div class="chart-scale" aria-hidden="true"><span>250</span><span>200</span><span>150</span><span>100</span><span>50</span><span>0</span></div>
+                                <div class="chart-plot">
+                                    <div class="chart-gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                                    <div class="chart-column"><div class="chart-bar" style="height: 58%"></div><span>Lun</span></div>
+                                    <div class="chart-column"><div class="chart-bar" style="height: 68%"></div><span>Mar</span></div>
+                                    <div class="chart-column"><div class="chart-bar" style="height: 63%"></div><span>Mer</span></div>
+                                    <div class="chart-column"><div class="chart-bar" style="height: 84%"></div><span>Gio</span></div>
+                                    <div class="chart-column"><div class="chart-bar" style="height: 74%"></div><span>Ven</span></div>
+                                    <div class="chart-column"><div class="chart-bar" style="height: 93%"></div><span>Sab</span></div>
+                                    <div class="chart-column"><div class="chart-bar" style="height: 76%"></div><span>Dom</span></div>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="dashboard-panel top-products-panel">
+                            <h2>Prodotti più richiesti</h2>
+                            <ol class="top-products-list">
+                                <li><span class="product-rank">1</span><strong>Miele di castagno</strong><span class="product-orders">38 ordini</span></li>
+                                <li><span class="product-rank">2</span><strong>Confettura di pere</strong><span class="product-orders">29 ordini</span></li>
+                                <li><span class="product-rank">3</span><strong>Latte crudo di mucca</strong><span class="product-orders">24 ordini</span></li>
+                                <li><span class="product-rank">4</span><strong>Pane di segale</strong><span class="product-orders">19 ordini</span></li>
+                                <li><span class="product-rank">5</span><strong>Olio extravergine</strong><span class="product-orders">11 ordini</span></li>
+                            </ol>
+                        </section>
+                    </div>
+                    <div class="dashboard-content-grid dashboard-content-grid--bottom">
+                        <section class="dashboard-panel promotions-panel">
+                            <div class="panel-heading">
+                                <h2>Promozioni in corso</h2>
+                                <a class="panel-link" href="#">Gestisci tutte</a>
+                            </div>
+                            <div class="promotion-list">
+                                <div class="promotion-row"><strong>Sconto autunnale</strong><span>20% su tutti i prodotti</span><span class="promotion-status">Attiva</span></div>
+                                <div class="promotion-row"><strong>Miele in offerta</strong><span>7,90 € al vasetto</span><span class="promotion-status">Attiva</span></div>
+                                <div class="promotion-row"><strong>Mele nuove</strong><span>15% su conserve</span><span class="promotion-status promotion-status--ending">In scadenza</span></div>
+                            </div>
+                        </section>
+                        <section class="featured-product">
+                            <p class="featured-eyebrow">Prodotto più cercato:</p>
+                            <div class="featured-product-content">
+                                <div class="featured-art" aria-hidden="true"></div>
+                                <div class="featured-details">
+                                    <h2>Confettura di pere</h2>
+                                    <p>Visualizzato da:</p>
+                                    <div class="featured-count"><strong>70</strong><span>Utenti</span></div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mockup-screen" aria-labelledby="screen-moderation">
+            <h2 id="screen-moderation">Moderazione utenti (operatore)</h2>
+            <p class="mockup-meta">MU-Fig.22 / MU-Fig.23 · US-09 · tre metriche, report anonimizzati, azioni compatte</p>
+            <div class="mockup-frame">
+                <header class="qualit-navbar">
+                    <a class="qualit-brand" href="/home.html">Quali.T</a>
+                    <nav class="qualit-nav" aria-label="Navigazione operatore">
+                        <a href="#" class="selected" aria-current="page">Dashboard</a>
+                        <a href="#">Utenti</a>
+                        <a href="#">Negozi</a>
+                    </nav>
+                    <div class="qualit-nav-actions">
+                        <span class="role-label">Operatore Comune</span>
+                        <button class="logout-button" type="button">Esci</button>
+                    </div>
+                </header>
+                <div class="page-shell">
+                    <header class="page-heading">
+                        <div>
+                            <span class="eyebrow">Area operatore · Comune</span>
+                            <h1>Segnalazioni fatte agli utenti.</h1>
+                            <p>Esamina i report relativi a comportamenti scorretti o frodi. I riferimenti mostrati sono anonimizzati.</p>
+                        </div>
+                        <span class="status">Operatore</span>
+                    </header>
+                    <section class="data-grid" aria-label="Riepilogo segnalazioni">
+                        <article class="data-card">
+                            <p>Segnalazioni aperte</p>
+                            <div class="metric">2</div>
+                        </article>
+                        <article class="data-card">
+                            <p>Account da verificare</p>
+                            <div class="metric">2</div>
+                        </article>
+                        <article class="data-card">
+                            <p>Privacy</p>
+                            <div class="metric">OK</div>
+                            <p>Identificativi mascherati</p>
+                        </article>
+                    </section>
+                    <section class="panel">
+                        <h2>Report ricevuti</h2>
+                        <div class="report-card">
+                            <div class="report-head">
+                                <strong>SEG-102 · account_••42</strong>
+                                <span class="status warning">Da esaminare</span>
+                            </div>
+                            <p><strong>Comportamento scorretto</strong> · 20/11/2026</p>
+                            <p>Segnalazione relativa a una possibile condotta inappropriata durante un ritiro.</p>
+                            <div class="actions">
+                                <button type="button" class="button-small">Segna esaminata</button>
+                                <button type="button" class="button-small button-secondary">Invia sollecito</button>
+                                <button type="button" class="button-small danger-button">Sospendi account</button>
+                            </div>
+                        </div>
+                        <div class="report-card">
+                            <div class="report-head">
+                                <strong>SEG-099 · account_••18</strong>
+                                <span class="status warning">Da esaminare</span>
+                            </div>
+                            <p><strong>Possibile account duplicato</strong> · 18/11/2026</p>
+                            <p>Richiesta di verifica su un profilo potenzialmente duplicato.</p>
+                            <div class="actions">
+                                <button type="button" class="button-small">Segna esaminata</button>
+                                <button type="button" class="button-small button-secondary">Invia sollecito</button>
+                                <button type="button" class="button-small danger-button">Sospendi account</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

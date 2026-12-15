@@ -25,11 +25,6 @@ onBeforeUnmount(() => {
 
 <template>
   <div v-if="visible" class="qualit-scroll-track" aria-hidden="true">
-    <div class="qualit-scroll-thumb" :style="{ height: '34px', top: `${thumbTop}px` }"></div>
+    <div class="qualit-scroll-thumb" :style="{ height: 'var(--layout-scroll-thumb)', top: `${thumbTop}px` }"></div>
   </div>
 </template>
-
-<style scoped>
-.qualit-scroll-track{position:fixed;z-index:80;top:0;right:3px;width:5px;height:100vh;pointer-events:none;background:transparent}
-.qualit-scroll-thumb{position:absolute;right:0;width:5px;min-height:28px;border-radius:99px;background:var(--orange,#d57853);opacity:.85;box-shadow:0 0 0 2px #fff5;transition:top .08s linear}
-</style>

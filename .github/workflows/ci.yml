@@ -106,4 +106,5 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm run design:check
       - run: npm run build
