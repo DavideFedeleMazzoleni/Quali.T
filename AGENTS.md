@@ -135,7 +135,7 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | Schema del database (solo `feature/us-02`/`feature/us-06`; assente su `develop`/`main`) | `database/schema.sql` — vedi `database/README.md` |
 | Dati di esempio (solo feature; password di prova, solo sviluppo) | `database/seed.sql` |
 | Snapshot legacy (solo feature; crea il DB `Prototipo`: **non eseguire** come schema `qualit`) | `database/Prototipo_Finale_20261007.sql` |
-| Guida ai file SQL | `database/README.md` |
+| Guida ai file SQL (assente su `main`, dove manca `database/`) | `database/README.md` |
 | Specifiche per area funzionale (solo feature) | `specs/<area>/` (es. `specs/accesso-autenticazione/`) |
 | Specifica di una singola user story (solo feature; **target** della sessione TDD, non stato attuale) | `specs/<area>/<us-slug>/` (es. `specs/accesso-autenticazione/us-02-registrazione-cittadino/`) |
 | Specifica OpenAPI 3 delle API (solo feature; descrive il target US-02) | `docs/oas3.yaml` |

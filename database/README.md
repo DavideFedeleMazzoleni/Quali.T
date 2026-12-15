@@ -1,6 +1,7 @@
 # Database — guida ai file SQL
 
-> Su `develop` e `main` questa cartella contiene **solo questo README**: gli script
+> Su `develop` questa cartella contiene **solo questo README** (su `main` la cartella
+> non esiste): gli script
 > SQL elencati sotto esistono solo sui branch `feature/us-02` e `feature/us-06`
 > (con contenuti diversi per branch: vedi `AGENTS.md` §2). I file `.sql` non vengono
 > modificati da questo allineamento.
