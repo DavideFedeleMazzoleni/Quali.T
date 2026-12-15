@@ -4,8 +4,10 @@ import { inviaErrore } from "../lib/errori.js";
 import { accodaVerificaEmail } from "../lib/outbox.js";
 import { hashPassword } from "../lib/password.js";
 import { generaToken, hashToken } from "../lib/token.js";
+import { clientIds, verificaIdToken } from "../lib/google.js";
 import {
   normalizzaEmail,
+  validaAnagrafica,
   validaEmail,
   validaRegistrazione,
 } from "../lib/validazione.js";
@@ -256,6 +258,64 @@ router.post("/verifica-email/reinvio", async (req, res) => {
       return inviaErrore(res, "SERVIZIO_EMAIL_NON_DISPONIBILE");
     }
     console.error("POST /utenti/verifica-email/reinvio errore", err?.code ?? err?.errno ?? "sconosciuto");
+    return inviaErrore(res, "ERRORE_INTERNO");
+  } finally {
+    if (conn) conn.release();
+  }
+});
+
+// US-02 / RF4 / UC-04: registrazione con identita' Google (AC-US02-05, S16-S19).
+// L'id_token e' verificato PRIMA di qualsiasi query; nessun collegamento
+// automatico a una email gia' presente (409) e nessuna email di verifica.
+router.post("/google", async (req, res) => {
+  const idToken = req.body?.id_token;
+  if (typeof idToken !== "string" || idToken === "") {
+    return inviaErrore(res, "ID_TOKEN_OBBLIGATORIO");
+  }
+
+  let info;
+  try {
+    info = await verificaIdToken(idToken, { clientIds: clientIds() });
+  } catch (err) {
+    if (err?.tipo === "non_disponibile") {
+      console.error("POST /utenti/google servizio non disponibile", err.code ?? "sconosciuto");
+      return inviaErrore(res, "SERVIZIO_GOOGLE_NON_DISPONIBILE");
+    }
+    return inviaErrore(res, err?.codice ?? "IDENTITA_GOOGLE_NON_VALIDA");
+  }
+
+  const email = normalizzaEmail(info.email);
+  const nome = info.givenName;
+  const cognome = info.familyName;
+  if (!validaAnagrafica(nome) || !validaAnagrafica(cognome)) {
+    return inviaErrore(res, "DATI_GOOGLE_INSUFFICIENTI");
+  }
+
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    const risultato = await conn.query(
+      "INSERT INTO utente (nome, cognome, email, pw, google_sub, stato, data_verifica_email) " +
+        "VALUES (?, ?, ?, NULL, ?, 'attivo', NOW())",
+      [nome, cognome, email, info.sub],
+    );
+    return res.status(201).json({
+      id_utente: Number(risultato.insertId),
+      nome,
+      cognome,
+      email,
+      stato: "attivo",
+    });
+  } catch (err) {
+    const duplicata =
+      err &&
+      (err.code === "ER_DUP_ENTRY" ||
+        err.errno === 1062 ||
+        /uk_utente_(email|google_sub)/.test(err.sqlMessage ?? ""));
+    if (duplicata) {
+      return inviaErrore(res, "ACCOUNT_GIA_ESISTENTE");
+    }
+    console.error("POST /utenti/google errore", err?.code ?? err?.errno ?? "sconosciuto");
     return inviaErrore(res, "ERRORE_INTERNO");
   } finally {
     if (conn) conn.release();
