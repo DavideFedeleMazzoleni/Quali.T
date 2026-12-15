@@ -16,8 +16,9 @@ beforeAll(() => {
   });
 });
 
-afterAll(() => {
+afterAll(async () => {
   delete process.env.JWT_SECRET;
+  await pool.end();
 });
 
 afterEach(() => {

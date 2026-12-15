@@ -1,5 +1,4 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { expect, test } from "@jest/globals";
 import {
   validateAggiornamento,
   validateRegistrazione,
@@ -14,16 +13,13 @@ const posizioneValida = {
 };
 
 test("validates a shop registration matching the schema", () => {
-  assert.equal(
-    validateRegistrazione({
-      nome: "Negozio locale",
-      email: "negozio@example.it",
-      pw: "password",
-      tipo: "permanente",
-      posizioni: [posizioneValida],
-    }),
-    null,
-  );
+  expect(validateRegistrazione({
+    nome: "Negozio locale",
+    email: "negozio@example.it",
+    pw: "password",
+    tipo: "permanente",
+    posizioni: [posizioneValida],
+  })).toBeNull();
 });
 
 test("rejects duplicate weekdays and invalid opening intervals", () => {
@@ -35,17 +31,17 @@ test("rejects duplicate weekdays and invalid opening intervals", () => {
     ],
   };
 
-  assert.match(validateRegistrazione({
+  expect(validateRegistrazione({
     nome: "Negozio locale",
     email: "negozio@example.it",
     pw: "password",
     tipo: "permanente",
     posizioni: [invalid],
-  }), /Orario non valido/);
+  })).toMatch(/Orario non valido/);
 });
 
 test("rejects equal times when time values use different formats", () => {
-  assert.match(validateRegistrazione({
+  expect(validateRegistrazione({
     nome: "Negozio locale",
     email: "negozio@example.it",
     pw: "password",
@@ -54,14 +50,14 @@ test("rejects equal times when time values use different formats", () => {
       ...posizioneValida,
       orari: [{ g_set: "lun", ora_aper: "08:00", ora_chius: "08:00:00" }],
     }],
-  }), /Orario non valido/);
+  })).toMatch(/Orario non valido/);
 });
 
 test("profile updates do not allow credential fields", () => {
-  assert.match(validateAggiornamento({
+  expect(validateAggiornamento({
     nome: "Negozio locale",
     email: "altro@example.it",
     tipo: "permanente",
     posizioni: [posizioneValida],
-  }), /non sono modificabili/);
+  })).toMatch(/non sono modificabili/);
 });

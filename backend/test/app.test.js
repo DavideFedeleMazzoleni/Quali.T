@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import request from "supertest";
-import { afterEach, jest, test } from "@jest/globals";
+import { afterAll, afterEach, jest, test } from "@jest/globals";
 import app from "../src/app.js";
 import pool from "../src/db.js";
 
 afterEach(() => {
   jest.restoreAllMocks();
+});
+
+afterAll(async () => {
+  await pool.end();
 });
 
 test("liveness endpoint does not depend on database availability", async () => {

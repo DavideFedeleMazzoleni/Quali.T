@@ -1,6 +1,5 @@
-import assert from "node:assert/strict";
-import { once } from "node:events";
-import { after, before, test } from "node:test";
+import { afterAll, afterEach, expect, jest, test } from "@jest/globals";
+import request from "supertest";
 import app from "../src/app.js";
 import pool from "../src/db.js";
 
@@ -16,18 +15,12 @@ const registrazioneValida = {
   }],
 };
 
-let server;
-let baseUrl;
-
-before(async () => {
-  server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
-after(async () => {
-  server.close();
-  await once(server, "close");
+afterAll(async () => {
+  await pool.end();
 });
 
 function duplicateEntry(indexName) {
@@ -38,7 +31,7 @@ function duplicateEntry(indexName) {
   });
 }
 
-async function postRegistrazione(t, query) {
+async function postRegistrazione(query) {
   let rollbackCount = 0;
   let releaseCount = 0;
 
@@ -50,12 +43,10 @@ async function postRegistrazione(t, query) {
     query,
   };
 
-  t.mock.method(pool, "getConnection", async () => connection);
-  const response = await fetch(`${baseUrl}/negozi`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(registrazioneValida),
-  });
+  jest.spyOn(pool, "getConnection").mockResolvedValue(connection);
+  const response = await request(app)
+    .post("/negozi")
+    .send(registrazioneValida);
 
   return {
     response,
@@ -64,40 +55,36 @@ async function postRegistrazione(t, query) {
   };
 }
 
-test("duplicate shop address returns an address-specific conflict", async (t) => {
-  const result = await postRegistrazione(t, async (sql) => {
+test("duplicate shop address returns an address-specific conflict", async () => {
+  const result = await postRegistrazione(async (sql) => {
     if (sql.includes("INSERT INTO negozio")) return { insertId: 1 };
     if (sql.startsWith("INSERT INTO pos ")) {
       throw duplicateEntry("uk_pos_indirizzo");
     }
     throw new Error(`Unexpected query: ${sql}`);
   });
-  const body = await result.response.json();
-
-  assert.equal(result.response.status, 409);
-  assert.match(body.error, /indirizzo/i);
-  assert.equal(result.rollbackCount, 1);
-  assert.equal(result.releaseCount, 1);
+  expect(result.response.status).toBe(409);
+  expect(result.response.body.error).toMatch(/indirizzo/i);
+  expect(result.rollbackCount).toBe(1);
+  expect(result.releaseCount).toBe(1);
 });
 
-test("duplicate shop email returns an email-specific conflict", async (t) => {
-  const result = await postRegistrazione(t, async (sql) => {
+test("duplicate shop email returns an email-specific conflict", async () => {
+  const result = await postRegistrazione(async (sql) => {
     if (sql.includes("INSERT INTO negozio")) throw duplicateEntry("uk_negozio_email");
     throw new Error(`Unexpected query: ${sql}`);
   });
-  const body = await result.response.json();
-
-  assert.equal(result.response.status, 409);
-  assert.match(body.error, /email/i);
-  assert.doesNotMatch(body.error, /indirizzo/i);
-  assert.equal(result.rollbackCount, 1);
-  assert.equal(result.releaseCount, 1);
+  expect(result.response.status).toBe(409);
+  expect(result.response.body.error).toMatch(/email/i);
+  expect(result.response.body.error).not.toMatch(/indirizzo/i);
+  expect(result.rollbackCount).toBe(1);
+  expect(result.releaseCount).toBe(1);
 });
 
-test("an unrelated duplicate-key error is not reported as an email conflict", async (t) => {
-  t.mock.method(console, "error", () => {});
+test("an unrelated duplicate-key error is not reported as an email conflict", async () => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
 
-  const result = await postRegistrazione(t, async (sql) => {
+  const result = await postRegistrazione(async (sql) => {
     if (sql.includes("INSERT INTO negozio")) return { insertId: 1 };
     if (sql.startsWith("INSERT INTO pos ")) return { insertId: 2 };
     if (sql.startsWith("INSERT INTO pos_neg ")) {
@@ -105,32 +92,27 @@ test("an unrelated duplicate-key error is not reported as an email conflict", as
     }
     throw new Error(`Unexpected query: ${sql}`);
   });
-  const body = await result.response.json();
-
-  assert.equal(result.response.status, 500);
-  assert.doesNotMatch(body.error, /email/i);
-  assert.equal(result.rollbackCount, 1);
-  assert.equal(result.releaseCount, 1);
+  expect(result.response.status).toBe(500);
+  expect(result.response.body.error).not.toMatch(/email/i);
+  expect(result.rollbackCount).toBe(1);
+  expect(result.releaseCount).toBe(1);
 });
 
-test("invalid address data is rejected before opening a database connection", async (t) => {
+test("invalid address data is rejected before opening a database connection", async () => {
   let connectionRequested = false;
-  t.mock.method(pool, "getConnection", async () => {
+  jest.spyOn(pool, "getConnection").mockImplementation(async () => {
     connectionRequested = true;
     throw new Error("Database should not be used for invalid input");
   });
 
-  const response = await fetch(`${baseUrl}/negozi`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
+  const response = await request(app)
+    .post("/negozi")
+    .send({
       ...registrazioneValida,
       posizioni: [{ ...registrazioneValida.posizioni[0], cap: "3812" }],
-    }),
-  });
-  const body = await response.json();
+    });
 
-  assert.equal(response.status, 400);
-  assert.match(body.error, /CAP valido/i);
-  assert.equal(connectionRequested, false);
+  expect(response.status).toBe(400);
+  expect(response.body.error).toMatch(/CAP valido/i);
+  expect(connectionRequested).toBe(false);
 });

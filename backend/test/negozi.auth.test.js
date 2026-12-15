@@ -13,8 +13,9 @@ beforeAll(async () => {
   passwordHash = await hashPassword("negozio-pass-123");
 });
 
-afterAll(() => {
+afterAll(async () => {
   delete process.env.JWT_SECRET;
+  await pool.end();
 });
 
 afterEach(() => {
