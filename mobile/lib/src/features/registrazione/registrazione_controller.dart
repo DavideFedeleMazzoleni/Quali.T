@@ -4,9 +4,10 @@
 // del campo, per il tempo dell'invio.
 import 'package:flutter/foundation.dart';
 import 'package:qualit_mobile/src/api/api_client.dart';
+import 'package:qualit_mobile/src/features/google/google_sign_in_service.dart';
 import 'package:qualit_mobile/src/models/registrazione.dart';
 
-enum StatoRegistrazione { idle, caricamento, successo, errore }
+enum StatoRegistrazione { idle, caricamento, successo, successoGoogle, errore }
 
 class RegistrazioneController extends ChangeNotifier {
   RegistrazioneController(this._api);
@@ -24,6 +25,8 @@ class RegistrazioneController extends ChangeNotifier {
   String? codiceErroreGenerale;
 
   bool get inCaricamento => stato == StatoRegistrazione.caricamento;
+
+  bool caricamentoGoogle = false;
 
   static final RegExp _regexEmail = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
@@ -96,6 +99,55 @@ class RegistrazioneController extends ChangeNotifier {
       stato = StatoRegistrazione.errore;
       codiceErroreGenerale = 'ERRORE_INTERNO';
     }
+    notifyListeners();
+  }
+
+  // US-02 / T-20: registrazione con identita' Google (AC-US02-05).
+  // Annullamento: silenzio totale. Token assente: messaggio generico.
+  // 409/503/401: codici distinti mostrati dalla pagina.
+  Future<void> registraConGoogle(GoogleSignInServizio servizio) async {
+    if (inCaricamento) return;
+    erroriCampi.clear();
+    codiceErroreGenerale = null;
+
+    EsitoGoogle esito;
+    try {
+      esito = await servizio.ottieniEsito();
+    } catch (_) {
+      esito = const EsitoGoogle();
+    }
+    if (esito.annullato) return;
+
+    final String? token = esito.idToken;
+    if (token == null || token.isEmpty) {
+      stato = StatoRegistrazione.errore;
+      codiceErroreGenerale = 'GOOGLE_IMPOSSIBILE';
+      notifyListeners();
+      return;
+    }
+
+    stato = StatoRegistrazione.caricamento;
+    caricamentoGoogle = true;
+    notifyListeners();
+    try {
+      risposta = await _api.registraConGoogle(token);
+      stato = StatoRegistrazione.successoGoogle;
+    } on ApiException catch (e) {
+      stato = StatoRegistrazione.errore;
+      codiceErroreGenerale = switch (e.codice) {
+        'ACCOUNT_GIA_ESISTENTE' => e.codice,
+        'SERVIZIO_GOOGLE_NON_DISPONIBILE' ||
+        'SERVIZIO_NON_DISPONIBILE' =>
+          'SERVIZIO_GOOGLE_NON_DISPONIBILE',
+        'TIMEOUT' => 'TIMEOUT',
+        'ERRORE_RETE' => 'ERRORE_RETE',
+        _ => 'GOOGLE_IMPOSSIBILE',
+      };
+    } catch (_) {
+      stato = StatoRegistrazione.errore;
+      codiceErroreGenerale = 'GOOGLE_IMPOSSIBILE';
+    }
+    caricamentoGoogle = false;
     notifyListeners();
   }
 }

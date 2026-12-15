@@ -18,6 +18,7 @@ String messaggioPerCodiceErrore(AppLocalizations l10n, String codice) {
     'TROPPE_RICHIESTE' => l10n.troppeRichieste,
     'TIMEOUT' => l10n.richiestaScaduta,
     'ERRORE_RETE' => l10n.erroreRete,
+    'GOOGLE_IMPOSSIBILE' => l10n.googleImpossibile,
     'SERVIZIO_GOOGLE_NON_DISPONIBILE' => l10n.servizioGoogleNonDisponibile,
     'SERVIZIO_NON_DISPONIBILE' ||
     'SERVIZIO_EMAIL_NON_DISPONIBILE' =>

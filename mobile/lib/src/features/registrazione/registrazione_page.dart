@@ -3,6 +3,8 @@
 // (collegato alla sheet nel T-19 tramite onReinvia).
 import 'package:flutter/material.dart';
 import 'package:qualit_mobile/src/api/api_client.dart';
+import 'package:qualit_mobile/src/features/google/google_button.dart';
+import 'package:qualit_mobile/src/features/google/google_sign_in_service.dart';
 import 'package:qualit_mobile/src/features/messaggi_errore.dart';
 import 'package:qualit_mobile/src/features/registrazione/registrazione_controller.dart';
 import 'package:qualit_mobile/src/l10n/app_localizations.dart';
@@ -14,7 +16,7 @@ class RegistrazionePage extends StatefulWidget {
     required this.apiClient,
     this.controller,
     this.onReinvia,
-    this.googleButton,
+    this.googleService,
   });
 
   final ApiClient apiClient;
@@ -24,8 +26,8 @@ class RegistrazionePage extends StatefulWidget {
   /// registrata; null = pulsante disabilitato.
   final ValueChanged<String>? onReinvia;
 
-  /// Slot per il pulsante Google (T-20): null finche' non collegato.
-  final Widget? googleButton;
+  /// Servizio Google Sign-In (T-20); null = pulsante Google nascosto.
+  final GoogleSignInServizio? googleService;
 
   @override
   State<RegistrazionePage> createState() => _RegistrazionePageState();
@@ -232,15 +234,41 @@ class _RegistrazionePageState extends State<RegistrazionePage> {
                 )
               : Text(l10n.registrati),
         ),
-        if (widget.googleButton != null) ...[
+        if (widget.googleService != null) ...[
           const SizedBox(height: DesignToken.spazioM),
-          widget.googleButton!,
+          GoogleButton(
+            inCaricamento: _controller.caricamentoGoogle,
+            onPressed: _controller.inCaricamento
+                ? null
+                : () => _controller.registraConGoogle(widget.googleService!),
+          ),
         ],
         const SizedBox(height: DesignToken.spazioM),
         TextButton(
           onPressed: null,
           child: Text(l10n.haiGiaAccount),
         ),
+      ],
+    );
+  }
+
+  Widget _successoGoogle(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Icon(
+          Icons.check_circle_outline,
+          size: 48,
+          color: DesignToken.verde,
+        ),
+        const SizedBox(height: DesignToken.spazioM),
+        Text(
+          l10n.googleSuccessoTitolo,
+          style: Theme.of(context).textTheme.titleLarge,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: DesignToken.spazioS),
+        Text(l10n.googleSuccessoCorpo, textAlign: TextAlign.center),
       ],
     );
   }
@@ -265,7 +293,9 @@ class _RegistrazionePageState extends State<RegistrazionePage> {
                 padding: const EdgeInsets.all(DesignToken.spazioL),
                 child: _controller.stato == StatoRegistrazione.successo
                     ? _successo(l10n)
-                    : _form(l10n),
+                    : _controller.stato == StatoRegistrazione.successoGoogle
+                        ? _successoGoogle(l10n)
+                        : _form(l10n),
               ),
             ),
           ],

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:qualit_mobile/src/api/api_client.dart';
 import 'package:qualit_mobile/src/api/api_config.dart';
 import 'package:qualit_mobile/src/deeplink/deep_link_handler.dart';
+import 'package:qualit_mobile/src/features/google/google_sign_in_service.dart';
 import 'package:qualit_mobile/src/features/registrazione/registrazione_page.dart';
 import 'package:qualit_mobile/src/features/verifica/reinvio_sheet.dart';
 import 'package:qualit_mobile/src/features/verifica/verifica_page.dart';
@@ -63,6 +64,7 @@ class _HomeApp extends StatefulWidget {
 
 class _HomeAppState extends State<_HomeApp> {
   late final ApiClient _apiClient = ApiClient(baseUrl: apiBaseUrl());
+  late final GoogleSignInServizio _google = GoogleSignInServizioReale();
   StreamSubscription<String>? _sottoscrizione;
 
   @override
@@ -103,6 +105,7 @@ class _HomeAppState extends State<_HomeApp> {
   Widget build(BuildContext context) {
     return RegistrazionePage(
       apiClient: _apiClient,
+      googleService: _google,
       onReinvia: (email) => mostraReinvio(
         context,
         apiClient: _apiClient,
