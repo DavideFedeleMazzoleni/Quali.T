@@ -1,17 +1,30 @@
 name: CI
 
-# Quality gate sulle Pull Request verso develop e sui push dei branch feature/**,
-# così gli esiti sono verificabili già prima dell'apertura della PR.
-# - backend: npm test (Node 24, mock DB, nessuna MariaDB reale)
-# - frontend: npm run build solo se frontend/package.json esiste
-# Entrambi i job usano path filter sulle PR; vengono eseguiti solo se i
-# relativi path esistono.
+# Quality gate sulle Pull Request verso develop e sui push dei branch feature/**.
+# - backend: npm ci + npm test (Node 24; se lo script test manca, --if-present lo salta)
+# - frontend: npm ci + npm run build
+# Su PR i job partono solo se il path filter rileva modifiche nella
+# rispettiva cartella; su push (develop e feature/**) partono sempre.
+# Non usare hashFiles() negli `if` a livello di job: e' consentita solo
+# negli step (contesto non disponibile prima del checkout), e un
+# workflow che la usa viene rifiutato da GitHub in startup failure.
+# backend/package.json e frontend/package.json sono versionati, quindi
+# il controllo di esistenza non serve.
 
 on:
   pull_request:
     branches: [develop]
   push:
     branches: [develop, "feature/**"]
+
+# Versioni delle azioni con runtime Node 24 (checkout/setup-node v5,
+# paths-filter v4): le versioni precedenti (v4/v4/v3) girano su Node 20,
+# deprecato da GitHub, e generano un warning per job nei run.
+# permissions minime: pull-requests: read serve a dorny/paths-filter
+# per elencare i file modificati nelle PR via API GitHub.
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
   changes:
@@ -20,8 +33,8 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@v5
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -33,13 +46,14 @@ jobs:
   backend:
     name: backend (test)
     needs: changes
-    if: ${{ (needs.changes.outputs.backend == 'true' || github.event_name == 'push') && hashFiles('backend/package.json') != '' }}
+    if: ${{ needs.changes.outputs.backend == 'true' || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     defaults:
-      working-directory: backend
+      run:
+        working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
@@ -52,13 +66,14 @@ jobs:
   frontend:
     name: frontend (build)
     needs: changes
-    if: ${{ (needs.changes.outputs.frontend == 'true' || github.event_name == 'push') && hashFiles('frontend/package.json') != '' }}
+    if: ${{ needs.changes.outputs.frontend == 'true' || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     defaults:
-      working-directory: frontend
+      run:
+        working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '24'
           cache: npm
