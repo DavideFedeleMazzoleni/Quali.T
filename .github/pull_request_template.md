@@ -3,15 +3,23 @@
 ## Cosa cambia
 ## AC ↔ verifica
 | AC | Come è stato verificato |
+| --- | --- |
 ## Definition of Done
-- [ ] Il codice è nel ramo feature/us-NN-slug e la Pull Request verso develop è approvata da un altro membro.
-- [ ] Ogni criterio di accettazione AC-USNN-YY ha un test automatico, oppure una verifica manuale documentata nel piano.
+> Fonte canonica di progetto: questa checklist. Va verificata voce per voce prima di
+> chiudere l'issue; le voci non applicabili vanno marcate N/A con motivazione.
+> Le Definition of Done specifiche di epica/user story (es. `specs/<area>/intent.md`,
+> `spec.md`/`plan.md` della US) si applicano **in aggiunta**, non in sostituzione.
+### Da verificare prima della chiusura dell'issue
+- [ ] Il codice è nel ramo feature/us-NN-slug.
+- [ ] Ogni criterio di accettazione AC-USNN-YY ha un test automatico, oppure una verifica manuale documentata nel piano e riportata nella tabella "AC ↔ verifica" qui sopra.
 - [ ] I test unit e di integrazione passano in CI.
-- [ ] spec.md e plan.md della US sono presenti; le differenze tra piano ed esecuzione sono annotate.
-- [ ] docs/openapi3.yaml descrive ogni endpoint nuovo o modificato.
+- [ ] spec.md e plan.md della US sono presenti; le differenze tra piano ed esecuzione sono annotate (N/A se non applicabile, es. bugfix senza spec).
+- [ ] docs/oas3.yaml descrive ogni endpoint nuovo o modificato.
 - [ ] docs/backlog.md aggiornato con lo stato delle US completate.
-- [ ] Il diagramma dei componenti e quello delle classi sono aggiornati in docs/diagrams/ alla fine dello sprint.
-- [ ] I requisiti non funzionali pertinenti sono verificati
+- [ ] I requisiti non funzionali pertinenti sono verificati, con modalità ed esito documentati.
 - [ ] Nessuna credenziale nel repository: i valori reali stanno solo nel file .env, mentre .env.example riporta solo i nomi.
 - [ ] La traceability RF → US → AC → test è aggiornata.
+### Gate di review e di sprint
+- [ ] La Pull Request verso develop è approvata da un altro membro.
+- [ ] I diagrammi dei componenti e delle classi sono aggiornati in docs/diagrams/ (fine sprint).
 - [ ] La retrospettiva dello sprint è scritta.
