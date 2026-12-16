@@ -1,52 +1,53 @@
-/* ==========================================
-   TYPOGRAPHY
-========================================== */
+/* ==========================================================================
+   Quali.T — Tipografia di base
+   Valori solo tramite token (frontend/design/tokens.css).
+   ========================================================================== */
 
 h1,
 h2,
 h3 {
     margin-top: 0;
-    color: var(--green-dark);
+    color: var(--color-text);
 }
 
 h1,
 h2 {
-    font-family: var(--font-title);
-    font-weight: 550;
-    letter-spacing: -0.035em;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--letter-spacing-tight);
 }
 
 h1 {
-    font-size: clamp(2.6rem, 5vw, 4.3rem);
-    line-height: 1.08;
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    line-height: var(--line-height-tight);
     text-wrap: balance;
 }
 
 h2 {
-    font-size: clamp(1.35rem, 2vw, 1.7rem);
-    line-height: 1.25;
+    font-size: var(--font-size-h2);
+    line-height: var(--line-height-heading);
 }
 
 h3 {
+    color: var(--color-accent);
     font-family: var(--font-body);
-    font-size: 0.76rem;
-    font-weight: 750;
-    letter-spacing: 0.14em;
-    line-height: 1.5;
-    color: var(--orange);
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-wide);
+    line-height: var(--line-height-body);
     text-transform: uppercase;
 }
 
 p {
-    color: var(--muted);
-    font-size: 0.96rem;
-    line-height: 1.85;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body-sm);
+    line-height: var(--line-height-body);
 }
 
 h1 quote,
 h2 quote {
-    color: var(--orange);
-    font-family: var(--font-title);
+    color: var(--color-accent);
+    font-family: var(--font-display);
     font-style: italic;
-    font-weight: 450;
+    font-weight: var(--font-weight-medium);
 }
