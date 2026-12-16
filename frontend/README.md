@@ -1,7 +1,7 @@
 # Quali.T — Frontend
 
 Frontend Vue 3 + Vite con landing page statica e area riservata per negozianti e operatori comunali.
-Su `develop` le viste sono prevalentemente un mock **non collegato** alle API (autenticazione finta via `localStorage`); fa eccezione il form di registrazione negozio, che chiama già il backend (`src/api/business.js`).
+Su `develop` le viste sono prevalentemente un mock **non collegato** alle API (login operatore dimostrativo via `localStorage`); fanno eccezione form di registrazione e login negoziante, che chiamano il backend (`src/api/business.js`; in dev le chiamate passano dal proxy Vite in `vite.config.js`, in altri ambienti impostare `VITE_API_BASE_URL`).
 
 ## Avvio
 ```bash
@@ -23,12 +23,12 @@ Prima di modificare la UI leggere `DESIGN.md` (root) e `frontend/design/MOCKUP-R
 - `app.html#/business/login`: accesso negoziante.
 - `app.html#/business/registrazione`: registrazione attività.
 - `app.html#/operatori/login`: accesso operatore comunale.
-- Dashboard e pagine interne sono protette da controllo ruolo lato frontend (hash router in `src/router/index.js`, ruolo in `localStorage`).
+- Dashboard e pagine interne sono protette da controllo lato frontend (hash router in `src/router/index.js`): il negoziante richiede ruolo + token JWT del login reale in `localStorage`; l'operatore resta dimostrativo.
 
 ## Ambito funzionale
 - Negoziante: profilo/registrazione, dashboard, catalogo, inserimento manuale, import CSV/JSON, tag suggeriti, promozioni, prenotazioni e conferma ritiro.
 - Operatore: dashboard, segnalazioni utenti, segnalazioni negozi, esame e gestione delle segnalazioni.
-- Le viste sono prototipi frontend: autenticazione reale, persistenza condivisa, geolocalizzazione, elaborazione server-side e azioni di moderazione devono essere collegate alle API del backend prima della messa in produzione (eccezione parziale sulla branch `feature/us-06`, PR #11: form registrazione negozio collegato).
+- Le viste sono prototipi frontend: autenticazione reale, persistenza condivisa, geolocalizzazione, elaborazione server-side e azioni di moderazione devono essere collegate alle API del backend prima della messa in produzione (eccezioni attuali: form registrazione e login negoziante collegati; catalogo, operatore e moderazione ancora prototipi).
 
 ## Tracciabilità D1
 RF1–RF2 (ruoli e accesso), RF5 (profilo negozio), RF7 (prenotazioni), RF10–RF12 (catalogo/tag/promozioni), RF14–RF15 (valutazioni, segnalazioni e operatore); UC-07–UC-10; US-06–US-10. Le schermate seguono MU-Fig.15–25, con landing, registrazione, dashboard negoziante, catalogo, prenotazioni, dashboard operatore e moderazione. Gli scostamenti dai mockup normativi si approvano in `frontend/design/MOCKUP-REVIEW.md` o si registrano come `CH-*` in `docs/requirements.md` §8.
