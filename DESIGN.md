@@ -433,7 +433,7 @@ components:
 - **Do** usare un solo pulsante primario terracotta per schermata e lasciare
   secondarie le altre azioni.
 - **Do** usare i token di `frontend/design/tokens.css`; nessun colore grezzo
-  (esadecimale, `rgb`, `hsl`) n? misura fissa ripetuta nei CSS di pagina e nei
+  (esadecimale, `rgb`, `hsl`) né misura fissa ripetuta nei CSS di pagina e nei
   componenti Vue. Restano ammessi breakpoint delle media query, `clamp()`
   tipografici, percentuali, trasformazioni e valori dinamici da JavaScript.
 - **Do** mantenere label visibili per ogni campo, alt descrittivo o `alt=""` per

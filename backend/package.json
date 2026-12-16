@@ -4,15 +4,24 @@
   "private": true,
   "description": "Backend API di Quali.T",
   "type": "module",
-  "main": "index.js",
+  "main": "src/index.js",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "start": "node index.js"
+    "start": "node src/index.js",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --watch --runInBand"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "google-auth-library": "^11.4.1",
+    "mariadb": "^3.5.5"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2"
   }
 }

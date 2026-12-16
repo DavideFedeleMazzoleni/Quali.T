@@ -1,0 +1,6 @@
+# US-02 / T-16: generazione localizzazioni da file ARB (it template, en/de traduzioni).
+arb-dir: lib/src/l10n
+template-arb-file: app_it.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

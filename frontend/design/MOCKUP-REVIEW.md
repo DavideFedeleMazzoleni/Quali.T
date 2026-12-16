@@ -165,22 +165,22 @@ requisito vanno registrati come `CH-*` nella sezione 8.
 
 ## Esito verifica locale (aggiornato 2026-12-15)
 
-- Lint `DESIGN.md`: `npx --yes @google/design.md@0.5.0 lint DESIGN.md` ?
+- Lint `DESIGN.md`: `npx --yes @google/design.md@0.5.0 lint DESIGN.md` →
   0 errori, 0 warning (30 colori, 9 scale tipografiche, 28 spaziature,
   26 componenti).
-- Gate deterministico: `cd frontend; npm run design:check` ? OK (26 file
+- Gate deterministico: `cd frontend; npm run design:check` → OK (26 file
   controllati: nessun colore grezzo fuori da `tokens.css`, nessun `<style>`
   nei componenti Vue, `alt` presenti, token minimi e tutte le sezioni del
   catalogo presenti).
-- Build frontend: `npm run build` ? OK (3 input: `index.html`, `home.html`,
+- Build frontend: `npm run build` → OK (3 input: `index.html`, `home.html`,
   `app.html`).
-- Screenshot con `agent-browser` (Chrome, 1280?720 e 390?844):
+- Screenshot con `agent-browser` (Chrome, 1280×720 e 390×844):
   `library.html` e `mockup.html` senza overflow orizzontale
   (`scrollWidth === clientWidth`); schermate applicative
   `app.html#/business/login`, `#/business/registrazione`, `#/business/dashboard`,
   `#/operatori/utenti` e `home.html` verificate a entrambe le larghezze.
   File in `frontend/design/verifica/`.
-- Accessibilit? locale con `agent-browser a11y` (axe-core 4.12.1):
+- Accessibilità locale con `agent-browser a11y` (axe-core 4.12.1):
   `design/library.html` 0 violazioni (1 nodo da rivedere a mano: freccia
   decorativa `.chevron`), `design/mockup.html` 0 violazioni, dashboard
   negoziante 0 violazioni, moderazione utenti 0 violazioni, landing 0

@@ -1,7 +1,7 @@
 name: CI
 
 # Quality gate sulle Pull Request verso develop e sui push dei branch feature/**.
-# - backend: npm ci + npm test (Node 24; se lo script test manca, --if-present lo salta)
+# - backend: npm ci + npm test (Node 24; script obbligatorio dal task T-03 di US-02)
 #   con un servizio MariaDB di test: quando T-03 introduce la suite DB-backed,
 #   la CI ha gia' il database `qualit_test` e le variabili DB_* necessarie.
 # - frontend: npm ci + npm run build
@@ -53,9 +53,8 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    # Database di test per la suite DB-backed (T-03). Con lo script `test`
-    # ancora assente, `npm test --if-present` non lo usa: il servizio parte
-    # ma resta inutilizzato finche' la suite non esiste.
+    # Database di test per la suite DB-backed (T-03, US-02): la suite lo
+    # distrugge e ricrea a ogni run da database/schema.sql.
     services:
       mariadb:
         image: mariadb:11
@@ -79,7 +78,7 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: npm test --if-present
+      - run: npm test
         env:
           JWT_SECRET: ci-test-secret
           DB_HOST: 127.0.0.1
