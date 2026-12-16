@@ -88,6 +88,19 @@ jobs:
           DB_NAME_TEST: qualit_test
           REINVIO_ATTESA_SECONDI: '60'
           GOOGLE_CLIENT_IDS: test-client-id
+      # Suite di integrazione reale su DB (catalogo prodotti): stessa env
+      # del job; il global-setup accetta le variabili d'ambiente senza
+      # backend/.env.test (che resta solo locale e gitignored).
+      - run: npm run test:integration
+        env:
+          JWT_SECRET: ci-test-secret
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_USER: qualit_test
+          DB_PASSWORD: qualit_test
+          DB_NAME_TEST: qualit_test
+          REINVIO_ATTESA_SECONDI: '60'
+          GOOGLE_CLIENT_IDS: test-client-id
 
   frontend:
     name: frontend (build)

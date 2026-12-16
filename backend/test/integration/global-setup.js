@@ -19,10 +19,11 @@ function assertTestDatabaseConfiguration(environment) {
 }
 
 export default async function setupDatabaseTest() {
-  const source = await readFile(testEnvPath, "utf8").catch(() => {
-    throw new Error("Crea backend/.env.test usando backend/.env.test.example.");
-  });
-  const environment = dotenv.parse(source);
+  // In CI le variabili arrivano dall'ambiente; in locale da backend/.env.test
+  // come fallback per le sole chiavi mancanti (stessa precedenza di dotenv
+  // senza override, come in test/integration/load-env.js).
+  const source = await readFile(testEnvPath, "utf8").catch(() => "");
+  const environment = { ...dotenv.parse(source), ...process.env };
   assertTestDatabaseConfiguration(environment);
 
   const adminConnection = await mariadb.createConnection({
@@ -56,6 +57,13 @@ export default async function setupDatabaseTest() {
           .filter((line) => !line.trim().startsWith("--"))
           .join("\n")
           .trim()
+      )
+      // Come test/setup.js: il DB qualit_test e' gia' selezionato e l'utente
+      // di test ha privilegi solo su di esso; CREATE DATABASE/USE di
+      // schema.sql (target `qualit`) vengono ignorati.
+      .filter(
+        (statement) =>
+          !/^CREATE DATABASE\b/i.test(statement) && !/^USE\b/i.test(statement),
       )
       .filter(Boolean);
     for (const statement of statements) {

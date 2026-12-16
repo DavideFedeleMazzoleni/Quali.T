@@ -5,11 +5,14 @@
 # quattro endpoint pubblici, errori { error, codice } con codice stabile (CH-ACC-11).
 # I PATCH /utenti storici sono rimossi dal contratto (CH-ACC-12, task T-10).
 # Sezione /negozi* da US-06 (CH-ACC-14), aggiunta al merge in develop (PR #11).
+# Sezioni /prodotti* e /health* aggiunte con l'allineamento schema/OAS: descrivono
+# le rotte reali di routes/prodotti.js e app.js (catalogo del negozio autenticato
+# e ricerca pubblica), gia' presenti in develop dalla sessione US-06.
 openapi: 3.0.3
 
 info:
   title: Quali.T API
-  version: 0.4.0
+  version: 0.5.0
   description: >-
     Specifica OpenAPI 3 delle API backend di Quali.T, l'applicazione per la
     scoperta e la prenotazione dei prodotti locali nella città di Trento.
@@ -21,7 +24,11 @@ info:
     di verifica email sono le credenziali delle rispettive richieste.
     Copre anche gli endpoint negozio (US-06 / RF1, RF5 / UC-07): registrazione
     con indirizzo univoco e geocodifica obbligatoria, login JWT, profilo,
-    ricerca e scheda pubblica. Ogni risposta di errore ha la forma { "error": "...", "codice": "..." },
+    ricerca e scheda pubblica. Copre inoltre il catalogo prodotti del negozio
+    autenticato e la ricerca pubblica dei prodotti (CRUD, importazione da
+    file CSV/JSON, filtri per nome/allergeni/tag e posizione) e gli endpoint
+    di health del servizio. Le risposte di errore dei percorsi coperti dalla
+    mappa centrale hanno la forma { "error": "...", "codice": "..." },
     dove `codice` è stabile, in maiuscolo snake case e indipendente dalla
     lingua (CH-ACC-11).
 
@@ -36,6 +43,13 @@ tags:
   - name: negozi
     description: >-
       Registrazione, accesso, profilo e ricerca dei negozi (US-06 / RF1, RF5 / UC-07).
+  - name: prodotti
+    description: >-
+      Catalogo del negozio autenticato (CRUD e importazione) e ricerca
+      pubblica dei prodotti pubblicati.
+  - name: sistema
+    description: >-
+      Endpoint di health del servizio (liveness e readiness).
 
 x-specifica: specs/accesso-autenticazione/us-02-registrazione-cittadino/spec.md
 
@@ -824,6 +838,461 @@ paths:
               schema:
                 $ref: '#/components/schemas/Errore'
 
+  /health/live:
+    get:
+      tags:
+        - sistema
+      summary: Liveness del servizio
+      description: >-
+        Risponde sempre 200 se il processo e in esecuzione; non accede al
+        database.
+      operationId: healthLive
+      security: []
+      responses:
+        '200':
+          description: Servizio attivo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+
+  /health/ready:
+    get:
+      tags:
+        - sistema
+      summary: Readiness del servizio
+      description: >-
+        Verifica che il pool MariaDB ottenga una connessione; in caso di
+        errore restituisce 503 con codice SERVIZIO_NON_DISPONIBILE.
+      operationId: healthReady
+      security: []
+      responses:
+        '200':
+          description: Servizio pronto, database raggiungibile.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+        '503':
+          description: Database non disponibile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /prodotti/pubblici:
+    get:
+      tags:
+        - prodotti
+      summary: Ricerca pubblica dei prodotti pubblicati
+      description: >-
+        Elenca i prodotti pubblicati dei negozi attivi, con filtri opzionali
+        per nome, allergeni, tag, negozio e origine geografica (coordinate
+        GPS in memoria oppure indirizzo geocodificato; la posizione non e
+        persistita, RNF12). Risultati ordinati per distanza quando e
+        indicata un'origine, altrimenti per aggiornamento piu recente.
+        Paginazione con `limit` (1-100, default 50) e `offset`.
+      operationId: cercaProdottiPubblici
+      security: []
+      parameters:
+        - name: nome
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+        - name: allergeni
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 50
+        - name: negozio_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+        - name: latitudine
+          in: query
+          required: false
+          description: Da indicare insieme a `longitudine`; alternativa a `indirizzo`.
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+        - name: longitudine
+          in: query
+          required: false
+          description: Da indicare insieme a `latitudine`; alternativa a `indirizzo`.
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+        - name: indirizzo
+          in: query
+          required: false
+          description: Alternativa alle coordinate; viene geocodificato e poi scartato.
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 255
+        - name: raggio_km
+          in: query
+          required: false
+          description: Richiede un'origine (coordinate o indirizzo).
+          schema:
+            type: number
+            minimum: 0
+            maximum: 100
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Prodotti pubblicati corrispondenti ai filtri.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProdottoPubblico'
+        '400':
+          description: Parametri non validi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '422':
+          description: Indirizzo non trovato o ambiguo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '429':
+          description: Troppe richieste di ricerca pubblica.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '503':
+          description: Servizio di geocodifica non disponibile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+
+  /prodotti:
+    get:
+      tags:
+        - prodotti
+      summary: Elenca i prodotti del negozio autenticato
+      description: Catalogo completo del negozio del token, ordinato per nome.
+      operationId: elencaProdottiNegozio
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Prodotti del negozio autenticato.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Prodotto'
+        '401':
+          description: Token assente, non valido o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '403':
+          description: Token non valido per un negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+    post:
+      tags:
+        - prodotti
+      summary: Crea un prodotto nel catalogo del negozio autenticato
+      description: >-
+        Categoria e tag sono classificati automaticamente se assenti
+        (rettificabili dal body); `pubblicato` vale `true` se assente.
+      operationId: creaProdotto
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProdottoInput'
+      responses:
+        '201':
+          description: Prodotto creato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prodotto'
+        '400':
+          description: Dati del prodotto non validi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '401':
+          description: Token assente, non valido o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '403':
+          description: Token non valido per un negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+
+  /prodotti/importa:
+    post:
+      tags:
+        - prodotti
+      summary: Importa prodotti da file CSV/JSON o da lista JSON
+      description: >-
+        Accetta un file `.csv` o `.json` nel campo multipart `file`
+        (massimo 2 MB), oppure un body JSON `{ "prodotti": [...] }`. Da 1 a
+        500 prodotti; le righe non valide sono riportate in `errori` e non
+        bloccano l'importazione delle altre, salvo che tutte siano invalide.
+        Intestazioni CSV accettate anche in inglese (name/category/price/
+        quantity/allergens/tags/published).
+      operationId: importaProdotti
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+          application/json:
+            schema:
+              type: object
+              required:
+                - prodotti
+              properties:
+                prodotti:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items:
+                    $ref: '#/components/schemas/ProdottoInput'
+      responses:
+        '201':
+          description: Importazione completata (anche parziale).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportaProdottiResponse'
+        '400':
+          description: File assente o non valido, oppure nessun prodotto valido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '401':
+          description: Token assente, non valido o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '403':
+          description: Token non valido per un negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '413':
+          description: File oltre il limite di dimensione.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+
+  /prodotti/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificativo del prodotto nel catalogo del negozio.
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      tags:
+        - prodotti
+      summary: Aggiorna parzialmente un prodotto del negozio autenticato
+      description: >-
+        Almeno un campo tra nome, categoria, prezzo, quantita, allergeni,
+        tag, pubblicato; i campi sconosciuti sono rifiutati.
+      operationId: aggiornaProdottoParziale
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProdottoPatch'
+      responses:
+        '200':
+          description: Prodotto aggiornato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prodotto'
+        '400':
+          description: Identificativo o dati non validi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '401':
+          description: Token assente, non valido o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '403':
+          description: Token non valido per un negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '404':
+          description: Prodotto non trovato nel catalogo del negozio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+    put:
+      tags:
+        - prodotti
+      summary: Sostituisce integralmente un prodotto del negozio autenticato
+      description: Tutti i campi del prodotto sono obbligatori.
+      operationId: sostituisciProdotto
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProdottoCompleto'
+      responses:
+        '200':
+          description: Prodotto sostituito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prodotto'
+        '400':
+          description: Identificativo o dati non validi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '401':
+          description: Token assente, non valido o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '403':
+          description: Token non valido per un negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '404':
+          description: Prodotto non trovato nel catalogo del negozio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+    delete:
+      tags:
+        - prodotti
+      summary: Elimina un prodotto del negozio autenticato
+      operationId: eliminaProdotto
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: Prodotto eliminato.
+        '400':
+          description: Identificativo non valido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '401':
+          description: Token assente, non valido o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '403':
+          description: Token non valido per un negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+        '404':
+          description: Prodotto non trovato nel catalogo del negozio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErroreCatalogo'
+
 components:
   securitySchemes:
     BearerAuth:
@@ -1047,6 +1516,7 @@ components:
             - TROPPE_RICHIESTE
             - RICHIESTA_TROPPO_GRANDE
             - ERRORE_INTERNO
+            - SERVIZIO_NON_DISPONIBILE
             - SERVIZIO_EMAIL_NON_DISPONIBILE
             - SERVIZIO_GOOGLE_NON_DISPONIBILE
 
@@ -1347,3 +1817,211 @@ components:
                   type: string
               pubblicato:
                 type: boolean
+
+    Prodotto:
+      type: object
+      description: >-
+        Prodotto nel catalogo di un negozio. `tag` e una lista JSON;
+        `pubblicato` e booleano. Categoria e tag possono essere stati
+        classificati automaticamente dal backend.
+      required:
+        - id_prodotto
+        - fk_negozio
+        - nome
+        - categoria
+        - prezzo
+        - quantita
+        - allergeni
+        - tag
+        - pubblicato
+      properties:
+        id_prodotto:
+          type: integer
+        fk_negozio:
+          type: integer
+        nome:
+          type: string
+        categoria:
+          type: string
+        prezzo:
+          type: number
+        quantita:
+          type: integer
+        allergeni:
+          type: string
+        tag:
+          type: array
+          items:
+            type: string
+        pubblicato:
+          type: boolean
+
+    ProdottoPubblico:
+      allOf:
+        - $ref: '#/components/schemas/Prodotto'
+        - type: object
+          description: >-
+            Prodotto pubblicato con i dati essenziali del negozio. Se e
+            stata indicata un'origine geografica, `distanza_km` e presente
+            e i risultati sono ordinati per distanza.
+          properties:
+            distanza_km:
+              type: number
+            negozio:
+              type: object
+              required:
+                - id_negozio
+                - nome
+                - posizione
+              properties:
+                id_negozio:
+                  type: integer
+                nome:
+                  type: string
+                posizione:
+                  nullable: true
+                  $ref: '#/components/schemas/PosizioneProfilo'
+
+    ProdottoInput:
+      type: object
+      description: >-
+        Dati di creazione di un prodotto. Solo nome, prezzo e quantita
+        sono obbligatori: categoria e tag assenti sono classificati
+        automaticamente, `pubblicato` vale `true` se assente.
+      required:
+        - nome
+        - prezzo
+        - quantita
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 255
+        categoria:
+          type: string
+          maxLength: 100
+        prezzo:
+          type: number
+          minimum: 0
+          maximum: 99999999.99
+        quantita:
+          type: integer
+          minimum: 0
+        allergeni:
+          type: string
+          maxLength: 1000
+          nullable: true
+        tag:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+        pubblicato:
+          type: boolean
+
+    ProdottoCompleto:
+      allOf:
+        - $ref: '#/components/schemas/ProdottoInput'
+        - type: object
+          required:
+            - nome
+            - categoria
+            - prezzo
+            - quantita
+            - allergeni
+            - tag
+            - pubblicato
+
+    ProdottoPatch:
+      type: object
+      description: >-
+        Aggiornamento parziale: almeno una proprieta tra quelle accettate;
+        i campi sconosciuti sono rifiutati con 400.
+      minProperties: 1
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 255
+        categoria:
+          type: string
+          maxLength: 100
+        prezzo:
+          type: number
+          minimum: 0
+          maximum: 99999999.99
+        quantita:
+          type: integer
+          minimum: 0
+        allergeni:
+          type: string
+          maxLength: 1000
+          nullable: true
+        tag:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+        pubblicato:
+          type: boolean
+
+    ImportaProdottiResponse:
+      type: object
+      required:
+        - prodotti
+        - rifiutati
+        - errori
+      properties:
+        prodotti:
+          type: integer
+          description: Numero di prodotti creati.
+        rifiutati:
+          type: integer
+          description: Numero di righe non valide scartate.
+        errori:
+          type: array
+          items:
+            type: object
+            required:
+              - riga
+              - error
+            properties:
+              riga:
+                type: integer
+                description: Riga 1-based nell'input.
+              error:
+                type: string
+
+    ErroreCatalogo:
+      type: object
+      description: >-
+        Forma di errore degli endpoint `/prodotti*`: gli errori di
+        validazione, autenticazione e ricerca rispondono con il solo
+        `error` in italiano; un `codice` stabile puo essere presente per
+        gli errori della mappa centrale. Gli errori di importazione
+        possono includere `errori` per riga.
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Messaggio di errore in italiano.
+        codice:
+          type: string
+          description: Codice stabile, solo se presente.
+        errori:
+          type: array
+          items:
+            type: object
+            required:
+              - riga
+              - error
+            properties:
+              riga:
+                type: integer
+              error:
+                type: string

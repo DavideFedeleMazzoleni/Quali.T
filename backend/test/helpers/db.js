@@ -19,6 +19,7 @@ const { default: pool } = await import("../../src/db.js");
 
 // Tabelle note a US-02, in ordine di svuotamento (FK disattivate comunque).
 const TABELLE_NOTE = [
+  "prodotto",
   "email_outbox",
   "token_verifica_email",
   "orario_gior",
