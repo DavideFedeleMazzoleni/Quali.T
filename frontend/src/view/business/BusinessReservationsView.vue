@@ -1,5 +1,4 @@
 <script setup>
-import '../../assets/css/business/reservations.css'
 import { ref } from 'vue'
 const requests=ref([{code:'QT-2026-0182',customer:'Mario R.',date:'22/11/2026 · 10:00',status:'In attesa'},{code:'QT-2026-0180',customer:'Giulia P.',date:'22/11/2026 · 09:30',status:'Confermata'}])
 function markDone(r){r.status='Ritiro completato'}

@@ -1,5 +1,4 @@
 <script setup>
-import '../../assets/css/operator/dashboard.css'
 const metrics=[{label:'Cittadini registrati',value:'2.480'},{label:'Negozi attivi',value:'146'},{label:'Segnalazioni aperte',value:'12'},{label:'Recensioni da verificare',value:'7'}]
 
 </script>

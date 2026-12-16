@@ -7,7 +7,7 @@ La colonna **Stato** riporta lo stato di completamento. Vocabolario: `Da fare` �
 | Stato | Priorità | ID | User Story | SP | Riferimenti | Dipende da | Sprint |
 | :---: | :---: | :--- | :--- | :---: | :--- | :--- | :--- |
 | Da fare | 1 | US-01 | Accesso e autenticazione utenti e negozianti | 3 | RF1, RF2, RF4; UC-03 | US-02, US-06 | Sprint 1 |
-| In corso | 1 | US-02 | Registrazione nuovo cittadino | 5 | RF1, RF4; UC-04; Issue #1 | - | Sprint 1 |
+| Completata | 1 | US-02 | Registrazione nuovo cittadino | 5 | RF1, RF4; UC-04; Issue #1 | - | Sprint 1 |
 | Da fare | 1 | US-03 | Ricerca e consultazione prodotti e negozi | 8 | RF3, RF6, RF9; UC-01 | - | Sprint 2 |
 | Da fare | 2 | US-04 | Gestione della lista spesa locale ed accesso offline | 2 | RF3, RF13; UC-02 | US-01 | Sprint 3 |
 | Da fare | 3 | US-05 | Prenotazione prodotti | 3 | RF7, RF8, RF15; UC-05, UC-10 | US-03 | Sprint 3 |
@@ -20,3 +20,14 @@ La colonna **Stato** riporta lo stato di completamento. Vocabolario: `Da fare` �
 | Da fare | 4 | US-12 | Gestione dei picchi di affluenza e scalabilità del servizio | 8 | RNF2; UC-05, UC-09 | - | Sprint 4 |
 | Da fare | 4 | US-13 | Sicurezza delle comunicazioni e protezione della privacy | 2 | RNF5, RNF12; UC-03, UC-04, UC-05 | - | Sprint 5 |
 | Da fare | 4 | US-14 | Accessibilità universale dell'interfaccia utente | 2 | RNF7; UC-01, UC-02, UC-08 | - | Sprint 5 |
+
+Note operative per le US dipendenti:
+
+- `US-01` dipende da `US-02` (completata, sessione TDD su `feature/us-02`):
+  il login deve consentire solo `stato = 'attivo'` e negare `in_attesa` con
+  `403` (scenario S15 della spec US-02); i `PATCH /utenti` pubblici sono
+  rimossi e la modifica profilo/cambio password autenticati sono di US-01.
+- `US-06` è implementata su `feature/us-06` (PR #11 in review verso `develop`):
+  diventa `Completata` solo al merge, a DoD verificata. Il suo contratto
+  richiede geocodifica server-side (`GOOGLE_MAPS_API_KEY`) e negozio
+  `stato_account = 'attivo'` per login, ricerca e scheda pubblica.

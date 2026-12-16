@@ -1,47 +1,52 @@
-import assert from "node:assert/strict";
+// US-02 / T-02: error handler JSON dell'app (JSON malformato, 404).
+// US-06 (merge): endpoint health /health/live e /health/ready.
+import { jest } from "@jest/globals";
 import request from "supertest";
-import { afterAll, afterEach, jest, test } from "@jest/globals";
-import app from "../src/app.js";
+import app from "./helpers/app.js";
 import pool from "../src/db.js";
 
-afterEach(() => {
-  jest.restoreAllMocks();
-});
+describe("T-02 error handler app", () => {
+  test("5. POST /utenti con body JSON rotto -> 400 RICHIESTA_NON_VALIDA in JSON", async () => {
+    const res = await request(app)
+      .post("/utenti")
+      .set("Content-Type", "application/json")
+      .send("{");
+    expect(res.status).toBe(400);
+    expect(res.headers["content-type"]).toMatch(/application\/json/);
+    expect(res.body.codice).toBe("RICHIESTA_NON_VALIDA");
+    expect(typeof res.body.error).toBe("string");
+  });
 
-afterAll(async () => {
-  await pool.end();
-});
-
-test("liveness endpoint does not depend on database availability", async () => {
-  jest.spyOn(pool, "getConnection").mockRejectedValue(
-    new Error("The database must not be queried for liveness."),
-  );
-
-  const response = await request(app).get("/health/live");
-
-  assert.equal(response.status, 200);
-  assert.deepEqual(response.body, { status: "ok" });
-});
-
-test("readiness endpoint returns a stable 503 when the database is unavailable", async () => {
-  jest.spyOn(pool, "getConnection").mockRejectedValue(new Error("Database offline"));
-  jest.spyOn(console, "error").mockImplementation(() => {});
-
-  const response = await request(app).get("/health/ready");
-
-  assert.equal(response.status, 503);
-  assert.deepEqual(response.body, {
-    error: "Database non disponibile.",
-    codice: "SERVIZIO_NON_DISPONIBILE",
+  test("6. rotta inesistente -> 404 JSON NON_TROVATO", async () => {
+    const res = await request(app).get("/rotta-inesistente");
+    expect(res.status).toBe(404);
+    expect(res.body.codice).toBe("NON_TROVATO");
   });
 });
 
-test("unknown routes return structured JSON errors", async () => {
-  const response = await request(app).get("/percorso-inesistente");
+describe("US-06 health endpoints", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
-  assert.equal(response.status, 404);
-  assert.deepEqual(response.body, {
-    error: "Risorsa non trovata.",
-    codice: "RISORSA_NON_TROVATA",
+  test("liveness endpoint does not depend on database availability", async () => {
+    jest.spyOn(pool, "getConnection").mockRejectedValue(
+      new Error("The database must not be queried for liveness."),
+    );
+
+    const res = await request(app).get("/health/live");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ status: "ok" });
+  });
+
+  test("readiness endpoint returns a stable 503 when the database is unavailable", async () => {
+    jest.spyOn(pool, "getConnection").mockRejectedValue(new Error("Database offline"));
+
+    const res = await request(app).get("/health/ready");
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({
+      error: "Database non disponibile.",
+      codice: "SERVIZIO_NON_DISPONIBILE",
+    });
   });
 });

@@ -1,6 +1,6 @@
 # Piano di implementazione — US-02 Registrazione nuovo cittadino
 
-> Nota di allineamento: questa è una copia presente sul branch `feature/us-06`, più vecchia della copia canonica sul branch `feature/us-02`. Non sincronizzarla a mano: la copia canonica è su `feature/us-02`.
+> Spec di target della sessione TDD US-02 (AC-US02-01…05): **completata** — sessione TDD 2026-12-15, vedi "Stato di esecuzione" per commit e scostamenti.
 
 | Campo | Valore |
 | :--- | :--- |
@@ -10,7 +10,7 @@
 | Acceptance criteria | `AC-US02-01` … `AC-US02-05` |
 | Branch di lavoro | `feature/us-02` |
 | Riferimento estetico | `origin/frontend` (prototipo Vue, "Prototipo Frontend") |
-| Stato | Pronto per l'implementazione |
+| Stato | Completato — sessione TDD US-02 (2026-12-15), vedi "Stato di esecuzione" per commit e scostamenti |
 | Data | 2026-12-09 |
 
 > **Perimetro.** Backend, database, contratto OpenAPI, documentazione e una
@@ -103,14 +103,38 @@ Tutto ─> T-22 documentazione finale
 | P1 | Node.js ≥ 24 e npm | `node -v` | Installare Node 24 LTS |
 | P2 | MariaDB ≥ 11 con servizio attivo | `mariadb --version` | Avviare il servizio |
 | P3 | Utente DB con permesso `CREATE DATABASE` su `qualit_test` | `mariadb -u <user> -p -e "SHOW GRANTS"` | Chiedere le credenziali a chi gestisce l'ambiente; **nessun task backend è eseguibile senza** |
-| P4 | Flutter SDK ≥ 3.24 e Dart ≥ 3.5 | `flutter --version` | Installare Flutter (non presente sulla macchina al momento della stesura) |
+| P4 | Flutter SDK ≥ 3.24 e Dart ≥ 3.5 | `flutter --version` | Installare Flutter SDK stabile e aggiungerlo al PATH utente |
 | P5 | Android SDK / emulatore o Chrome per il target web | `flutter devices` | Usare il target web per i widget test e la verifica manuale |
 | P6 | Progetto Google Cloud con client ID Android/Web | Console Google | Solo per la verifica manuale di Google Sign-In; i test usano token firmati in locale |
 
-> **Nota ambiente.** Sulla macchina di sviluppo `root` senza password e
-> `qualit/qualit` non consentono l'accesso e Docker non è disponibile: P3 va
-> risolto prima di T-03. In assenza di Flutter, i task T-16…T-21 restano
-> bloccati ma non impediscono il rilascio backend.
+### Stato ambiente sulla macchina di sviluppo (aggiornato 2026-12-09)
+
+- **P1 OK** — Node `v24.22.0`, npm `12.2.0`.
+- **P2 OK** — MariaDB `13.0.2`, servizio `MariaDB` attivo (`Automatic`), porta 3306.
+- **P3 RISOLTO** — creati gli utenti `qualit_test@127.0.0.1` e
+  `qualit_test@localhost` con `ALL PRIVILEGES ON qualit_test.*` soltanto.
+  Verifiche superate: login via `127.0.0.1`, `DROP/CREATE DATABASE qualit_test`,
+  `CREATE/INSERT/DROP TABLE` dentro `qualit_test`, isolamento dagli altri DB
+  (`USE banca` → errore 1044). La password (casuale) è solo nel password manager
+  locale: va scritta in `backend/.env.test` (gitignored) durante T-03, mai in
+  repo o in chat. Il database `qualit_test` esiste, vuoto; `test/setup.js` di
+  T-03 lo distruggerà e ricreerà a ogni run, come previsto.
+- **P4 OK** — Flutter `3.50.2` stable / Dart `3.14.2` in
+  `C:\Users\yesal\flutter` (ZIP ufficiale, SHA256 verificato contro
+  `releases_windows.json`); `bin\` è nel PATH utente (verificato da una shell
+  nuova). Eseguiti `flutter config --enable-web` e `flutter precache --web`.
+- **P5 OK sul target web** — `flutter devices` elenca `Edge (web)`; smoke test
+  in una directory temporanea: `flutter create --platforms=web`,
+  `flutter test` verde, `flutter build web --release` riuscito (artefatti
+  temporanei rimossi). Chrome **non** è installato: il tentativo via winget è
+  fallito (nessun installer user-scope; hash mismatch dell'installer
+  machine-scope) — installazione manuale possibile ma non bloccante per il
+  target web. Android SDK/emulatore sono assenti e rimandati (servirebbe un
+  JDK 17 a fianco del JDK 25 presente); `flutter doctor` segnala anche
+  l'assenza di Visual Studio, irrilevante per il target web.
+- **P6 rimandato** — serve solo alla verifica manuale di Google Sign-In;
+  i test usano JWKS firmate in locale.
+- Docker non è disponibile sulla macchina e non è richiesto dai prerequisiti.
 
 ---
 
@@ -252,6 +276,9 @@ npm i -D jest supertest cross-env
 | `backend/test/helpers/db.js` | `resetDatabase()` che trunca `email_outbox`, `token_verifica_email`, `utente`, `negozio` con `SET FOREIGN_KEY_CHECKS=0` |
 | `backend/test/helpers/app.js` | Importa `app` da `src/app.js` e lo restituisce per Supertest (nessun `listen`) |
 | `backend/test/helpers/token.js` | Genera token di verifica deterministici e inserisce righe con date controllate |
+| `backend/test/helpers/config-test.js` | Valida in modo puro la configurazione di test (usata da `setup.js` e dal test #3) |
+| `backend/test/setupAfterEnv.js` | `setupFilesAfterEnv`: registra `beforeEach(resetDatabase)` |
+| `backend/src/db.js` | In `NODE_ENV=test` usa `DB_NAME_TEST` (fallback `DB_NAME`): senza questo, l'ordine di import del pool potrebbe agganciare il DB di sviluppo invece di `qualit_test` |
 | `backend/jest.config.js` | `testEnvironment: "node"`, `globalSetup: "./test/setup.js"`, `setupFilesAfterEnv` per il reset, `testMatch` su `test/**/*.test.js`, nessun transform |
 
 **File da modificare**
@@ -705,7 +732,9 @@ errori, e confronto riga per riga con le tabelle della specifica.
 
 ## 8. Fase 4 — App Flutter (`mobile/`)
 
-> **Nota.** Flutter non è installato sulla macchina: T-16…T-21 richiedono P4/P5.
+> **Nota.** Flutter 3.50.2/Dart 3.14.2 è installato (P4 OK) e il target web è
+> disponibile via Edge (P5 OK, §3): T-16…T-21 sono eseguibili su web; il
+> target Android resta rimandato.
 > L'app è "minima": solo registrazione, verifica, reinvio e Google. Nessun
 > login, nessun profilo, nessuna persistenza di sessione. I task sono
 > parallelizzabili dopo T-17.
@@ -970,7 +999,8 @@ errore in arancio `#d57853` con icona. Nessuna immagine: solo forme e testo.
 
 **Stima indicativa** (una persona, senza blocchi infrastrutturali):
 M1 1–1,5 giorni; M2 1,5; M3 1; M4 1; M5 0,5; M6 3–4; M7 0,5. Totale ≈ 9–10
-giorni-uomo. Senza Flutter installato, M6 slitta ma M1–M5 restano rilasciabili.
+giorni-uomo. Flutter è installato dal 2026-12-09 (§3), quindi M6 non è più
+condizionata da P4/P5 sul target web.
 
 ---
 
@@ -994,8 +1024,8 @@ HTTP, più il test mobile corrispondente dove l'AC ha una componente UI.
 
 | # | Rischio | Probabilità | Impatto | Mitigazione |
 | :--- | :--- | :--- | :--- | :--- |
-| R1 | Credenziali MariaDB non disponibili per `qualit_test` | Alta | Blocca M1–M5 | Risolvere P3 prima di iniziare; in alternativa un'istanza dedicata concordata con chi gestisce l'ambiente. **Non** usare `qualit` di sviluppo: i test truncano le tabelle |
-| R2 | Flutter assente sulla macchina | Certa oggi | Blocca M6 | Installare SDK; in alternativa rimandare M6 e rilasciare M1–M5 |
+| R1 | Credenziali MariaDB non disponibili per `qualit_test` | Risolta 2026-12-09 (§3) | Blocca M1–M5 | Utente dedicato `qualit_test` creato e verificato; password solo nel password manager locale, da scrivere in `backend/.env.test` in T-03. **Non** usare `qualit` di sviluppo: i test truncano le tabelle |
+| R2 | Flutter assente sulla macchina | Risolta 2026-12-09 (§3) | Blocca M6 | SDK 3.50.2 installato, target web via Edge verificato; un eventuale target Android richiederà Android SDK + JDK 17 |
 | R3 | `google-auth-library` cambia API tra versioni | Media | M4 | Fissare la major in `package.json`; isolare tutto in `lib/google.js` così il cambio tocca un solo file |
 | R4 | Test concorrenti sullo stesso DB | Media | Flakiness | `--runInBand`, `resetDatabase()` in `beforeEach`, transazioni brevi |
 | R5 | `CHECK` non applicati da versioni vecchie di MariaDB | Bassa | Schema diverso in CI | Verificare `SELECT VERSION()`; documentare il minimo (≥ 10.2) |
@@ -1049,6 +1079,60 @@ verificate entrambe.
 | Rate limiting per IP e TLS | Infrastruttura | Deployment (`C-27`) |
 | Unicità cross-tabella `negozio`/`utente` | Volutamente assente | `US-06` deve confermarlo |
 | Riconciliazione con `origin/feture/us-06` | Formato hash e framework di test diversi | Merge di `US-06` |
+
+---
+
+## Stato di esecuzione (sessione TDD US-02, 2026-12-15)
+
+Esecuzione task per task su `feature/us-02`, con `npm test` / `flutter test`
+dopo ogni task, lettura del diff e commit dedicato. Base `42577b1`.
+
+| Task | Esito | Commit |
+| :--- | :--- | :--- |
+| T-01 | ✅ solo i residuali (codici nelle tabelle errori §4, rimozione `429` da `POST /utenti`, esiti §9.2): il resto era gia' recepito nel riallineamento (`CH-ACC-07`…`13`, spec approvata, backlog) | `9074e28` |
+| T-03 | ✅ harness Jest/Supertest, `qualit_test`, CI senza `--if-present` | `072e086` |
+| T-02 | ✅ `lib/errori.js` + handler JSON (`400/404/413/500`) | `fa9e85c` |
+| T-04 | ✅ `schema.sql` a 4 tabelle (utente/token/outbox/negozio) | `75ce8de` |
+| T-06 | ✅ `lib/password.js`, `password-comuni.js` (8 438 voci), `token.js`, `validazione.js` | `766f497` |
+| T-05 | ✅ `seed.sql` con hash + `scripts/genera-hash.mjs` | `d238ebf` |
+| T-07 | ✅ `POST /utenti` transazionale + `lib/outbox.js` | `bfaf9b8` |
+| T-08 | ✅ verifica monouso + reinvio con cooldown da env | `242331f` |
+| T-09 | ✅ `POST /utenti/google` con JWKS locali firmate (D7) | `7303c7c` |
+| T-10 | ✅ `PATCH` pubblici rimossi, regressione `404` | `8d0d4c5` |
+| T-11 | ✅ suite E2E backend (5 flussi) | `e6e9d0c` |
+| T-15 | ✅ `docs/oas3.yaml` riscritto e validato con Redocly (2 warning attesi) | `64d4d84` |
+| T-16 | ✅ scaffold Flutter `mobile/`, tema, ARB it/en/de | `b10bfa9` |
+| T-17 | ✅ `ApiClient` + modelli | `14b95a7` |
+| T-18 | ✅ schermata registrazione + controller | `46435a5` |
+| T-19 | ✅ verifica/reinvio/deep link + intent-filter Android | `61b781a` |
+| T-20 | ✅ Google Sign-In mobile (servizio iniettabile) | `a83c713` |
+| T-21 | ✅ accessibilita' AA, i18n, flusso completo, `integration_test/` taggato `e2e` | `45b6808` |
+| T-22 | ✅ questa sezione + backlog/README/AGENTS | (questo commit) |
+
+**Scostamenti registrati**
+
+1. T-03: aggiunti `src/db.js` (preferenza `DB_NAME_TEST` in `NODE_ENV=test`),
+   `test/helpers/config-test.js` e `test/setupAfterEnv.js` rispetto alla lista
+   file originale; `token.js` helper creato senza dipendere da `lib/token.js`.
+2. T-07 caso 12: outbox non scrivibile simulata con `DROP TABLE email_outbox`
+   (e ripristino schema) invece del mock del modulo ESM — stesso atteso
+   `503` + rollback, integrazione piu' reale.
+3. T-09: `GOOGLE_CLIENT_IDS` assente → `503 SERVIZIO_GOOGLE_NON_DISPONIBILE`
+   (fail-fast del validatore resta testato in unit); verifica JWKS locale via
+   stub di `getFederatedSignonCertsAsync` con firma RS256 reale (v11.4.1).
+4. T-15: enum `codice` = 21 valori (la mappa include anche `NON_TROVATO` e
+   `RICHIESTA_TROPPO_GRANDE`, assenti dall'elenco "18" del plan); nomi schema
+   `RegistrazioneRequest/Response`, `VerificaRequest/Response`, ecc.
+5. Flutter: `google_fonts` v9 restituisce `TextTheme` di `material_ui`
+   (incompatibile) — il tema parte da `ThemeData.light()`; la depreca SDK
+   `flutter/material → material_ui` e' soppressa in `analysis_options.yaml`
+   (tocca anche il codice generato). Target verifica web (D8): Android/iOS su
+   device non eseguiti, `integration_test/` resta opzionale non lanciato
+   nella sessione.
+6. Scenario S15 (login negato prima della conferma): endpoint di US-01,
+   in US-02 e' verificata solo la precondizione (`stato = in_attesa`, nessun
+   JWT emesso); la matrice AC e' coperta comunque da test di integrazione
+   reali su ogni AC-US02-xx.
 
 ---
 

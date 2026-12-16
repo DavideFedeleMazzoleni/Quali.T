@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quali.T — Design library</title>
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="../src/assets/base.css">
+    <link rel="stylesheet" href="library.css">
+    <style>
+        /* Solo struttura del catalogo: colori e misure arrivano dai token. */
+        .library-page {
+            width: min(calc(100% - var(--space-2xl)), var(--layout-container));
+            margin: 0 auto;
+            padding: var(--space-xl) 0 var(--space-3xl);
+        }
+        .library-header {
+            margin-bottom: var(--space-2xl);
+        }
+        .library-header h1 {
+            margin-bottom: var(--space-sm);
+            font-family: var(--font-display);
+            font-size: var(--font-size-h1);
+            font-weight: var(--font-weight-medium);
+            line-height: var(--line-height-tight);
+            letter-spacing: var(--letter-spacing-tight);
+        }
+        .library-header p {
+            max-width: var(--layout-reading);
+            color: var(--color-text-muted);
+            font-size: var(--font-size-body-sm);
+        }
+        .library-index {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+            margin: var(--space-lg) 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .library-index a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: var(--space-xs) var(--space-md);
+            border: var(--border-width) solid var(--color-border-strong);
+            border-radius: var(--radius-full);
+            background: var(--color-surface-raised);
+            color: var(--color-primary);
+            font-size: var(--font-size-body-sm);
+            font-weight: var(--font-weight-semibold);
+            text-decoration: none;
+        }
+        .library-index a:hover {
+            background: var(--color-success-soft);
+        }
+        .library-section {
+            margin-top: var(--space-2xl);
+            padding-top: var(--space-lg);
+            border-top: var(--border-width) solid var(--color-border);
+        }
+        .library-section > h2 {
+            margin-bottom: var(--space-sm);
+            font-family: var(--font-display);
+            font-size: var(--font-size-h2);
+            font-weight: var(--font-weight-semibold);
+            line-height: var(--line-height-heading);
+        }
+        .library-section > p {
+            max-width: var(--layout-reading);
+            margin: 0 0 var(--space-lg);
+            color: var(--color-text-muted);
+            font-size: var(--font-size-body-sm);
+            line-height: var(--line-height-body);
+        }
+        .specimen {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+        .specimen-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+        .specimen-label {
+            display: block;
+            margin: 0 0 var(--space-xs);
+            color: var(--color-text-muted);
+            font-family: var(--font-body);
+            font-size: var(--font-size-caption);
+            font-weight: var(--font-weight-semibold);
+        }
+        .specimen-state {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+        .swatches {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: var(--space-md);
+        }
+        .swatch {
+            padding: var(--space-md);
+            border: var(--border-width) solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-surface-raised);
+        }
+        .swatch-chip {
+            height: var(--space-2xl);
+            margin-bottom: var(--space-sm);
+            border: var(--border-width) solid var(--color-border);
+            border-radius: var(--radius-sm);
+        }
+        .swatch strong {
+            display: block;
+            color: var(--color-text);
+            font-size: var(--font-size-body-sm);
+        }
+        .swatch code {
+            color: var(--color-text-muted);
+            font-size: var(--font-size-caption);
+        }
+        .type-specimen {
+            margin: 0 0 var(--space-md);
+        }
+        .type-specimen span {
+            display: block;
+            margin-bottom: var(--space-xs);
+            color: var(--color-text-muted);
+            font-family: var(--font-body);
+            font-size: var(--font-size-caption);
+            font-weight: var(--font-weight-semibold);
+        }
+        .state-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-lg);
+        }
+        .library-note {
+            padding: var(--space-md);
+            border-left: var(--border-width-accent) solid var(--color-accent);
+            border-radius: var(--radius-sm);
+            background: var(--color-accent-soft);
+            color: var(--color-accent);
+            font-size: var(--font-size-body-sm);
+        }
+        .is-active-demo {
+            background: var(--color-accent-hover);
+            transform: translateY(0);
+        }
+        .is-secondary-hover-demo {
+            background: var(--color-success-soft);
+        }
+        .is-focus-demo {
+            outline: var(--focus-width) solid var(--color-focus);
+            outline-offset: var(--focus-offset);
+        }
+        .specimen-nav-demo {
+            position: relative;
+            margin-bottom: var(--space-3xl);
+            padding: var(--space-lg);
+            border-radius: var(--radius-lg);
+            background: var(--color-primary);
+        }
+    </style>
+</head>
+<body>
+    <header class="qualit-navbar">
+        <a class="qualit-brand" href="/home.html">Quali.T</a>
+        <nav class="qualit-nav" aria-label="Navigazione principale">
+            <a href="#">Dashboard</a>
+            <a href="#">Catalogo</a>
+            <a href="#" class="selected" aria-current="page">Design library</a>
+        </nav>
+        <div class="qualit-nav-actions">
+            <span class="role-label">Negozio demo</span>
+            <button class="logout-button" type="button">Esci</button>
+        </div>
+    </header>
+
+    <main class="library-page">
+        <header class="library-header">
+            <p class="eyebrow">Design system Quali.T</p>
+            <h1>Design library</h1>
+            <p>Tutti i componenti condivisi con i loro stati. I valori vengono solo da <code>tokens.css</code>; le regole da <code>library.css</code>. Le schermate normative sono in <code>mockup.html</code>.</p>
+            <ul class="library-index">
+                <li><a href="#buttons">Pulsanti</a></li>
+                <li><a href="#forms">Form</a></li>
+                <li><a href="#status">Stati e messaggi</a></li>
+                <li><a href="#panels">Pannelli e metriche</a></li>
+                <li><a href="#tables">Tabelle</a></li>
+                <li><a href="#navigation">Navigazione e accesso</a></li>
+                <li><a href="#reports">Segnalazioni</a></li>
+                <li><a href="#tokens">Token</a></li>
+            </ul>
+        </header>
+
+        <!-- COMPONENT: buttons -->
+        <section class="library-section" id="buttons" aria-labelledby="buttons-title">
+            <h2 id="buttons-title">Pulsanti</h2>
+            <p>Azione primaria terracotta (una per schermata), secondaria avorio con bordo, distruttiva rossa. Altezza minima 44px, 36px nella variante <code>.button-small</code> per le azioni compatte in tabella.</p>
+
+            <div class="state-row">
+                <div class="specimen-state">
+                    <span class="specimen-label">Primario — default</span>
+                    <button type="button">Aggiungi al catalogo</button>
+                </div>
+                <div class="specimen-state">
+                    <span class="specimen-label">Primario — hover</span>
+                    <button type="button" class="is-active-demo">Aggiungi al catalogo</button>
+                </div>
+                <div class="specimen-state">
+                    <span class="specimen-label">Primario — active</span>
+                    <button type="button">Aggiungi al catalogo</button>
+                </div>
+                <div class="specimen-state">
+                    <span class="specimen-label">Primario — focus-visible</span>
+                    <button type="button" class="is-focus-demo">Aggiungi al catalogo</button>
+                </div>
+                <div class="specimen-state">
+                    <span class="specimen-label">Primario — disabled</span>
+                    <button type="button" disabled>Aggiungi al catalogo</button>
+                </div>
+            </div>
+
+            <div class="state-row">
+                <div class="specimen-state">
+                    <span class="specimen-label">Secondario — default</span>
+                    <button type="button" class="button-secondary">Accedi</button>
+                </div>
+                <div class="specimen-state">
+                    <span class="specimen-label">Secondario — hover</span>
+                    <button type="button" class="button-secondary is-secondary-hover-demo">Accedi</button>
+                </div>
+                <div class="specimen-state">
+                    <span class="specimen-label">Distruttivo — default</span>
+                    <button type="button" class="danger-button">Sospendi account</button>
+                </div>
+                <div class="specimen-state">
+                    <span class="specimen-label">Distruttivo — disabled</span>
+                    <button type="button" class="danger-button" disabled>Rimuovi</button>
+                </div>
+            </div>
+
+            <div class="state-row">
+                <div class="specimen-state">
+                    <span class="specimen-label">Compatto</span>
+                    <button type="button" class="button-small">Segna esaminata</button>
+                    <button type="button" class="button-small button-secondary">Invia sollecito</button>
+                    <button type="button" class="button-small danger-button">Sospendi account</button>
+                </div>
+                <div class="specimen-state">
+                    <span class="specimen-label">Link testuale</span>
+                    <a class="inline-link" href="#buttons">Vai al catalogo</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMPONENT: forms -->
+        <section class="library-section" id="forms" aria-labelledby="forms-title">
+            <h2 id="forms-title">Campi form</h2>
+            <p>Ogni campo ha una label visibile e un'area cliccabile di almeno 48px. Placeholder in <code>text-muted</code>; focus con bordo terracotta e alone; errore con bordo <code>danger</code>.</p>
+
+            <div class="panel">
+                <form class="form-grid" novalidate>
+                    <div class="field">
+                        <label for="lib-name">Nome prodotto *</label>
+                        <input id="lib-name" placeholder="Es. Miele di castagno" required>
+                    </div>
+                    <div class="field">
+                        <label for="lib-category">Categoria</label>
+                        <input id="lib-category" placeholder="Ortofrutta">
+                    </div>
+                    <div class="field">
+                        <label for="lib-price">Prezzo (€) *</label>
+                        <input id="lib-price" type="number" min="0" step=".01" placeholder="7,90" required>
+                    </div>
+                    <div class="field">
+                        <label for="lib-disabled">Campo disabilitato</label>
+                        <input id="lib-disabled" value="Valore non modificabile" disabled>
+                    </div>
+                    <div class="field">
+                        <label for="lib-error">Campo con errore</label>
+                        <input id="lib-error" value="Prezzo non valido" aria-invalid="true" aria-describedby="lib-error-msg" class="field-error">
+                        <span id="lib-error-msg" class="field-message">Inserisci un prezzo maggiore o uguale a zero.</span>
+                    </div>
+                    <div class="field">
+                        <label for="lib-select">Tipo promozione</label>
+                        <select id="lib-select">
+                            <option>Sconto percentuale</option>
+                            <option>2x1</option>
+                            <option>Prezzo fisso</option>
+                        </select>
+                    </div>
+                    <div class="field full">
+                        <label for="lib-textarea">Descrizione</label>
+                        <textarea id="lib-textarea" placeholder="Descrivi origini, metodi e stagioni del prodotto."></textarea>
+                    </div>
+                    <div class="field full">
+                        <button type="submit" class="main-button">Aggiungi al catalogo</button>
+                    </div>
+                </form>
+            </div>
+            <p class="library-note">Stato focus: porta il focus da tastiera (Tab) su un campo o un pulsante per vedere l'anello <code>--color-focus</code> a 3px con offset 2px.</p>
+        </section>
+
+        <!-- COMPONENT: status -->
+        <section class="library-section" id="status" aria-labelledby="status-title">
+            <h2 id="status-title">Stati e messaggi</h2>
+            <p>Badge a pillola per lo stato di record e insight; messaggio di esito con <code>role="status"</code> e bordo sinistro colorato.</p>
+
+            <div class="specimen">
+                <span class="status">Pubblicato</span>
+                <span class="status warning">In attesa</span>
+                <span class="status status--danger">Sospeso</span>
+            </div>
+            <p class="feedback" role="status">Prodotto “Miele di castagno” aggiunto al catalogo.</p>
+            <p class="feedback feedback--error" role="alert">Importazione non valida: 2 record senza prezzo.</p>
+
+            <h3>Stati delle righe</h3>
+            <div class="data-list panel">
+                <div class="data-row">
+                    <div>
+                        <strong>QT-2026-0182 · Mario R.</strong>
+                        <p>22/11/2026 · 10:00</p>
+                        <span class="status warning">In attesa</span>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="button-small">Conferma ritiro</button>
+                        <button type="button" class="button-small button-secondary">Mancato ritiro</button>
+                    </div>
+                </div>
+                <div class="data-row">
+                    <div>
+                        <strong>QT-2026-0180 · Giulia P.</strong>
+                        <p>22/11/2026 · 09:30</p>
+                        <span class="status">Confermata</span>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="button-small">Conferma ritiro</button>
+                        <button type="button" class="button-small button-secondary">Mancato ritiro</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMPONENT: panels -->
+        <section class="library-section" id="panels" aria-labelledby="panels-title">
+            <h2 id="panels-title">Pannelli, card e metriche</h2>
+            <p>Pannello avorio con bordo e ombra lieve; griglia a due colonne fino a 760px; card metrica con numero in Fraunces.</p>
+
+            <div class="data-grid">
+                <article class="data-card">
+                    <p>Visite (7 giorni)</p>
+                    <div class="metric">1.248</div>
+                    <p>+18% rispetto alla settimana scorsa</p>
+                </article>
+                <article class="data-card">
+                    <p>Prenotazioni ricevute</p>
+                    <div class="metric">42</div>
+                    <p>12 in attesa di conferma</p>
+                </article>
+                <article class="data-card">
+                    <p>Prodotti in vetrina</p>
+                    <div class="metric">128</div>
+                    <p>9 in esaurimento scorte</p>
+                </article>
+                <article class="data-card">
+                    <p>Promozioni attive</p>
+                    <div class="metric">3</div>
+                    <p>1 in scadenza</p>
+                </article>
+            </div>
+
+            <div class="panel-grid">
+                <section class="panel">
+                    <span class="eyebrow">Riepilogo</span>
+                    <h2>Da verificare</h2>
+                    <p>Le segnalazioni aperte e le recensioni da controllare.</p>
+                    <div class="data-list">
+                        <div class="data-row">
+                            <div>
+                                <strong>Segnalazioni utenti</strong>
+                                <p>Comportamenti e account da esaminare</p>
+                            </div>
+                            <a class="inline-link" href="#reports">Apri</a>
+                        </div>
+                        <div class="data-row">
+                            <div>
+                                <strong>Segnalazioni negozi</strong>
+                                <p>Recensioni critiche e attività segnalate</p>
+                            </div>
+                            <a class="inline-link" href="#reports">Apri</a>
+                        </div>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2>Stato vuoto</h2>
+                    <p>Non ci sono promozioni attive in questo momento.</p>
+                    <div class="actions">
+                        <a class="main-button" href="#forms">Crea una promozione</a>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <!-- COMPONENT: tables -->
+        <section class="library-section" id="tables" aria-labelledby="tables-title">
+            <h2 id="tables-title">Tabelle</h2>
+            <p>Tabella dati in <code>.table-wrap</code>: intestazioni maiuscole, righe separate da bordo, azioni compatte. Sotto 720px scorre orizzontalmente senza rompere il layout.</p>
+
+            <section class="panel table-wrap" aria-label="Catalogo prodotti di esempio">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Prodotto</th>
+                            <th>Categoria / tag</th>
+                            <th>Prezzo</th>
+                            <th>Scorte</th>
+                            <th>Vetrina</th>
+                            <th>Azioni</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Pomodori locali</strong></td>
+                            <td>Ortofrutta, locali</td>
+                            <td>2,50 €</td>
+                            <td><span class="status">18</span></td>
+                            <td>Pubblicato</td>
+                            <td>
+                                <div class="actions compact">
+                                    <button type="button" class="button-small button-secondary">Mostra / nascondi</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mele di stagione</strong></td>
+                            <td>Ortofrutta</td>
+                            <td>2,20 €</td>
+                            <td><span class="status warning">Esaurito</span></td>
+                            <td>Pubblicato</td>
+                            <td>
+                                <div class="actions compact">
+                                    <button type="button" class="button-small button-secondary">Mostra / nascondi</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pane integrale</strong></td>
+                            <td>Panetteria</td>
+                            <td>4,80 €</td>
+                            <td><span class="status">12</span></td>
+                            <td>Nascosto</td>
+                            <td>
+                                <div class="actions compact">
+                                    <button type="button" class="button-small button-secondary">Mostra / nascondi</button>
+                                    <button type="button" class="button-small danger-button" disabled>Rimuovi</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </section>
+
+        <!-- COMPONENT: navigation -->
+        <section class="library-section" id="navigation" aria-labelledby="navigation-title">
+            <h2 id="navigation-title">Navigazione e accesso</h2>
+            <p>Barra sticky verde <code>primary</code> con testo bianco (contrasto 8.52:1). Il selettore lingua e l'uscita sono pillole bordo bianco.</p>
+
+            <h3>Card di accesso</h3>
+            <div class="specimen-stack">
+                <section class="panel auth-card-preview" aria-label="Esempio card di accesso">
+                    <a class="back-home" href="/home.html">← Torna alla home</a>
+                    <span class="eyebrow">Quali.T · Accesso riservato</span>
+                    <h3 class="auth-card-title">Entra nella tua area.</h3>
+                    <p>Accedi al pannello dedicato alla gestione del negozio o alla moderazione comunale.</p>
+                    <form>
+                        <div class="field">
+                            <label for="lib-role">Tipo di account</label>
+                            <select id="lib-role">
+                                <option>Negoziante</option>
+                                <option>Operatore / amministratore</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="lib-email">E-mail</label>
+                            <input id="lib-email" type="email" autocomplete="username" placeholder="nome@esempio.it">
+                        </div>
+                        <div class="field">
+                            <label for="lib-password">Password</label>
+                            <input id="lib-password" type="password" autocomplete="current-password">
+                        </div>
+                        <button type="button" class="main-button">Accedi</button>
+                    </form>
+                    <p class="register-hint">Non hai ancora una vetrina? <a href="/home.html">Registra il negozio</a></p>
+                </section>
+            </div>
+
+            <h3>Selettore lingua e uscita</h3>
+            <div class="specimen specimen-nav-demo">
+                <div class="language-selector">
+                    <button class="language-trigger" type="button" aria-haspopup="true" aria-expanded="false">
+                        IT <span class="chevron" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="language-menu" role="menu">
+                        <button type="button" class="active" role="menuitem">Italiano</button>
+                        <button type="button" role="menuitem">English</button>
+                        <button type="button" role="menuitem">Deutsch</button>
+                    </div>
+                </div>
+                <button class="logout-button" type="button">Esci</button>
+            </div>
+        </section>
+
+        <!-- COMPONENT: reports -->
+        <section class="library-section" id="reports" aria-labelledby="reports-title">
+            <h2 id="reports-title">Segnalazioni e moderazione</h2>
+            <p>Ogni segnalazione mostra identificativo anonimizzato, stato, dettaglio e tre azioni compatte. L'azione distruttiva è sempre separata visivamente.</p>
+
+            <section class="panel">
+                <h2>Report ricevuti</h2>
+                <div class="report-card">
+                    <div class="report-head">
+                        <strong>SEG-102 · account_••42</strong>
+                        <span class="status warning">Da esaminare</span>
+                    </div>
+                    <p><strong>Comportamento scorretto</strong> · 20/11/2026</p>
+                    <p>Segnalazione relativa a una possibile condotta inappropriata durante un ritiro.</p>
+                    <div class="actions">
+                        <button type="button" class="button-small">Segna esaminata</button>
+                        <button type="button" class="button-small button-secondary">Invia sollecito</button>
+                        <button type="button" class="button-small danger-button">Sospendi account</button>
+                    </div>
+                </div>
+                <div class="report-card">
+                    <div class="report-head">
+                        <strong>SEG-099 · account_••18</strong>
+                        <span class="status">Esaminata</span>
+                    </div>
+                    <p><strong>Possibile account duplicato</strong> · 18/11/2026</p>
+                    <p>Richiesta di verifica su un profilo potenzialmente duplicato.</p>
+                    <div class="actions">
+                        <button type="button" class="button-small">Segna esaminata</button>
+                        <button type="button" class="button-small button-secondary">Invia sollecito</button>
+                        <button type="button" class="button-small danger-button">Sospendi account</button>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- COMPONENT: tokens -->
+        <section class="library-section" id="tokens" aria-labelledby="tokens-title">
+            <h2 id="tokens-title">Token di riferimento</h2>
+            <p>Estratto dei token principali. L'elenco completo e la mappatura legacy sono in <code>tokens.css</code>; il contratto è in <code>DESIGN.md</code>.</p>
+
+            <h3>Colori</h3>
+            <div class="swatches">
+                <div class="swatch">
+                    <div class="swatch-chip" style="background: var(--color-bg)"></div>
+                    <strong>Fondo pagina</strong><code>--color-bg</code>
+                </div>
+                <div class="swatch">
+                    <div class="swatch-chip" style="background: var(--color-surface)"></div>
+                    <strong>Superficie</strong><code>--color-surface</code>
+                </div>
+                <div class="swatch">
+                    <div class="swatch-chip" style="background: var(--color-surface-raised)"></div>
+                    <strong>Superficie rialzata</strong><code>--color-surface-raised</code>
+                </div>
+                <div class="swatch">
+                    <div class="swatch-chip" style="background: var(--color-primary)"></div>
+                    <strong>Primary</strong><code>--color-primary</code>
+                </div>
+                <div class="swatch">
+                    <div class="swatch-chip" style="background: var(--color-accent)"></div>
+                    <strong>Accent</strong><code>--color-accent</code>
+                </div>
+                <div class="swatch">
+                    <div class="swatch-chip" style="background: var(--color-success-soft)"></div>
+                    <strong>Success soft</strong><code>--color-success-soft</code>
+                </div>
+                <div class="swatch">
+                    <div class="swatch-chip" style="background: var(--color-warning-soft)"></div>
+                    <strong>Warning soft</strong><code>--color-warning-soft</code>
+                </div>
+                <div class="swatch">
+                    <div class="swatch-chip" style="background: var(--color-danger-soft)"></div>
+                    <strong>Danger soft</strong><code>--color-danger-soft</code>
+                </div>
+            </div>
+
+            <h3>Tipografia</h3>
+            <p class="type-specimen"><span>Display · Fraunces 56/1.1</span><strong style="font-family: var(--font-display); font-size: var(--font-size-display); line-height: var(--line-height-tight); font-weight: var(--font-weight-medium); color: var(--color-text)">Fai conoscere ciò che offri.</strong></p>
+            <p class="type-specimen"><span>H1 · Fraunces 40/1.1</span><strong style="font-family: var(--font-display); font-size: var(--font-size-h1); line-height: var(--line-height-tight); font-weight: var(--font-weight-medium); color: var(--color-text)">Il tuo negozio, in un colpo d'occhio</strong></p>
+            <p class="type-specimen"><span>H2 · Fraunces 24/1.25</span><strong style="font-family: var(--font-display); font-size: var(--font-size-h2); font-weight: var(--font-weight-semibold); color: var(--color-text)">Prodotti più richiesti</strong></p>
+            <p class="type-specimen"><span>Eyebrow · Inter 12 maiuscolo</span><strong class="eyebrow">Pannello di gestione</strong></p>
+            <p class="type-specimen"><span>Corpo · Inter 16/1.6</span><span style="font-size: var(--font-size-body); line-height: var(--line-height-body); color: var(--color-text-muted)">Entra nella rete delle attività locali: valorizza i tuoi prodotti, pubblica offerte e gestisci le prenotazioni.</span></p>
+            <p class="type-specimen"><span>Metrica · Fraunces 36/1.1</span><strong class="metric">1.248</strong></p>
+        </section>
+    </main>
+</body>
+</html>

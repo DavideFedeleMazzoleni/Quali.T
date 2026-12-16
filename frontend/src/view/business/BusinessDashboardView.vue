@@ -1,5 +1,4 @@
 <script setup>
-import '../../assets/base.css';
 import '../../assets/css/business/dashboard.css';
 
 const metrics = [
@@ -102,7 +101,7 @@ const promotions = [
                 <p class="featured-eyebrow">Prodotto più cercato:</p>
                 <div class="featured-product-content">
                     <div class="featured-art" aria-hidden="true">
-                        <img src="../../assets/Demo-Img/pere.svg">
+                        <img src="../../assets/Demo-Img/pere.svg" alt="Confettura di pere">
                     </div>
                     <div class="featured-details">
                         <h2>Confettura di pere</h2>

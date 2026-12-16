@@ -1,18 +1,22 @@
 # Database — guida ai file SQL
 
-> Su `develop` questa cartella contiene **solo questo README** (su `main` la cartella
-> non esiste): gli script
-> SQL elencati sotto esistono solo sui branch `feature/us-02` e `feature/us-06`
-> (con contenuti diversi per branch: vedi `AGENTS.md` §2). I file `.sql` non vengono
-> modificati da questo allineamento.
+> Con il merge di US-02 (PR #9) e US-06 (PR #11) in `develop`, gli script sotto
+> sono unificati anche su `develop` (su `main` la cartella non esiste):
+> `schema.sql`/`seed.sql` sono la fonte per le installazioni nuove, le
+> migration in `migrations/` servono solo ai database già creati dai prototipi.
 
 | File | Branch | Cos'è |
 | :--- | :--- | :--- |
-| `schema.sql` | feature | Punto di partenza dello schema **del branch** (non schema finale di progetto): su `feature/us-02` solo la tabella `utente`; su `feature/us-06` schema unificato `utente` + `negozio`/`pos`/`pos_neg`/`orario_gior`, con `pos` che include `civico`, `comune`, `latitudine`, `longitudine` e univocità su `via+civico+comune+cap` (`CH-ACC-14`). Per le installazioni nuove è la fonte canonica; i database esistenti si aggiornano con le migration in `migrations/`. Esecuzione: `mysql -u <user> -p < database/schema.sql` (richiede le variabili `DB_*`, vedi `backend/.env.example`) |
-| `migrations/2026-12-10-public-pilot.sql` | feature/us-06 | Aggiornamento per database esistenti: aggiunge a `pos` le colonne indirizzo/coordinate (nullable, unica su `via+civico`: divergenza storica rispetto a `schema.sql`, v. `CH-ACC-14`), tabelle `token_verifica_negozio`/`email_outbox` e tabella `prodotto`. Da applicare una sola volta, dopo backup |
-| `seed.sql` | feature | Dati di prova **solo sviluppo**: su `feature/us-02` le password dei cittadini sono in chiaro (su `feature/us-06` i negozi usano un hash di prova); idempotente. Dipende da `schema.sql`: `mysql -u <user> -p < database/seed.sql` |
+| `schema.sql` | feature (`feature/us-02`, `feature/us-06`, `develop` dopo i merge) | Schema unificato US-02+US-06. Parte US-02 (task T-04): `utente` (nome, cognome, email unica, `pw` sempre hash scrypt o NULL per Google, `google_sub`, `stato` `in_attesa`/`attivo`/`sospeso`), `token_verifica_email` (solo hash SHA-256 del token), `email_outbox` (email di sviluppo, contiene il token in chiaro nel corpo: mai esporla in produzione né via API) e `negozio` completo US-06 (`telefono`, `tipo`, `stato_account`; email unica indipendente da `utente` per `AC-US02-03`). Idempotente (`DROP TABLE IF EXISTS` in ordine inverso alle FK, poi `CREATE`): ricrea le tabelle da zero. Esecuzione: `mysql -u <user> -p < database/schema.sql` (richiede le variabili `DB_*`, vedi `backend/.env.example`) |
+| `schema.sql` (parte US-06) | `feature/us-06` | Nel file unificato (riga sopra): `pos` con `via`, `civico`, `comune`, `cap`, `latitudine`, `longitudine` e unicità su `via`+`civico`+`comune`+`cap` (`CH-ACC-14`), più `pos_neg`/`orario_gior` |
+| `migrations/2026-12-10-public-pilot.sql` | `feature/us-06` | Aggiorna un database esistente: indirizzo/coordinate su `pos` (divergenza storica rispetto a `schema.sql`, v. `CH-ACC-14`), tabelle `token_verifica_negozio`/`email_outbox` e tabella `prodotto`. Da applicare una sola volta, dopo backup |
+| `migrations/2026-12-13-merchant-hardening.sql` | `feature/us-06` | Hardening per database esistenti lato negoziante (seconda migration del branch `feature/us-06`) |
+| `seed.sql` | feature | Dati di prova **solo sviluppo** (task T-05 + integrazione US-06): 3 utenti e negozio di prova US-02 con hash `scrypt$16384$8$1$…` (nessuna password in chiaro nelle righe US-02; password di prova documentate nel commento del file e generate con `backend/scripts/genera-hash.mjs`), più 3 negozi dimostrativi US-06 con hash legacy `scrypt$…` senza parametri (divergenza A2). Idempotente. Dipende da `schema.sql`: `mysql -u <user> -p < database/seed.sql` |
+| `seed.sql` (parte US-06) | `feature/us-06` | Nel file unificato: i 3 negozi dimostrativi con posizioni/orari. I cittadini dimostrativi legacy con password in chiaro del prototipo US-06 non sono stati portati nel seed unificato (incompatibili con lo schema `utente` US-02) |
 | `Prototipo_Finale_20261007.sql` | feature | Snapshot legacy di prototipo: crea/usa il database **`Prototipo`** (non `qualit`). **Non eseguire** come schema del progetto: è solo riferimento storico per le tabelle del prototipo, e contiene un `DROP DATABASE IF EXISTS Prototipo` iniziale |
 
-Lo schema definitivo dei due account (cittadino/negozio), tabelle di verifica email
-e outbox sono l'oggetto delle sessioni TDD US-02/US-06 (vedi le rispettive
-`specs/.../spec.md` e `plan.md`): non anticiparli qui.
+Lo schema unificato dei due account (cittadino/negozio) è il risultato del merge
+US-02+US-06 in `develop` (PR #9 e PR #11): verifica email e outbox (US-02),
+indirizzo a quattro campi e geolocalizzazione (US-06, `CH-ACC-14`). Le migration
+in `migrations/` restano solo per aggiornare i database già esistenti creati dai
+prototipi dei branch (vedi le rispettive `specs/.../spec.md` e `plan.md`).

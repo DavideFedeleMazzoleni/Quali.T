@@ -8,7 +8,11 @@ const pool = mariadb.createPool({
   port: Number(process.env.DB_PORT ?? 3306),
   user: process.env.DB_USER ?? "root",
   password: process.env.DB_PASSWORD ?? "",
-  database: process.env.DB_NAME ?? "qualit",
+  // US-02 / T-03: sotto test il pool deve usare il DB isolato, mai quello di sviluppo.
+  database:
+    (process.env.NODE_ENV === "test" && process.env.DB_NAME_TEST) ||
+    process.env.DB_NAME ||
+    "qualit",
   connectionLimit: 10,
 });
 

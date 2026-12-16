@@ -1,9 +1,10 @@
 <script setup>
-import '../../assets/css/business/register.css'
 import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, RouterLink } from 'vue-router'
 import { registraNegozio } from '../../api/business.js'
 
+// US-06 / T4: form strutturato collegato a POST /negozi (contratto in
+// backend/src/negozi/negozio.validation.js e docs/oas3.yaml, sezione /negozi).
 const router = useRouter()
 const giorni = [
   { value: 'lun', label: 'Lunedì' },
@@ -87,11 +88,6 @@ async function submit() {
 </script>
 <template>
 
-    <header class="page-heading">
-
-    </header>
-
-
 <main class="wide-auth">
   <a href="/home.html" class="back-home">← Torna alla home</a>
   <h1>Crea la tua <span>vetrina</span> online.</h1><p>Completa i dati del tuo negozio e conferma l'abbonamento mensile.</p>
@@ -105,7 +101,7 @@ async function submit() {
     <div class="field"><label for="cap">CAP</label><input id="cap" v-model="form.cap" inputmode="numeric" maxlength="5" pattern="\d{5}" title="Il CAP deve avere 5 cifre" required></div>
     <fieldset class="field full">
       <legend>Orari di apertura</legend>
-      <div v-for="(orario, indice) in form.orari" :key="indice" class="field">
+      <div v-for="(orario, indice) in form.orari" :key="indice">
         <label :for="`giorno-${indice}`">Giorno</label>
         <select :id="`giorno-${indice}`" v-model="orario.g_set">
           <option v-for="giorno in giorni" :key="giorno.value" :value="giorno.value">{{ giorno.label }}</option>
@@ -124,6 +120,6 @@ async function submit() {
   </form>
   <p v-if="message" role="status">{{ message }}</p>
   <p v-if="error" role="alert">{{ error }}</p>
-  <p>Hai già un account? Accedi</p>
+  <p class="register-hint">Hai già un account? <RouterLink to="/business/login">Accedi</RouterLink></p>
   </main>
 </template>

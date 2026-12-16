@@ -1,5 +1,4 @@
 <script setup>
-import '../../assets/css/operator/staff-login.css'
 import { reactive, ref, computed } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 const route = useRoute()

@@ -1,29 +1,46 @@
--- Quali.T – Dati di prova unificati per US-02 (utenti) e US-06 (negozi)
--- Dipende da database/schema.sql (database + tabelle gia' creati).
+-- Quali.T — Dati di prova (US-02 / T-05 + integrazione US-06 al merge).
+-- Dipende da database/schema.sql.
 -- Esecuzione: mysql -u <user> -p < database/seed.sql
--- Idempotente: le email duplicate vengono aggiornate.
--- ATTENZIONE: password di prova solo per sviluppo (utenti in chiaro, negozi con hash scrypt).
+-- Password di prova in chiaro (SOLO sviluppo, commento voluto dal plan T-05):
+--   utenti cittadini: Password123!   negozio di prova US-02: Password456!
+--   negozi dimostrativi US-06: test123 (hash nel formato legacy senza
+--   parametri codificati, in attesa dell'allineamento D2 lato negozi).
+-- Gli hash US-02 sono scrypt$16384$8$1$... generati con
+-- backend/scripts/genera-hash.mjs (modulo backend/src/lib/password.js).
 
 USE qualit;
 
--- US-02: cittadini
-INSERT INTO utente (email, punti, pw)
+INSERT INTO utente (nome, cognome, email, pw, google_sub, stato, data_verifica_email)
 VALUES
-    ('mario.rossi@email.it', 1250, 'mario123'),
-    ('luca.bianchi@email.it', 850, 'luca123'),
-    ('anna.verdi@email.it', 2100, 'anna123'),
-    ('giulia.neri@email.it', 560, 'giulia123'),
-    ('francesco.ferrari@email.it', 1750, 'francesco123'),
-    ('sofia.russo@email.it', 3200, 'sofia123'),
-    ('matteo.conti@email.it', 430, 'matteo123'),
-    ('chiara.martini@email.it', 980, 'chiara123'),
-    ('alessandro.gallo@email.it', 1500, 'alessandro123'),
-    ('elena.moretti@email.it', 2750, 'elena123')
+    ('Mario', 'Rossi', 'mario.rossi@email.it',
+     'scrypt$16384$8$1$iWTMFBD5NIutbkJuJAJsQA==$ztwIC0DX/5rK88NYwE0eQGEZ6Yvdm01ZP+s1fjL3ZEDkp9VQ4RdHqcvCYci36sAcmFIwCSIOR0Z6HKaXJwsotw==',
+     NULL, 'attivo', '2026-01-01 10:00:00'),
+    ('Giulia', 'Bianchi', 'giulia.bianchi@email.it',
+     'scrypt$16384$8$1$iWTMFBD5NIutbkJuJAJsQA==$ztwIC0DX/5rK88NYwE0eQGEZ6Yvdm01ZP+s1fjL3ZEDkp9VQ4RdHqcvCYci36sAcmFIwCSIOR0Z6HKaXJwsotw==',
+     NULL, 'in_attesa', NULL),
+    ('Luca', 'Verdi', 'luca.verdi@gmail.com',
+     NULL, 'seed-google-luca', 'attivo', '2026-01-01 10:00:00')
 ON DUPLICATE KEY UPDATE
-    punti = VALUES(punti),
-    pw = VALUES(pw);
+    nome = VALUES(nome),
+    cognome = VALUES(cognome),
+    pw = VALUES(pw),
+    google_sub = VALUES(google_sub),
+    stato = VALUES(stato),
+    data_verifica_email = VALUES(data_verifica_email);
 
--- US-06: negozi (password di sviluppo comune: test123)
+-- Stessa email del cittadino Mario Rossi ma credenziale indipendente (AC-US02-03).
+INSERT INTO negozio (nome, email, pw, telefono, tipo)
+VALUES
+    ('Negozio di prova', 'mario.rossi@email.it',
+     'scrypt$16384$8$1$PA8CLMoTlVZeXL9Abg9UGw==$WXL1ZRasY+kuD6QWF54Dsl8vm1+pOgQphmsOs/D9dia9HFb1azcEppjRtQRqKjxcOBs/fQpuxR/Ie3uwm71G6w==',
+     NULL, 'permanente')
+ON DUPLICATE KEY UPDATE
+    nome = VALUES(nome),
+    pw = VALUES(pw),
+    telefono = VALUES(telefono),
+    tipo = VALUES(tipo);
+
+-- US-06: negozi dimostrativi con posizioni geocodificate e orari.
 SET @pw = 'scrypt$wF987AcgAw1hVOYMTOQ2IA$F3-K3hfUOFy_yikweM6I9uiOw2z8vT1I8JTswzT9plU_vmQnPRIDox1lMN9sEKZkRjkkDHt3C5nEgR3bvj_13w';
 
 INSERT INTO negozio (nome, email, pw, telefono, tipo)
