@@ -1,5 +1,5 @@
 // US-02 / T-04 + US-06 (merge): schema.sql unificato
-// (utente, token, outbox, negozio completo, pos/pos_neg/orario_gior).
+// (utente, token, outbox, negozio completo, pos/pos_neg/orario_gior, prodotto).
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,7 +59,7 @@ describe("T-04 schema.sql", () => {
     await applicaSchema();
   });
 
-  test("2. esistono esattamente le 7 tabelle attese (unione US-02 + US-06)", async () => {
+  test("2. esistono esattamente le 8 tabelle attese (unione US-02 + US-06, incl. prodotto)", async () => {
     const righe = await pool.query(
       "SELECT TABLE_NAME AS nome FROM information_schema.tables " +
         "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'",
@@ -72,6 +72,7 @@ describe("T-04 schema.sql", () => {
         "orario_gior",
         "pos",
         "pos_neg",
+        "prodotto",
         "token_verifica_email",
         "utente",
       ].sort(),
