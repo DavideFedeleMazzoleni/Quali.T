@@ -31,7 +31,7 @@ afterEach(() => {
 afterAll(async () => {
   if (originalGeocodingKey === undefined) delete process.env.GOOGLE_MAPS_API_KEY;
   else process.env.GOOGLE_MAPS_API_KEY = originalGeocodingKey;
-  await pool.end();
+  // Niente pool.end(): il pool e' chiuso dall'harness (setupAfterEnv US-02).
 });
 
 function stubGeocodingOk() {

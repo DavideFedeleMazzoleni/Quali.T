@@ -41,13 +41,13 @@ ON DUPLICATE KEY UPDATE
     tipo = VALUES(tipo);
 
 -- US-06: negozi dimostrativi con posizioni geocodificate e orari.
-SET @pw = 'scrypt$wF987AcgAw1hVOYMTOQ2IA$F3-K3hfUOFy_yikweM6I9uiOw2z8vT1I8JTswzT9plU_vmQnPRIDox1lMN9sEKZkRjkkDHt3C5nEgR3bvj_13w';
-
+-- Hash inlinato (niente variabile di sessione @pw: il seed viene applicato
+-- statement per statement dal pool dei test, su connessioni diverse).
 INSERT INTO negozio (nome, email, pw, telefono, tipo)
 VALUES
-    ('Supermercato Trento Nord', 'supermercato.trentonord@email.it', @pw, '0461111111', 'permanente'),
-    ('Alimentari Rossi Trento', 'rossi.trento@email.it', @pw, '0461111112', 'permanente'),
-    ('Mercatino di Trento', 'mercatino.trento@email.it', @pw, '0461111121', 'temporaneo')
+    ('Supermercato Trento Nord', 'supermercato.trentonord@email.it', 'scrypt$wF987AcgAw1hVOYMTOQ2IA$F3-K3hfUOFy_yikweM6I9uiOw2z8vT1I8JTswzT9plU_vmQnPRIDox1lMN9sEKZkRjkkDHt3C5nEgR3bvj_13w', '0461111111', 'permanente'),
+    ('Alimentari Rossi Trento', 'rossi.trento@email.it', 'scrypt$wF987AcgAw1hVOYMTOQ2IA$F3-K3hfUOFy_yikweM6I9uiOw2z8vT1I8JTswzT9plU_vmQnPRIDox1lMN9sEKZkRjkkDHt3C5nEgR3bvj_13w', '0461111112', 'permanente'),
+    ('Mercatino di Trento', 'mercatino.trento@email.it', 'scrypt$wF987AcgAw1hVOYMTOQ2IA$F3-K3hfUOFy_yikweM6I9uiOw2z8vT1I8JTswzT9plU_vmQnPRIDox1lMN9sEKZkRjkkDHt3C5nEgR3bvj_13w', '0461111121', 'temporaneo')
 ON DUPLICATE KEY UPDATE
     nome = VALUES(nome),
     telefono = VALUES(telefono),

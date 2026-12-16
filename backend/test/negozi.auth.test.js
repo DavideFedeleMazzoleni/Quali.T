@@ -15,7 +15,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   delete process.env.JWT_SECRET;
-  await pool.end();
+  // Niente pool.end(): il pool e' chiuso dall'harness (setupAfterEnv US-02).
 });
 
 afterEach(() => {
