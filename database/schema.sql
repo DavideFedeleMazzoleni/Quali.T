@@ -80,7 +80,7 @@ CREATE TABLE email_outbox (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- US-06 / RF5 / UC-07: profilo completo del negozio (nasce 'attivo' alla
--- registrazione; 'sospeso' e' predisposizione per US-10).
+-- registrazione, 'sospeso' e' predisposizione per US-10).
 CREATE TABLE negozio (
     id_negozio INT AUTO_INCREMENT,
     nome VARCHAR(255) NOT NULL,
