@@ -39,17 +39,17 @@ Stato reale per branch (non assumere uniformità; verifica con `git ls-files` e
 | Branch | Backend | Frontend web | Database, spec, contratto |
 | :--- | :--- | :--- | :--- |
 | `main` | Stub `backend/index.js` (Express + dotenv, solo `GET /`) | Assente | Nessuno `database/*.sql`, nessuna `specs/`, nessun `oas3.yaml`; `requirements.md` breve/storico |
-| `develop` | Stesso stub `backend/index.js` | `frontend/` Vue: mock con route business/operatore, **nessuna chiamata API** (auth finta via `localStorage`); design system da PR #8 (`DESIGN.md`, `frontend/design/` con token/library/mockup/verifica, `npm run design:check`; CSS per-pagina rimossi) | `database/` contiene solo `README.md` (nessuno schema SQL); `specs/accesso-autenticazione/intent.md` presente, ma nessuna spec/plan di US né `oas3.yaml`. CI v5: frontend `design:check` + build, backend `npm test --if-present` (nessuno script `test`) |
-| `feature/us-02` | **US-02 completata** (sessione TDD 2026-12-15; PR #9 in review): `backend/src/` con `lib/` (`password.js` scrypt parametrizzati, `password-comuni.js`, `token.js`, `validazione.js`, `google.js`, `outbox.js`, `errori.js` con `codice`), `routes/utenti.js` con i soli 4 `POST` US-02 (PATCH rimossi); Express 5 ESM + `mariadb` + `google-auth-library`; test Jest/Supertest (`npm test`, DB `qualit_test`); app Flutter minima in `mobile/` (registrazione/verifica/Google, target web D8); `Dockerfile` singolo, **nessun compose**. JWT: assente (US-01) | Come `develop` dopo il merge del design framework (mock non collegato; `DESIGN.md` + `frontend/design/` presenti) | `database/schema.sql`/`seed.sql` riscritti: `utente` + `token_verifica_email` + `email_outbox` + `negozio` minimale, hash scrypt nel seed; `specs/accesso-autenticazione/` con intent + spec/plan US-02 implementati (log di esecuzione nel plan); `docs/oas3.yaml` allineato all'implementazione (T-15) |
-| `feature/us-06` | **US-06 implementata sul branch** (allineato a `origin/develop` con merge 2026-12-16; PR #11 in review): `backend/src/` con `routes/negozi.js` + `routes/prodotti.js`, `src/auth/` (hash `scrypt$salt$key` **senza parametri codificati** — divergenza da D2 ancora aperta nel codice; JWT negoziante con `jsonwebtoken`: registrazione/login/`me`/cambio password), `src/negozi/` (validazione, geocoding obbligatoria `CH-ACC-14`, ricerca geografica, catalogo), `src/middleware/rate-limit.js`; dipendenze `csv-parse`, `multer`; test Jest/Supertest (`npm test` + `npm run test:integration`, adeguamento D1 già fatto) | Allineato al design system di `develop` (merge 2026-12-16: `DESIGN.md`, `frontend/design/`, `npm run design:check`); il form di registrazione negozio è collegato all'API (`frontend/src/api/business.js`, `VITE_API_BASE_URL`) | `database/schema.sql` **unificato** (`utente` + `negozio`/`pos`/`pos_neg`/`orario_gior`; `pos` con `via`/`civico`/`comune`/`cap`/`latitudine`/`longitudine`, unicità sui quattro campi, `CH-ACC-14`) + `database/migrations/` (`2026-12-10-public-pilot.sql`, `2026-12-13-merchant-hardening.sql`); `docs/oas3.yaml` copre `/utenti*` (US-02) **e** `/negozi*` (`/negozi/login`, `/negozi/me`, `/negozi/me/password`, `/negozi/ricerca`, `/negozi/{id}`); `specs/.../us-06-registrazione-negozio/` implementata + copia **più vecchia** di spec/plan US-02 (canonica su `feature/us-02`); `docs/requirements.md` §8 con `CH-ACC-14`; backlog: US-02 Completata, US-06 In corso fino al merge di PR #11. App Flutter presente tramite il merge di `develop` (da US-02) |
+| `develop` | `backend/src/` completo (US-02+US-06 mergiate con PR #9/#11): `lib/` (`password.js` parametrico D2, `token.js`, `validazione.js`, `google.js`, `outbox.js`, `errori.js` con `codice`), `routes/utenti.js` (4 POST US-02), `routes/negozi.js` (JWT negoziante, geocoding obbligatoria `CH-ACC-14`, ricerca geografica) e `routes/prodotti.js` (CRUD/import CSV); `src/auth/` conserva ancora hash `scrypt$salt$key` senza parametri per i negozi (divergenza A2/D2 aperta); Express 5 ESM + `mariadb` + `google-auth-library` + `jsonwebtoken` + `csv-parse`/`multer`; Jest/Supertest (`npm test`, `npm run test:integration`, DB `qualit_test`); app Flutter minima in `mobile/` (registrazione/verifica/Google, target web D8); `Dockerfile` singolo, **nessun compose** (A3). JWT solo negoziante (US-01) | `frontend/` Vue con design system da PR #8 (`DESIGN.md`, `frontend/design/`, `npm run design:check`); mock route business/operatore **non collegato** salvo il form di registrazione negozio (`frontend/src/api/business.js`); auth finta via `localStorage` | `database/schema.sql`/`seed.sql` unificati (`utente` + `token_verifica_email` + `email_outbox` + `negozio`/`pos`/`pos_neg`/`orario_gior`; seed con entrambi i formati hash, A2) + `database/migrations/`; `specs/accesso-autenticazione/` con intent + spec/plan US-02 e US-06; `docs/oas3.yaml` copre `/utenti*` e `/negozi*` (non `/prodotti*` né `/health*`). CI: backend `npm test` con servizio MariaDB 11 (suite `test/integration` esclusa), frontend `design:check` + build; nessun job Flutter |
+| `feature/us-02` (mergiato con PR #9, branch eliminato) | **US-02 completata**: contenuti ora in `develop` (vedi riga sopra); a suo tempo: `backend/src/` con `lib/` (`password.js` scrypt parametrizzati, `password-comuni.js`, `token.js`, `validazione.js`, `google.js`, `outbox.js`, `errori.js` con `codice`), `routes/utenti.js` con i soli 4 `POST` US-02 (PATCH rimossi); Express 5 ESM + `mariadb` + `google-auth-library`; test Jest/Supertest (`npm test`, DB `qualit_test`); app Flutter minima in `mobile/` (registrazione/verifica/Google, target web D8); `Dockerfile` singolo, **nessun compose**. JWT: assente (US-01) | Mock non collegato, design framework presente (come `develop` pre-merge) | `database/schema.sql`/`seed.sql` riscritti: `utente` + `token_verifica_email` + `email_outbox` + `negozio` minimale, hash scrypt nel seed; `specs/accesso-autenticazione/` con intent + spec/plan US-02 implementati (log di esecuzione nel plan); `docs/oas3.yaml` allineato all'implementazione (T-15) |
+| `feature/us-06` (mergiato con PR #11, branch eliminato) | **US-06 implementata**: contenuti ora in `develop` (vedi riga sopra); a suo tempo: `backend/src/` con `routes/negozi.js` + `routes/prodotti.js`, `src/auth/` (hash `scrypt$salt$key` **senza parametri codificati** — divergenza da D2 ancora aperta nel codice; JWT negoziante con `jsonwebtoken`: registrazione/login/`me`/cambio password), `src/negozi/` (validazione, geocoding obbligatoria `CH-ACC-14`, ricerca geografica, catalogo), `src/middleware/rate-limit.js`; dipendenze `csv-parse`, `multer`; test Jest/Supertest (`npm test` + `npm run test:integration`, adeguamento D1 già fatto) | Allineato al design system di `develop` (merge 2026-12-16: `DESIGN.md`, `frontend/design/`, `npm run design:check`); il form di registrazione negozio è collegato all'API (`frontend/src/api/business.js`, `VITE_API_BASE_URL`) | `database/schema.sql` **unificato** (`utente` + `negozio`/`pos`/`pos_neg`/`orario_gior`; `pos` con `via`/`civico`/`comune`/`cap`/`latitudine`/`longitudine`, unicità sui quattro campi, `CH-ACC-14`) + `database/migrations/` (`2026-12-10-public-pilot.sql`, `2026-12-13-merchant-hardening.sql`); `docs/oas3.yaml` copre `/utenti*` (US-02) **e** `/negozi*` (`/negozi/login`, `/negozi/me`, `/negozi/me/password`, `/negozi/ricerca`, `/negozi/{id}`); `specs/.../us-06-registrazione-negozio/` implementata + spec/plan US-02 (canoniche, ora in `develop`); `docs/requirements.md` §8 con `CH-ACC-14`; backlog: US-02 e US-06 entrambe Completate in `develop`. App Flutter presente in `develop` (da US-02) |
 | `origin/frontend` | Assente (layout root pre-integrazione) | Prototipo Vite/Vue storico, storia git non correlata | Solo riferimento estetico: mai base di lavoro, mai merge diretto |
 
 Su nessun branch esiste **oggi** `docker-compose.yml` (target A3; verificato su
-`main`, `develop`, `feature/us-02`, `feature/us-06` il 2026-12-16). App Flutter
-(`mobile/`) esiste solo su `feature/us-02`; Jest/Supertest esistono su
-`feature/us-02` e su `feature/us-06`; sugli altri branch restano target
-dichiarati (D1, `CH-ACC-13`). Non assumere file, configurazioni o dipendenze
-che non esistono sul branch attivo.
+`main`/`develop` il 2026-12-16; i branch `feature/us-02`/`feature/us-06` sono
+stati mergiati in `develop` ed eliminati). App Flutter (`mobile/`),
+Jest/Supertest backend e schema unificato esistono su `develop`; su `main`
+restano target dichiarati (D1, `CH-ACC-13`). Non assumere file, configurazioni
+o dipendenze che non esistono sul branch attivo.
 
 `main` è uno scheletro storico: la sua documentazione (`README.md`,
 `docs/AGENTS.md`) non è il contesto canonico e non va usata per le sessioni; il
@@ -143,19 +143,19 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | Documento sorgente D1 | Nessun PDF versionato nel repository: la fonte in repo è `docs/requirements.md` (estratto D1, Rev. 1.0) |
 | Documenti sorgente locali (D1, D2, PDF SDD) | `info/` — non versionata (`.gitignore`), solo copia locale; la fonte normativa in repo resta `docs/requirements.md` |
 | Contesto per agenti (canonico) | `AGENTS.md` in root (`docs/AGENTS.md` è solo un rimando) |
-| Schema del database (solo `feature/us-02`/`feature/us-06`; assente su `develop`/`main`) | `database/schema.sql` — vedi `database/README.md` |
-| Dati di esempio (solo feature; password di prova, solo sviluppo) | `database/seed.sql` |
-| Migration per database esistenti (solo `feature/us-06`) | `database/migrations/*.sql` — da applicare in ordine cronologico su DB già creati; le installazioni nuove usano `database/schema.sql` |
-| Snapshot legacy (solo feature; crea il DB `Prototipo`: **non eseguire** come schema `qualit`) | `database/Prototipo_Finale_20261007.sql` |
+| Schema del database (su `develop`; assente su `main`) | `database/schema.sql` — vedi `database/README.md` |
+| Dati di esempio (su `develop`; password di prova, solo sviluppo) | `database/seed.sql` |
+| Migration per database esistenti (introdotte dalla sessione US-06, ora in `develop`) | `database/migrations/*.sql` — da applicare in ordine cronologico su DB già creati; le installazioni nuove usano `database/schema.sql` |
+| Snapshot legacy (crea il DB `Prototipo`: **non eseguire** come schema `qualit`) | `database/Prototipo_Finale_20261007.sql` |
 | Guida ai file SQL (assente su `main`, dove manca `database/`) | `database/README.md` |
-| Specifiche per area funzionale | `specs/<area>/` (es. `specs/accesso-autenticazione/`; l'`intent.md` di area è presente anche su `develop`, le spec/plan di singola US solo sulle feature) |
-| Specifica di una singola user story (solo feature; stato dichiarato in testa a spec/plan) | `specs/<area>/<us-slug>/` (es. `specs/accesso-autenticazione/us-02-registrazione-cittadino/`; US-02 completata su `feature/us-02`, US-06 implementata su `feature/us-06`) |
-| Specifica OpenAPI 3 delle API (solo feature; su `feature/us-02` allineata all'implementazione US-02, su `feature/us-06` estesa anche a `/negozi*`) | `docs/oas3.yaml` |
-| Backlog delle US con stati (su `develop` e sulle feature; gli stati sono per-branch) | `docs/backlog.md` |
+| Specifiche per area funzionale | `specs/<area>/` (es. `specs/accesso-autenticazione/`; su `develop` presenti `intent.md` e le spec/plan delle US mergiate) |
+| Specifica di una singola user story (stato dichiarato in testa a spec/plan) | `specs/<area>/<us-slug>/` (es. `specs/accesso-autenticazione/us-02-registrazione-cittadino/`; US-02 e US-06 completate e mergiate in `develop`) |
+| Specifica OpenAPI 3 delle API (su `develop`; copre `/utenti*` US-02 e `/negozi*` US-06) | `docs/oas3.yaml` |
+| Backlog delle US con stati (su `develop`; gli stati sono per-branch) | `docs/backlog.md` |
 | Definition of Done di progetto (canonica; da verificare prima di chiudere issue/PR) | `.github/pull_request_template.md` (sezione "Definition of Done") |
 | Diagrammi dei componenti e delle classi (aggiornati a fine sprint) | `docs/diagrams/` (indice: `docs/diagrams/README.md`) |
 | Contesto generico e stack | `README.md` |
-| Codice backend | `backend/src/` sulle feature; `backend/index.js` (stub) su `develop`/`main` |
+| Codice backend | `backend/src/` su `develop`; `backend/index.js` (stub) su `main` |
 | Design system (contratto, token, catalogo, mockup) | `DESIGN.md` in root; `frontend/design/tokens.css`, `library.css`, `library.html`, `mockup.html`, `MOCKUP-REVIEW.md`; screenshot in `frontend/design/verifica/` |
 | Controllo deterministico del design | `frontend/scripts/check-design.mjs` (`cd frontend; npm run design:check`) |
 
@@ -284,7 +284,7 @@ progettazione o l'artefatto da cui dipende la risposta.
   i requisiti in altri file.
 - Considera `specs/` come punto di partenza per nuove specifiche, una cartella per
   area e una per user story, citando gli ID interessati.
-- La specifica OpenAPI 3 vive in `docs/oas3.yaml` (presente solo sulle feature).
+- La specifica OpenAPI 3 vive in `docs/oas3.yaml` (presente su `develop`).
   All'avvio di una sessione TDD descrive il **target** della US derivato dalla
   spec — non leggerla come documentazione delle rotte esistenti a inizio
   sessione; durante la sessione va aggiornata per ogni endpoint nuovo o
@@ -308,30 +308,28 @@ npm start
 ```
 
 Variabili d'ambiente backend (con default indicati in `src/db.js` e
-`src/index.js` sulle feature; `backend/index.js` su develop/main):
-`PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
-(+ `GOOGLE_CLIENT_IDS` e `REINVIO_ATTESA_SECONDI` su `feature/us-02`;
-+ `JWT_SECRET` e `GOOGLE_MAPS_API_KEY` su `feature/us-06`, dove il codice JWT
-+e il geocoding esistono — vedi i rispettivi `backend/.env.example`).
+`src/index.js` su `develop`; `backend/index.js` su `main`):
+`PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`,
+`GOOGLE_CLIENT_IDS`, `REINVIO_ATTESA_SECONDI`, `JWT_SECRET` e
+`GOOGLE_MAPS_API_KEY` — vedi `backend/.env.example`.
 
-Test: `feature/us-02` espone `npm test` (Jest + Supertest su DB `qualit_test`,
-configurazione in `backend/.env.test`, vedi `.env.test.example`);
-`feature/us-06` espone `npm test` (Jest + Supertest; adeguamento D1 già
-avvenuto) e `npm run test:integration`. Su `develop` e `main` non esiste alcuno
-script `test`: non inventarli senza richiesta esplicita. Mobile US-02:
+Test backend su `develop`: `npm test` (Jest + Supertest su DB `qualit_test`,
+configurazione in `backend/.env.test`, vedi `.env.test.example`) e
+`npm run test:integration`. Su `main` non esiste alcuno script `test`:
+non inventarli senza richiesta esplicita. Mobile US-02:
 `flutter test` + `flutter analyze` in `mobile/`.
 
-Frontend web (presente su `develop`, `feature/us-02`, `feature/us-06`):
+Frontend web (presente su `develop`):
 
 ```powershell
 cd frontend
 npm ci
-npm run dev          # Vite in sviluppo (mock non collegato: nessuna chiamata API su develop/feature/us-02; su feature/us-06 il form registrazione usa src/api/business.js)
-npm run design:check # gate design deterministico (dove presente: develop/feature/us-02)
+npm run dev          # Vite in sviluppo (mock non collegato, salvo il form registrazione che usa src/api/business.js)
+npm run design:check # gate design deterministico
 npm run build        # build statica: è il gate CI del frontend
 ```
 
-Database: vedi `database/README.md` (su `develop`/`main` non esistono script SQL).
+Database: vedi `database/README.md` (su `main` non esistono script SQL).
 
 Design system (dalla root, senza nuove dipendenze):
 
@@ -351,7 +349,7 @@ npm run dev                                       # poi /design/library.html e /
 | :--- | :--- |
 | `main` | Storico/scheletro. Nessuna sessione parte da qui |
 | `develop` | Base per le nuove US (dopo l'allineamento: questo `AGENTS.md`, README e `.gitignore` canonici in root; CI v5 con gate `design:check`; design system PR #8). Target delle PR |
-| `feature/us-02`, `feature/us-06` | Branch delle sessioni TDD US-02 (completata, PR #9 in review verso `develop`) e US-06 (implementata sul branch, PR non ancora aperta, non allineato a PR #8). Spec/plan/OAS presenti su entrambi; stato reale per branch in §2 |
+| `feature/us-02`, `feature/us-06` | Branch storici delle sessioni TDD US-02 e US-06: entrambi **mergiati in `develop`** (PR #9 e PR #11) ed eliminati dai remote. Spec/plan/OAS canonici sono ora in `develop`; stato per branch in §2 |
 | `origin/frontend` | Riferimento estetico congelato (storia non correlata). Mai base di lavoro, mai merge diretto |
 
 Ogni sessione per singola US parte da un branch `feature/us-NN-slug` aggiornato
