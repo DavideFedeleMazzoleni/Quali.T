@@ -1,7 +1,7 @@
 # Quali.T — Frontend
 
 Frontend Vue 3 + Vite con landing page statica e area riservata per negozianti e operatori comunali.
-Su `develop` e `feature/us-02` le viste sono un mock **non collegato** a nessuna API (autenticazione finta via `localStorage`): sulla branch `feature/us-06` (PR #11 in review) il form di registrazione negozio chiama già il backend (`src/api/business.js`).
+Su `develop` le viste sono prevalentemente un mock **non collegato** alle API (autenticazione finta via `localStorage`); fa eccezione il form di registrazione negozio, che chiama già il backend (`src/api/business.js`).
 
 ## Avvio
 ```bash

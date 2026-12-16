@@ -1,6 +1,6 @@
 # Piano di implementazione - US-06 Registrazione e gestione del profilo negozio
 
-> Spec di target: non implementata. La realizza la sessione TDD US-06 (AC-US06-01…04).
+> Spec di target: **implementata e mergiata in `develop` con PR #11** (AC-US06-01…04). Il testo sottostante resta la fotografia di target della sessione TDD.
 
 | Campo | Valore |
 | :--- | :--- |
@@ -10,7 +10,7 @@
 | Acceptance criteria | `AC-US06-01` ... `AC-US06-04` |
 | Branch di lavoro | `feature/us-06` |
 | Riferimento estetico | `MU-Fig.16`, `MU-Fig.19` |
-| Stato | Completato su `feature/us-06` in attesa di merge della PR (2026-12-16) |
+| Stato | Completato e mergiato in `develop` con PR #11 (2026-12-16) |
 | Data | 2026-12-09 |
 
 > **Perimetro.** Backend, database, contratto OpenAPI e integrazione del
