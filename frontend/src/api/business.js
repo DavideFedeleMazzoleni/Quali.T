@@ -1,4 +1,8 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000")
+// Base URL API: in sviluppo il default e relativo, cosi le chiamate
+// passano dal proxy Vite (server.proxy in vite.config.js) verso
+// localhost:3000 senza problemi CORS. Per ambienti in cui il backend non
+// e dietro lo stesso origin impostare VITE_API_BASE_URL assoluta.
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "")
   .replace(/\/+$/, "");
 
 export class BusinessApiError extends Error {

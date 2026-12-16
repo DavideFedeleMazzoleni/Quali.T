@@ -34,7 +34,8 @@ moderazione negozi, app mobile Flutter (rimandata).
 |            | Tipo di account [Negozio v]        |            |
 |            | E-mail         [.................] |            |
 |            | Password       [.................] |            |
-|            | ( Accedi )                         |            |
+|            | [status: errore login / demo op.]  |            |
+|            | ( Accedi / Accesso in corso... )   |            |
 |            | Non hai una vetrina? Registra...   |            |
 |            +------------------------------------+            |
 |                      card max 480px                          |
@@ -138,8 +139,10 @@ Risposte del proponente (da confermare da un revisore umano):
    con bordo; stato tramite badge; numeri metriche in Fraunces.
 4. **Tutti gli stati sono coperti?** Nel catalogo `library.html`: default, hover,
    active, focus-visible, disabled, errore, vuoto, caricamento assente. Nei mockup:
-   stato attesa/esaminata, errore campo, dati demo. Restano da progettare gli
-   stati di caricamento/errore di rete reali quando esisterà il backend.
+   stato attesa/esaminata, errore campo, dati demo. Dalla tranche login (2026-12-16) il login negoziante ha stati reali di
+   caricamento (bottone disabilitato) ed errore credenziali; il login
+   operatore dichiara lo stato dimostrativo in UI. Restano da progettare
+   gli stati delle altre schermate quando esisterà il backend.
 5. **È accessibile?** Verifiche locali: contrasti ≥ 4.5:1 (tabella in
    `DESIGN.md`), `:focus-visible` terracotta 3px, label esplicite, `role="status"`
    sui messaggi, grafico con `role="img"` e descrizione testuale, tabelle con
@@ -159,6 +162,7 @@ Risposte del proponente (da confermare da un revisore umano):
 | 3 | MU-Fig.23 | Mancano ricerca/filtri (`Tutte`, `Aperte`, `Da verificare`, `Risolte`) e il contatore “Utenti sospesi”; le azioni sono “Segna esaminata / Invia sollecito / Sospendi account” invece di “Controlla / Risolvi / Sospendi / Riapri”. | Rimandato alla US moderazione; non chiudere come conforme a MU-Fig.23. |
 | 4 | MU-Fig.22 | Dashboard operatore del prototipo mostra 4 metriche diverse dai 5 KPI normativi e nessun grafico “Visite mensili”. | Rimandato alla US operatore; annotato come gap spec↔prototipo. |
 | 5 | MU-Fig.15 | Landing statica con immagini segnaposto e testi con encoding da verificare; non è un mockup pixel-perfect. | Sistemare solo accessibilità e token in questa PR; redesign editoriale in slice dedicata. |
+| 6 | MU-Fig.25 | Il login negoziante passa da mock locale a chiamata reale `POST /negozi/login` (stati di caricamento/errore reali); il login operatore resta dimostrativo ed è dichiarato in UI. Struttura visiva invariata rispetto a `mockup.html`. | Nessuna modifica ai mockup normativi; ratificare con la review della tranche login. |
 
 Nessuno scostamento modifica `docs/requirements.md`; eventuali cambi di
 requisito vanno registrati come `CH-*` nella sezione 8.
@@ -189,4 +193,13 @@ requisito vanno registrati come `CH-*` nella sezione 8.
   completa WCAG 2.1 AA resta di US-14 (`AC-US14-01/02`).
 - Controllo hardcoded: il gate `design:check` copre colori grezzi, `<style>`
   nei componenti Vue, `alt` mancanti, token minimi e sezioni del catalogo.
+- Login negoziante reale (2026-12-16): verifica E2E con `agent-browser` su
+  backend+MariaDB locali — password errata mostra `Accesso non riuscito:
+  Credenziali non valide.`; password demo corretta raggiunge
+  `#/business/dashboard` con `qualit-token` salvato; logout rimuove
+  token/ruolo e il deep-link a dashboard senza token torna al login.
+  Screenshot `app-login-1280.png` e `app-login-390.png` in `verifica/` con
+  `scrollWidth == clientWidth` a entrambe le larghezze (nessun overflow
+  orizzontale). Struttura di `mockup.html` invariata (stessi campi/azioni);
+  gli stati dinamici sono nel wireframe della sezione 1.
 - Approvazione umana: **in attesa**.

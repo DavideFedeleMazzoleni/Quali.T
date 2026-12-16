@@ -10,6 +10,7 @@ const router = useRouter()
 const role = computed(() => { route.fullPath; return localStorage.getItem('qualit-role') })
 const isGuest = computed(() => !role.value || route.meta.guest)
 function logout() {
+  localStorage.removeItem('qualit-token')
   localStorage.removeItem('qualit-role')
   localStorage.removeItem('qualit-email')
   router.push('/business/login')

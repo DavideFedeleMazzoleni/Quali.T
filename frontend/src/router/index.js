@@ -18,7 +18,15 @@ const routes = [
 const router = createRouter({ history: createWebHashHistory(), routes })
 router.beforeEach((to) => {
   const role = localStorage.getItem('qualit-role')
-  if (to.meta.role && role !== to.meta.role) return to.meta.role === 'operatore' ? '/operatori/login' : '/business/login'
-  if (to.meta.guest && role && !to.meta.roleChoice) return role === 'operatore' ? '/operatori/dashboard' : '/business/dashboard'
+  // Negoziante (D15): oltre al ruolo serve il token JWT del login reale;
+  // un `qualit-role` negoziante senza token (vecchia demo) non basta piu.
+  // Il controllo e solo di presenza lato client: l'autorita resta il server.
+  const hasShopToken = !!localStorage.getItem('qualit-token')
+  if (to.meta.role === 'negoziante' && !(role === 'negoziante' && hasShopToken)) return '/business/login'
+  if (to.meta.role === 'operatore' && role !== 'operatore') return '/operatori/login'
+  if (to.meta.guest && !to.meta.roleChoice) {
+    if (role === 'operatore') return '/operatori/dashboard'
+    if (role === 'negoziante' && hasShopToken) return '/business/dashboard'
+  }
 })
 export default router
