@@ -5,6 +5,8 @@ name: CI
 #   con un servizio MariaDB di test: quando T-03 introduce la suite DB-backed,
 #   la CI ha gia' il database `qualit_test` e le variabili DB_* necessarie.
 # - frontend: npm ci + npm run build
+# - mobile: flutter pub get + flutter test + flutter analyze (target D8:
+#   nessun SDK Android in CI)
 # Su PR i job partono solo se il path filter rileva modifiche nella
 # rispettiva cartella; su push (develop e feature/**) partono sempre.
 # Non usare hashFiles() negli `if` a livello di job: e' consentita solo
@@ -34,6 +36,7 @@ jobs:
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      mobile: ${{ steps.filter.outputs.mobile }}
     steps:
       - uses: actions/checkout@v5
       - uses: dorny/paths-filter@v4
@@ -44,6 +47,8 @@ jobs:
               - 'backend/**'
             frontend:
               - 'frontend/**'
+            mobile:
+              - 'mobile/**'
 
   backend:
     name: backend (test)
@@ -120,3 +125,24 @@ jobs:
       - run: npm ci
       - run: npm run design:check
       - run: npm run build
+
+  mobile:
+    name: mobile (flutter test)
+    needs: changes
+    if: ${{ needs.changes.outputs.mobile == 'true' || github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+      # Versione fissata a quella verificata in locale (3.50.2 stable);
+      # target D8: solo test + analyze, nessun SDK Android/emulatore.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter analyze
