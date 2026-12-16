@@ -7,6 +7,7 @@ name: CI
 # - frontend: npm ci + npm run build
 # - mobile: flutter pub get + flutter test + flutter analyze (target D8:
 #   nessun SDK Android in CI)
+# - compose: solo validazione statica `docker compose config` (niente build)
 # Su PR i job partono solo se il path filter rileva modifiche nella
 # rispettiva cartella; su push (develop e feature/**) partono sempre.
 # Non usare hashFiles() negli `if` a livello di job: e' consentita solo
@@ -146,3 +147,12 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - run: flutter analyze
+
+  compose:
+    name: compose (config)
+    # Validazione statica del docker-compose.yml locale: nessuna build ne
+    # avvio dei servizi in CI (lo smoke test resta manuale con Docker).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose config --quiet

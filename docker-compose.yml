@@ -1,0 +1,53 @@
+# Quali.T — stack locale backend + MariaDB (chiusura A3, vedi AGENTS.md §11).
+#
+# Prerequisiti:
+# - Docker con Compose v2 disponibile;
+# - backend/.env presente (copia da backend/.env.example; valori reali solo
+#   in locale). Allineare DB_USER/DB_PASSWORD in backend/.env ai default
+#   qui sotto (qualit/qualit) oppure impostare le variabili anche nel .env
+#   di root, da cui Compose legge le interpolazioni ${...}.
+# - Per l'init automatico tenere DB_NAME=qualit (default): schema.sql crea
+#   e seleziona il database `qualit`.
+#
+# Avvio: docker compose up --build
+# schema.sql e seed.sql sono applicati solo al primo avvio (volume vuoto).
+# Per azzerare i dati locali: docker compose down -v
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-qualit}
+      MARIADB_USER: ${DB_USER:-qualit}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-qualit}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - qualit_db:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      # required:false solo per la validazione in CI (docker compose config
+      # senza segreti); in locale backend/.env e necessario (vedi sopra).
+      - path: backend/.env
+        required: false
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  qualit_db:
