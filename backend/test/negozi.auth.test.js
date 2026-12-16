@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import request from "supertest";
 import { afterAll, afterEach, beforeAll, jest, test } from "@jest/globals";
 import app from "../src/app.js";
-import { hashPassword, verifyPassword } from "../src/auth/password.js";
+import { hashPassword, verifyPassword } from "../src/lib/password.js";
 import pool from "../src/db.js";
 
 let passwordHash;

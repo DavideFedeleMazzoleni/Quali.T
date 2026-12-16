@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import request from "supertest";
 import { afterAll, beforeAll, test } from "@jest/globals";
 import app from "../../src/app.js";
-import { hashPassword } from "../../src/auth/password.js";
+import { hashPassword } from "../../src/lib/password.js";
 import pool from "../../src/db.js";
 
 const emailTest = `integration-${randomUUID()}@example.test`;

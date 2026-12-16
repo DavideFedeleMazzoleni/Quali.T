@@ -28,6 +28,14 @@ describe("T-06 password: hash", () => {
     await expect(verifyPassword("x", null)).resolves.toBe(false);
     await expect(verifyPassword("x", undefined)).resolves.toBe(false);
   });
+
+  // D14 (riscrittura secca): il formato legacy senza parametri codificati
+  // (vecchio src/auth/password.js, fixture calcolata con il suo algoritmo)
+  // non verifica piu: nessun fallback di compatibilita.
+  test("4b. hash legacy scrypt$salt$key (pre-D14) -> false", async () => {
+    const legacy = "scrypt$MDEyMzQ1Njc4OWFiY2RlZg$a5AeUPbTuoQYYiklOsyEjdeZkFLrbIIRNdbOhSRsr2eS6Rrs05fUpcDxQBvqX-_t2bCI_BAOV-tXxCR08JxM_g";
+    await expect(verifyPassword("Segreta!Trento42", legacy)).resolves.toBe(false);
+  });
 });
 
 describe("T-06 password: policy", () => {

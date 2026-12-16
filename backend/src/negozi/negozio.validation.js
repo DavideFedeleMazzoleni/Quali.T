@@ -1,3 +1,5 @@
+import { validaPassword } from "../lib/password.js";
+
 const giorni = new Set(["lun", "mar", "mer", "gio", "ven", "sab", "dom"]);
 const tipiNegozio = new Set(["temporaneo", "permanente"]);
 const formatoOra = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
@@ -81,12 +83,12 @@ export function validateRegistrazione(body) {
 
   // Contratto API: nel body il campo è `password` (CH-ACC-12); `pw` resta
   // solo il nome della colonna che contiene l'hash nel database.
-  if (
-    typeof body.password !== "string"
-    || body.password.length < 8
-    || body.password.length > 255
-  ) {
-    return "password obbligatoria (minimo 8 caratteri).";
+  // D14: policy ASVS condivisa con i cittadini (lib/password.js,
+  // CH-ACC-07: 8-128 caratteri, rifiuta le comuni e l'uguaglianza con
+  // l'email). Prima: sola lunghezza 8-255 senza controllo comuni.
+  const errorePassword = validaPassword(body.password, { email: body.email });
+  if (errorePassword) {
+    return errorePassword.messaggio;
   }
 
   if (!tipiNegozio.has(body.tipo)) {

@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, expect, jest, test } from "@jest/globals";
 import request from "supertest";
 import app from "../src/app.js";
-import { verifyPassword } from "../src/auth/password.js";
+import { verifyPassword } from "../src/lib/password.js";
 import pool from "../src/db.js";
 
 const originalGeocodingKey = process.env.GOOGLE_MAPS_API_KEY;
