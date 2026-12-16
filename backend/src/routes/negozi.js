@@ -1,7 +1,7 @@
 import { Router } from "express";
 import jwt from "jsonwebtoken";
 import { authenticate } from "../auth/authenticate.js";
-import { hashPassword, verifyPassword } from "../auth/password.js";
+import { hashPassword, validaPassword, verifyPassword } from "../lib/password.js";
 import pool from "../db.js";
 import { serializzaProdotto } from "../negozi/catalogo.js";
 import {
@@ -367,6 +367,16 @@ router.post("/me/password", authenticate, async (req, res, next) => {
       && await verifyPassword(currentPassword, negozio.pw);
     if (!passwordCorretta) {
       return res.status(401).json({ error: "Credenziali non valide." });
+    }
+
+    // D14: stessa policy ASVS dei cittadini (CH-ACC-07 via lib/password.js)
+    // anche al cambio password del negoziante.
+    const errorePassword = validaPassword(newPassword, {
+      email: negozio.email,
+      nome: negozio.nome,
+    });
+    if (errorePassword) {
+      return res.status(400).json({ error: errorePassword.messaggio });
     }
 
     const hashedPassword = await hashPassword(newPassword);

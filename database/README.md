@@ -15,12 +15,15 @@
 | `schema.sql` (parte US-06) | `develop` (introdotta da US-06) | Nel file unificato (riga sopra): `pos` con `via`, `civico`, `comune`, `cap`, `latitudine`, `longitudine` e unicità su `via`+`civico`+`comune`+`cap` (`CH-ACC-14`), più `pos_neg`/`orario_gior` |
 | `migrations/2026-12-10-public-pilot.sql` | `develop` (sessione US-06) | Aggiorna un database esistente: indirizzo/coordinate su `pos` (divergenza storica rispetto a `schema.sql`, v. `CH-ACC-14`), tabelle `token_verifica_negozio`/`email_outbox` e tabella `prodotto` (su installazioni nuove `prodotto` è già in `schema.sql` e la migration non serve per quella tabella). Da applicare una sola volta, dopo backup |
 | `migrations/2026-12-13-merchant-hardening.sql` | `develop` (sessione US-06) | Hardening per database esistenti lato negoziante (seconda migration della sessione US-06; su installazioni nuove gli effetti sono gia in `schema.sql`: `negozio.descrizione`, indice non univoco su `orario_gior`, proprietario tipizzato su `email_outbox`) |
-| `seed.sql` | `develop` | Dati di prova **solo sviluppo** (task T-05 + integrazione US-06): 3 utenti e negozio di prova US-02 con hash `scrypt$16384$8$1$…` (nessuna password in chiaro nelle righe US-02; password di prova documentate nel commento del file e generate con `backend/scripts/genera-hash.mjs`), più 3 negozi dimostrativi US-06 con hash legacy `scrypt$…` senza parametri (divergenza A2). Idempotente. Dipende da `schema.sql`: `mysql -u <user> -p < database/seed.sql` |
+| `seed.sql` | `develop` | Dati di prova **solo sviluppo** (task T-05 + integrazione US-06): 3 utenti e negozio di prova US-02 con hash `scrypt$16384$8$1$…` (nessuna password in chiaro nelle righe US-02; password di prova documentate nel commento del file e generate con `backend/scripts/genera-hash.mjs`), più 3 negozi dimostrativi US-06 con hash D2 `scrypt$16384$8$1$…` (password di prova `test123`; dal D14 nessun formato legacy). Idempotente. Dipende da `schema.sql`: `mysql -u <user> -p < database/seed.sql` |
 | `seed.sql` (parte US-06) | `develop` (sessione US-06) | Nel file unificato: i 3 negozi dimostrativi con posizioni/orari. I cittadini dimostrativi legacy con password in chiaro del prototipo US-06 non sono stati portati nel seed unificato (incompatibili con lo schema `utente` US-02) |
 | `Prototipo_Finale_20261007.sql` | `develop` (legacy) | Snapshot legacy di prototipo: crea/usa il database **`Prototipo`** (non `qualit`). **Non eseguire** come schema del progetto: è solo riferimento storico per le tabelle del prototipo, e contiene un `DROP DATABASE IF EXISTS Prototipo` iniziale |
 
 Lo schema unificato dei due account (cittadino/negozio) è il risultato del merge
 US-02+US-06 in `develop` (PR #9 e PR #11): verifica email e outbox (US-02),
-indirizzo a quattro campi e geolocalizzazione (US-06, `CH-ACC-14`). Le migration
-in `migrations/` restano solo per aggiornare i database già esistenti creati dai
-prototipi dei branch (vedi le rispettive `specs/.../spec.md` e `plan.md`).
+indirizzo a quattro campi e geolocalizzazione (US-06, `CH-ACC-14`).
+Attenzione (D14): i DB locali con negozi creati con hash legacy
+`scrypt$salt$key` devono essere ricreati (`schema.sql`+`seed.sql`) perché
+quegli hash non verificano più. Le migration in `migrations/` restano solo
+per aggiornare i database già esistenti creati dai prototipi dei branch
+(vedi le rispettive `specs/.../spec.md` e `plan.md`).

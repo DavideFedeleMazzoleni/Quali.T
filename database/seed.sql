@@ -3,8 +3,8 @@
 -- Esecuzione: mysql -u <user> -p < database/seed.sql
 -- Password di prova in chiaro (SOLO sviluppo, commento voluto dal plan T-05):
 --   utenti cittadini: Password123!   negozio di prova US-02: Password456!
---   negozi dimostrativi US-06: test123 (hash nel formato legacy senza
---   parametri codificati, in attesa dell'allineamento D2 lato negozi).
+--   negozi dimostrativi US-06: test123 (hash D2 generato con
+--   backend/scripts/genera-hash.mjs, modulo backend/src/lib/password.js).
 -- Gli hash US-02 sono scrypt$16384$8$1$... generati con
 -- backend/scripts/genera-hash.mjs (modulo backend/src/lib/password.js).
 
@@ -45,11 +45,12 @@ ON DUPLICATE KEY UPDATE
 -- statement per statement dal pool dei test, su connessioni diverse).
 INSERT INTO negozio (nome, email, pw, telefono, tipo)
 VALUES
-    ('Supermercato Trento Nord', 'supermercato.trentonord@email.it', 'scrypt$wF987AcgAw1hVOYMTOQ2IA$F3-K3hfUOFy_yikweM6I9uiOw2z8vT1I8JTswzT9plU_vmQnPRIDox1lMN9sEKZkRjkkDHt3C5nEgR3bvj_13w', '0461111111', 'permanente'),
-    ('Alimentari Rossi Trento', 'rossi.trento@email.it', 'scrypt$wF987AcgAw1hVOYMTOQ2IA$F3-K3hfUOFy_yikweM6I9uiOw2z8vT1I8JTswzT9plU_vmQnPRIDox1lMN9sEKZkRjkkDHt3C5nEgR3bvj_13w', '0461111112', 'permanente'),
-    ('Mercatino di Trento', 'mercatino.trento@email.it', 'scrypt$wF987AcgAw1hVOYMTOQ2IA$F3-K3hfUOFy_yikweM6I9uiOw2z8vT1I8JTswzT9plU_vmQnPRIDox1lMN9sEKZkRjkkDHt3C5nEgR3bvj_13w', '0461111121', 'temporaneo')
+    ('Supermercato Trento Nord', 'supermercato.trentonord@email.it', 'scrypt$16384$8$1$VY2eL12aXizLtM0aM5Xbww==$lwh8D2dVTXuVSULm0nNUOsO2KkcjCw8G16WRZYWkLeOoLINxUELYdnfA6b6YZEOawYfJVzNj9h7EryzB6OmgEA==', '0461111111', 'permanente'),
+    ('Alimentari Rossi Trento', 'rossi.trento@email.it', 'scrypt$16384$8$1$VY2eL12aXizLtM0aM5Xbww==$lwh8D2dVTXuVSULm0nNUOsO2KkcjCw8G16WRZYWkLeOoLINxUELYdnfA6b6YZEOawYfJVzNj9h7EryzB6OmgEA==', '0461111112', 'permanente'),
+    ('Mercatino di Trento', 'mercatino.trento@email.it', 'scrypt$16384$8$1$VY2eL12aXizLtM0aM5Xbww==$lwh8D2dVTXuVSULm0nNUOsO2KkcjCw8G16WRZYWkLeOoLINxUELYdnfA6b6YZEOawYfJVzNj9h7EryzB6OmgEA==', '0461111121', 'temporaneo')
 ON DUPLICATE KEY UPDATE
     nome = VALUES(nome),
+    pw = VALUES(pw),
     telefono = VALUES(telefono),
     tipo = VALUES(tipo);
 

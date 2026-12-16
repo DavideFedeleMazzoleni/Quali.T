@@ -42,13 +42,12 @@ describe("T-05 seed.sql", () => {
       expect(riga.pw).not.toContain("Password123!");
       expect(riga.pw).toMatch(/^scrypt\$16384\$8\$1\$/);
     }
-    // Negozi: mai testo in chiaro; il formato resta scrypt ma i dimostrativi
-    // US-06 usano ancora il formato legacy senza parametri (divergenza A2/D2
-    // aperta lato auth/password.js), mentre il negozio US-02 e' in formato D2.
+    // Negozi: mai testo in chiaro; dal D14 tutti gli hash negozio sono in
+    // formato D2 come gli utenti (modulo unico lib/password.js).
     for (const riga of negozi) {
       expect(riga.pw).not.toContain("Password456!");
       expect(riga.pw).not.toContain("test123");
-      expect(riga.pw).toMatch(/^scrypt\$/);
+      expect(riga.pw).toMatch(/^scrypt\$16384\$8\$1\$/);
     }
   });
 
