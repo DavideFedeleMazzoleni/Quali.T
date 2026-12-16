@@ -39,7 +39,7 @@ Stato reale per branch (non assumere uniformità; verifica con `git ls-files` e
 | Branch | Backend | Frontend web | Database, spec, contratto |
 | :--- | :--- | :--- | :--- |
 | `main` | Stub `backend/index.js` (Express + dotenv, solo `GET /`) | Assente | Nessuno `database/*.sql`, nessuna `specs/`, nessun `oas3.yaml`; `requirements.md` breve/storico |
-| `develop` | `backend/src/` completo (US-02+US-06 mergiate con PR #9/#11): `lib/` (`password.js` parametrico D2, `token.js`, `validazione.js`, `google.js`, `outbox.js`, `errori.js` con `codice`), `routes/utenti.js` (4 POST US-02), `routes/negozi.js` (JWT negoziante, geocoding obbligatoria `CH-ACC-14`, ricerca geografica) e `routes/prodotti.js` (CRUD/import CSV); `src/auth/` resta solo per il JWT (`authenticate.js`), hash negozi unificato D2 in `lib/` (D14); Express 5 ESM + `mariadb` + `google-auth-library` + `jsonwebtoken` + `csv-parse`/`multer`; Jest/Supertest (`npm test`, `npm run test:integration`, DB `qualit_test`); app Flutter minima in `mobile/` (registrazione/verifica/Google, target web D8); `Dockerfile` singolo + `docker-compose.yml` locale (A3 chiusa). JWT solo negoziante (US-01) | `frontend/` Vue con design system da PR #8 (`DESIGN.md`, `frontend/design/`, `npm run design:check`); route business/operatore prevalentemente mock: login negoziante reale (`POST /negozi/login`, token in `localStorage`, D15) e form registrazione collegati (`frontend/src/api/business.js`, proxy Vite in dev); login operatore dimostrativo via `localStorage` | `database/schema.sql`/`seed.sql` unificati (`utente` + `token_verifica_email` + `email_outbox` + `negozio`/`pos`/`pos_neg`/`orario_gior`; hash D2 per utenti e negozi, D14) + `database/migrations/`; `specs/accesso-autenticazione/` con intent + spec/plan US-02 e US-06; `docs/oas3.yaml` copre `/utenti*` e `/negozi*` (non `/prodotti*` né `/health*`). CI: backend `npm test` con servizio MariaDB 11 (suite `test/integration` esclusa), frontend `design:check` + build; job mobile Flutter (`flutter test` + `flutter analyze`, D8) |
+| `develop` | `backend/src/` completo (US-02+US-06 mergiate con PR #9/#11): `lib/` (`password.js` parametrico D2, `token.js`, `validazione.js`, `google.js`, `outbox.js`, `errori.js` con `codice`), `routes/utenti.js` (4 POST US-02), `routes/negozi.js` (JWT negoziante, geocoding obbligatoria `CH-ACC-14`, ricerca geografica) e `routes/prodotti.js` (CRUD/import CSV); `src/auth/` resta solo per il JWT (`authenticate.js`), hash negozi unificato D2 in `lib/` (D14); Express 5 ESM + `mariadb` + `google-auth-library` + `jsonwebtoken` + `csv-parse`/`multer`; Jest/Supertest (`npm test`, `npm run test:integration`, DB `qualit_test`); app Flutter minima in `mobile/` (registrazione/verifica/Google, target web D8); `Dockerfile` singolo + `docker-compose.yml` locale (A3 chiusa). JWT solo negoziante (US-01) | `frontend/` Vue con design system da PR #8 (`DESIGN.md`, `frontend/design/`, `npm run design:check`); route business/operatore prevalentemente mock: login negoziante reale (`POST /negozi/login`, token in `localStorage`, D15) e form registrazione collegati (`frontend/src/api/business.js`, proxy Vite in dev); login operatore dimostrativo via `localStorage` | `database/schema.sql`/`seed.sql` unificati (`utente` + `token_verifica_email` + `email_outbox` + `negozio`/`pos`/`pos_neg`/`orario_gior`/`prodotto`; hash D2 per utenti e negozi, D14) + `database/migrations/`; `specs/accesso-autenticazione/` con intent + spec/plan US-02 e US-06; `docs/oas3.yaml` copre `/utenti*`, `/negozi*`, `/prodotti*` e `/health*`. CI: backend `npm test` + `test:integration` con servizio MariaDB 11, frontend `design:check` + build; job mobile Flutter (`flutter test` + `flutter analyze`, D8); job `compose` con validazione `docker compose config` |
 | `feature/us-02` (mergiato con PR #9, branch eliminato) | **US-02 completata**: contenuti ora in `develop` (vedi riga sopra); a suo tempo: `backend/src/` con `lib/` (`password.js` scrypt parametrizzati, `password-comuni.js`, `token.js`, `validazione.js`, `google.js`, `outbox.js`, `errori.js` con `codice`), `routes/utenti.js` con i soli 4 `POST` US-02 (PATCH rimossi); Express 5 ESM + `mariadb` + `google-auth-library`; test Jest/Supertest (`npm test`, DB `qualit_test`); app Flutter minima in `mobile/` (registrazione/verifica/Google, target web D8); `Dockerfile` singolo, **nessun compose**. JWT: assente (US-01) | Mock non collegato, design framework presente (come `develop` pre-merge) | `database/schema.sql`/`seed.sql` riscritti: `utente` + `token_verifica_email` + `email_outbox` + `negozio` minimale, hash scrypt nel seed; `specs/accesso-autenticazione/` con intent + spec/plan US-02 implementati (log di esecuzione nel plan); `docs/oas3.yaml` allineato all'implementazione (T-15) |
 | `feature/us-06` (mergiato con PR #11, branch eliminato) | **US-06 implementata**: contenuti ora in `develop` (vedi riga sopra); a suo tempo: `backend/src/` con `routes/negozi.js` + `routes/prodotti.js`, `src/auth/` (hash `scrypt$salt$key` **senza parametri codificati** (divergenza D2, chiusa dal D14); JWT negoziante con `jsonwebtoken`: registrazione/login/`me`/cambio password), `src/negozi/` (validazione, geocoding obbligatoria `CH-ACC-14`, ricerca geografica, catalogo), `src/middleware/rate-limit.js`; dipendenze `csv-parse`, `multer`; test Jest/Supertest (`npm test` + `npm run test:integration`, adeguamento D1 già fatto) | Allineato al design system di `develop` (merge 2026-12-16: `DESIGN.md`, `frontend/design/`, `npm run design:check`); il form di registrazione negozio è collegato all'API (`frontend/src/api/business.js`, `VITE_API_BASE_URL`) | `database/schema.sql` **unificato** (`utente` + `negozio`/`pos`/`pos_neg`/`orario_gior`; `pos` con `via`/`civico`/`comune`/`cap`/`latitudine`/`longitudine`, unicità sui quattro campi, `CH-ACC-14`) + `database/migrations/` (`2026-12-10-public-pilot.sql`, `2026-12-13-merchant-hardening.sql`); `docs/oas3.yaml` copre `/utenti*` (US-02) **e** `/negozi*` (`/negozi/login`, `/negozi/me`, `/negozi/me/password`, `/negozi/ricerca`, `/negozi/{id}`); `specs/.../us-06-registrazione-negozio/` implementata + spec/plan US-02 (canoniche, ora in `develop`); `docs/requirements.md` §8 con `CH-ACC-14`; backlog: US-02 e US-06 entrambe Completate in `develop`. App Flutter presente in `develop` (da US-02) |
 | `origin/frontend` | Assente (layout root pre-integrazione) | Prototipo Vite/Vue storico, storia git non correlata | Solo riferimento estetico: mai base di lavoro, mai merge diretto |
@@ -150,7 +150,7 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | Guida ai file SQL (assente su `main`, dove manca `database/`) | `database/README.md` |
 | Specifiche per area funzionale | `specs/<area>/` (es. `specs/accesso-autenticazione/`; su `develop` presenti `intent.md` e le spec/plan delle US mergiate) |
 | Specifica di una singola user story (stato dichiarato in testa a spec/plan) | `specs/<area>/<us-slug>/` (es. `specs/accesso-autenticazione/us-02-registrazione-cittadino/`; US-02 e US-06 completate e mergiate in `develop`) |
-| Specifica OpenAPI 3 delle API (su `develop`; copre `/utenti*` US-02 e `/negozi*` US-06) | `docs/oas3.yaml` |
+| Specifica OpenAPI 3 delle API (su `develop`; copre `/utenti*` US-02, `/negozi*` US-06, `/prodotti*` e `/health*`) | `docs/oas3.yaml` |
 | Backlog delle US con stati (su `develop`; gli stati sono per-branch) | `docs/backlog.md` |
 | Definition of Done di progetto (canonica; da verificare prima di chiudere issue/PR) | `.github/pull_request_template.md` (sezione "Definition of Done") |
 | Diagrammi dei componenti e delle classi (aggiornati a fine sprint) | `docs/diagrams/` (indice: `docs/diagrams/README.md`) |
@@ -301,10 +301,17 @@ Comandi esistenti, per area (Node >= 24 richiesto dal backend; verifica sempre g
 script in `backend/package.json` / `frontend/package.json` del branch attivo):
 
 ```powershell
-# Backend (develop/main: entrypoint backend/index.js; feature: backend/src/index.js)
+# Backend su develop (entrypoint backend/src/index.js; su main resta lo stub backend/index.js)
 cd backend
 npm ci
 npm start
+```
+
+Alternativa con Docker Compose dalla root (prerequisito: `backend/.env`):
+
+```powershell
+docker compose up --build   # MariaDB + backend, init schema/seed al primo avvio
+docker compose down -v      # ferma lo stack e azzera il volume dati locale
 ```
 
 Variabili d'ambiente backend (con default indicati in `src/db.js` e
@@ -324,7 +331,7 @@ Frontend web (presente su `develop`):
 ```powershell
 cd frontend
 npm ci
-npm run dev          # Vite in sviluppo (mock non collegato, salvo il form registrazione che usa src/api/business.js)
+npm run dev          # Vite in sviluppo (mock non collegato, salvo form registrazione e login negoziante che usano src/api/business.js)
 npm run design:check # gate design deterministico
 npm run build        # build statica: è il gate CI del frontend
 ```
@@ -393,8 +400,8 @@ scrivere codice:
 
 ## 11. Decisioni di progetto e stato
 
-Le divergenze A1 e A2 sono state chiuse dalle decisioni ratificate D1 e D2; A3
-resta aperta perché Docker non è disponibile nell'ambiente di lavoro corrente.
+Le divergenze A1, A2 e A3 sono chiuse: A1/A2 dalle decisioni ratificate D1 e D2;
+A3 con il `docker-compose.yml` locale e il relativo smoke test (2026-12-16).
 Le decisioni ratificate valgono come default per le sessioni TDD successive; una
 modifica richiede una nuova decisione registrata qui o come `CH-*` in
 `docs/requirements.md` §8.
@@ -403,7 +410,7 @@ modifica richiede una nuova decisione registrata qui o come `CH-*` in
 | :--- | :--- | :--- | :--- |
 | A1 | Harness test backend: Jest + Supertest (pianificato) vs `node:test` (usato su `feature/us-06`) | Plan US-02 Q9/T-03; `backend/package.json` di `feature/us-06`; DoD intent epica | **Chiusa da D1 e attuata**: Jest + Supertest su `feature/us-02` e su `feature/us-06` (riscrittura `fb0f24e`); `node:test` non è più usato su `feature/us-06` |
 | A2 | Formato hash password: `scrypt$16384$8$1$salt$key` (parametri codificati) vs `scrypt$salt$key` (default Node impliciti) | Plan US-02 Q2/T-06; `backend/src/auth/password.js` su `feature/us-06` | **Chiusa da D2**: formato con parametri codificati; attuato su `feature/us-02` e, con la riscrittura secca D14, anche per i negozi in `develop`: `src/auth/password.js` eliminato, seed demo rigenerato, nessun fallback legacy (nessun dato reale da migrare) |
-| A3 | `docker-compose.yml` dichiarato in stack ma assente su tutti i branch | `README.md` (stack target) | **Chiusa (2026-12-16)**: `docker-compose.yml` in root (MariaDB 11 + backend, init schema/seed su volume vuoto), validato in CI con `docker compose config`; smoke test locale rinviato finché Docker non è disponibile nell'ambiente di sessione |
+| A3 | `docker-compose.yml` dichiarato in stack ma assente su tutti i branch | `README.md` (stack target) | **Chiusa (2026-12-16)**: `docker-compose.yml` in root (MariaDB 11 + backend, init schema/seed su volume vuoto), validato in CI con `docker compose config`; smoke test locale eseguito il 2026-12-16 (`docker compose up --build`: `GET /health/ready` 200 e login demo negozio OK, poi `docker compose down`; Docker 29.10.2 / Compose v5.8.1) |
 
 ### Esiti ratificati (sessione di riallineamento SDD, 2026-12-15)
 
