@@ -1,9 +1,11 @@
 # Intent: Gestione accessi e autenticazione
 Autore: Team Quali.T. Stato: approvato (sessione di riallineamento SDD, 2026-12-15; decisioni Q1–Q12 del plan US-02 registrate come `CH-ACC-07`…`CH-ACC-13` in `docs/requirements.md` §8).
 
+> **Stato di avanzamento (2026-12-16).** Il testo sotto è la fotografia approvata il 2026-12-15. Da allora: US-02 è completata su `feature/us-02` (PR #9 in review: registrazione con verifica email, Google, app Flutter minima, test Jest/Supertest + Flutter); US-06 è implementata sul branch `feature/us-06` (non ancora mergiato: indirizzo a quattro campi e geocodifica obbligatoria registrati come `CH-ACC-14` solo su quel branch); US-01 resta da fare. Delle domande aperte in calce, la 3 (policy password), la 4 (stato account), la 5 (email simulata in sviluppo, cooldown di reinvio) e la 7 (tooling di test: Jest/Supertest backend, `flutter test` mobile) sono chiuse dalle decisioni `CH-ACC-07`…`CH-ACC-13`; restano aperte la 1 (Google per i negozianti) e la 2 (invalidazione JWT dopo cambio/reset password), mentre la 6 è decisa sul branch US-06 (`CH-ACC-14`) e va ratificata al merge.
+
 ## Problema
 
-Quali.T deve gestire tre tipologie di account — cittadino, negozio e operatore — ma oggi l'unica parte applicativa presente è un backend parziale: `POST /utenti` crea un account cittadino con sola email e password in chiaro, senza nome, cognome, verifica dell'email, autenticazione, ruoli né interfacce. Mancano JWT, hashing delle password, invio email, accesso con Google, cambio e recupero password, oltre ai client Flutter e Vue.
+Quali.T deve gestire tre tipologie di account — cittadino, negozio e operatore — ma all'approvazione di questo intent (2026-12-15) l'unica parte applicativa presente era un backend parziale: `POST /utenti` creava un account cittadino con sola email e password in chiaro, senza nome, cognome, verifica dell'email, autenticazione, ruoli né interfacce. Mancavano JWT, hashing delle password, invio email, accesso con Google, cambio e recupero password e un client mobile (il web Vue esisteva già come mock non collegato in `frontend/`).
 
 Di conseguenza:
 
@@ -41,13 +43,13 @@ Al completamento dell'epica il comportamento osservabile è il seguente.
 - User story: `US-01`, `US-02`, `US-06`.
 - Acceptance criteria: `AC-US01-01` ... `AC-US01-07`, `AC-US02-01` ... `AC-US02-05`, `AC-US06-01` ... `AC-US06-04`.
 - Mockup: `MU-Fig.1b`, `MU-Fig.1c`, `MU-Fig.2`, `MU-Fig.3`, `MU-Fig.4`, `MU-Fig.16`, `MU-Fig.19`, `MU-Fig.25`.
-- Change registrate: `CH-ACC-01` ... `CH-ACC-06` (sezione 8 di `docs/requirements.md`).
+- Change registrate: `CH-ACC-01` ... `CH-ACC-13` (sezione 8 di `docs/requirements.md`; `CH-ACC-14` esiste solo su `feature/us-06` finché il branch non è mergiato).
 
 ## Vincoli
 
 - **Modello account:** tre tipologie separate (`cittadino`, `negozio`, `operatore`) con credenziali proprie. L'email è unica all'interno della stessa tipologia, mentre la stessa email è ammessa tra cittadino e negozio senza unicità incrociata; le password dei due profili sono indipendenti. L'operatore è unico e condiviso. Il ruolo deriva dalla superficie e dall'endpoint di accesso, non da una scelta ambigua nello stesso form.
 - **Separazione UX:** pagine di login e schermate riservate distinte per cittadino, negozio e operatore, coerentemente con `MU-Fig.3` (mobile) e `MU-Fig.25` (business/operatore).
-- **Stack:** backend Node.js, Express 5, ES Modules e MariaDB secondo le convenzioni esistenti; app mobile Flutter; web business e pannello operatore in Vue.js. Flutter e Vue non esistono ancora nel repository e vengono introdotti da questa epica.
+- **Stack:** backend Node.js, Express 5, ES Modules e MariaDB secondo le convenzioni esistenti; app mobile Flutter (introdotta in `mobile/` dalla sessione US-02 su `feature/us-02`); web business e pannello operatore in Vue.js (mock preesistente in `frontend/`, non collegato alle API salvo il form di registrazione su `feature/us-06`).
 - **Password:** hash con `crypto.scrypt` di `node:crypto`, salt casuale per utente e parametri documentati; nessuna password in chiaro e nessun segreto nei log.
 - **Sessione:** JWT firmato, access token inviato come `Authorization: Bearer`, claim con soggetto e tipologia di account, scadenza di 1 ora, nessun refresh token; logout lato client; endpoint protetti con verifica del ruolo. L'eventuale invalidazione dei token dopo cambio o reset password è demandata alla specifica.
 - **Verifica email:** obbligatoria prima del primo accesso per gli account con password; token monouso con scadenza di 24 ore e possibilità di reinvio. In sviluppo l'invio è simulato (outbox/log); SMTP reale e template definitivi sono fuori scope.
@@ -55,10 +57,10 @@ Al completamento dell'epica il comportamento osservabile è il seguente.
 - **Cambio e recupero password:** il cambio richiede la password attuale; il recupero avviene tramite link monouso inviato all'email associata; entrambi applicano le stesse regole di robustezza della registrazione.
 - **Privacy e sicurezza:** minimizzazione dei dati, da Google si acquisiscono solo i dati necessari (nome, cognome, email), nessuna profilazione, token e password esclusi dai log (`RNF5`, `RNF12`).
 - **Accessibilità e localizzazione:** WCAG 2.1 AA, italiano predefinito con inglese e tedesco per l'app mobile e cambio lingua immediato, Android 10+ e iOS 15+, browser desktop per il web (`RNF6`, `RNF7`, `RNF8`, `RNF10`).
-- **Convenzioni esistenti:** un router per risorsa, query parametrizzate, errori JSON nella forma `{ "error": "..." }`, messaggi in italiano e citazione degli identificatori nei commenti.
+- **Convenzioni esistenti:** un router per risorsa, query parametrizzate, errori JSON nella forma `{ "error": "...", "codice": "..." }` con `codice` stabile (`CH-ACC-11`), messaggi in italiano e citazione degli identificatori nei commenti.
 - **Schema dati:** l'epica è proprietaria dello schema; sono ammesse nuove tabelle e colonne e la ristrutturazione delle tabelle esistenti, mantenendo naming italiano e senza vincoli di compatibilità con i dati di prototipo.
 - **Documentazione:** `docs/oas3.yaml` va compilato come contratto delle API dell'epica; ogni modifica normativa è tracciata nella sezione 8 di `docs/requirements.md`.
-- **Definition of done specifica dell'epica (aggiuntiva rispetto alla DoD di progetto in `.github/pull_request_template.md`):** test di integrazione Jest e Supertest per ogni acceptance criterion backend; verifica delle schermate rispetto ai mockup e ai criteri di accessibilità. Il tooling di test frontend non è ancora dichiarato nello stack.
+- **Definition of done specifica dell'epica (aggiuntiva rispetto alla DoD di progetto in `.github/pull_request_template.md`):** test di integrazione Jest e Supertest per ogni acceptance criterion backend; verifica delle schermate rispetto ai mockup e ai criteri di accessibilità. Tooling di test frontend: `flutter test` per l'app mobile (US-02); per il web Vue non sono ancora introdotti test automatici di componente (gate attuali: `npm run design:check` + `npm run build`).
 - **Fuori scope:** moderazione e sospensione account (`US-10`), eliminazione account, 2FA, login social diversi da Google, collegamento Google/account locale, refresh token e revoca centralizzata delle sessioni, invio SMTP reale, provisioning self-service dell'operatore e funzionalità di ruoli non previsti.
 
 ## Domande aperte

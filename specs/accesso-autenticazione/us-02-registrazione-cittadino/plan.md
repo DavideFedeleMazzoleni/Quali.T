@@ -1,6 +1,6 @@
 # Piano di implementazione — US-02 Registrazione nuovo cittadino
 
-> Spec di target: non implementata. La realizza la sessione TDD US-02 (AC-US02-01…05).
+> Spec di target della sessione TDD US-02 (AC-US02-01…05): **completata** — sessione TDD 2026-12-15, vedi "Stato di esecuzione" per commit e scostamenti.
 
 | Campo | Valore |
 | :--- | :--- |

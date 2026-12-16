@@ -25,9 +25,9 @@
 ### Design e interfaccia (se la PR tocca `frontend/`)
 - [ ] Se cambiano valori o componenti: `DESIGN.md` e `frontend/design/tokens.css` aggiornati e `npx --yes @google/design.md@0.5.0 lint DESIGN.md` con 0 errori e 0 warning.
 - [ ] `cd frontend; npm run design:check` e `npm run build` passano.
-- [ ] Se cambia la UI: wireframe ASCII, sei domande e approvazione umana in `frontend/design/MOCKUP-REVIEW.md`; `frontend/design/mockup.html` aggiornato; scostamenti da MU-Fig.15?25 elencati o registrati come `CH-*`.
-- [ ] Verifica locale WCAG 2.1 AA (contrasto ? 4.5:1, `:focus-visible`, label, `alt`, landmark unici); la misura completa resta di US-14 (`AC-US14-01/02`).
-- [ ] Screenshot 1280?720 e 390?844 in `frontend/design/verifica/` senza overflow orizzontale.
+- [ ] Se cambia la UI: wireframe ASCII, sei domande e approvazione umana in `frontend/design/MOCKUP-REVIEW.md`; `frontend/design/mockup.html` aggiornato; scostamenti da MU-Fig.15–25 elencati o registrati come `CH-*`.
+- [ ] Verifica locale WCAG 2.1 AA (contrasto ≥ 4.5:1, `:focus-visible`, label, `alt`, landmark unici); la misura completa resta di US-14 (`AC-US14-01/02`).
+- [ ] Screenshot 1280×720 e 390×844 in `frontend/design/verifica/` senza overflow orizzontale.
 - [ ] Nessun colore grezzo, nessun `<style scoped>` o stile inline cromatico; `docs/requirements.md`, `docs/oas3.yaml` e `docs/backlog.md` non modificati per il solo design framework.
 
 ### Gate di review e di sprint

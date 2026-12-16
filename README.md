@@ -21,8 +21,8 @@ ritiro avviene esclusivamente in negozio.
 
 ### Team
 
-Account GitHub con contributi nel repository: `Alex-Loca`,
-`DavideFedeleMazzoleni`. Composizione completa del team e ruoli (Product Owner /
+Account GitHub con contributi nella storia del repository: `Alex-Loca`,
+`DavideFedeleMazzoleni`, `Ruby190` (prototipo frontend). Composizione completa del team e ruoli (Product Owner /
 Scrum Master a rotazione): da registrare a cura del team;
 `AGENTS.md` §11 riporta le decisioni di metodo già ratificate.
 
@@ -45,7 +45,7 @@ Done — è in [`AGENTS.md`](AGENTS.md); i requisiti normativi sono in
 [`docs/requirements.md`](docs/requirements.md): le modifiche significative sono
 registrate come `CH-*` nella sua §8, mai applicate in silenzio.
 
-Per l'interfaccia il flusso aggiunge il gate di design descritto in `AGENTS.md` ?12: prima le decisioni (`DESIGN.md`, `frontend/design/tokens.css`), poi il catalogo componenti (`frontend/design/library.html`), poi il mockup con wireframe, sei domande e approvazione umana in `frontend/design/MOCKUP-REVIEW.md`, infine l'implementazione con verifica locale (lint, `npm run design:check`, screenshot 1280/390 px, WCAG 2.1 AA). I mockup normativi `MU-Fig.15?25` restano in `docs/requirements.md`: gli scostamenti si approvano in `MOCKUP-REVIEW.md` o si registrano come `CH-*`.
+Per l'interfaccia il flusso aggiunge il gate di design descritto in `AGENTS.md` §12: prima le decisioni (`DESIGN.md`, `frontend/design/tokens.css`), poi il catalogo componenti (`frontend/design/library.html`), poi il mockup con wireframe, sei domande e approvazione umana in `frontend/design/MOCKUP-REVIEW.md`, infine l'implementazione con verifica locale (lint, `npm run design:check`, screenshot 1280/390 px, WCAG 2.1 AA). I mockup normativi `MU-Fig.15–25` restano in `docs/requirements.md`: gli scostamenti si approvano in `MOCKUP-REVIEW.md` o si registrano come `CH-*`.
 
 ## 3. Architettura e modelli
 
@@ -55,7 +55,7 @@ stato cambia per branch** (dettaglio per branch in `AGENTS.md` §2):
 
 | Ambito | Presente oggi | Solo target (ancora assente) |
 | :--- | :--- | :--- |
-| Backend | Node ≥ 24 (ESM), Express 5, `dotenv`; `mariadb` + `src/` sulle feature; `Dockerfile` singolo | JWT (solo prototipo negoziante su `feature/us-06`), Docker Compose |
+| Backend | Node ≥ 24 (ESM), Express 5, `dotenv`; `mariadb` + `src/` sulle feature; `Dockerfile` singolo | JWT solo su `feature/us-06` (negoziante, con login), assente su `feature/us-02`/`develop`; Docker Compose |
 | Frontend mobile | App minima US-02 in `mobile/` su `feature/us-02` (registrazione, verifica email, Google) | Login/profilo (US-01); verifica su device Android/iOS (target sessione: web, D8) |
 | Frontend web | Vue 3 + Vite in `frontend/` (mock **non collegato** a nessuna API su `develop`/`feature/us-02`); design system in `DESIGN.md` + `frontend/design/` (token, library, mockup, verifica). Su `feature/us-06` il form di registrazione negozio chiama già l'API (`frontend/src/api/business.js`) | Integrazione reale completa con il backend (sessioni US-02/US-06) |
 | Test | Jest+Supertest su `feature/us-02` e su `feature/us-06` (`backend/test`, DB `qualit_test`); Flutter test in `mobile/test` | — (adeguamento `feature/us-06` a Jest già avvenuto nella sua sessione, D1) |
@@ -63,7 +63,9 @@ stato cambia per branch** (dettaglio per branch in `AGENTS.md` §2):
 Struttura sulle feature branch: `backend/src/` (`app.js`, `db.js`, `index.js`, un
 router per risorsa in `routes/`), `database/` (`schema.sql`, `seed.sql` — solo
 sulle feature; guida in `database/README.md`), `frontend/` (Vue, mock non
-collegato). Diagrammi dei componenti e delle classi: regole e indice in
+collegato su `develop`/`feature/us-02`; design system in `DESIGN.md` +
+`frontend/design/`), `mobile/` (app Flutter minima, solo su `feature/us-02`).
+Diagrammi dei componenti e delle classi: regole e indice in
 [`docs/diagrams/README.md`](docs/diagrams/README.md); i diagrammi veri e propri
 non sono ancora prodotti e sono previsti a fine Sprint 1.
 
@@ -77,8 +79,8 @@ accettazione (`AC-USNN-YY`) sono normativi in `docs/requirements.md` §5. Sprint
 | ID | User story | SP | Issue | Stato |
 | :--- | :--- | :--- | :--- | :--- |
 | US-01 | Accesso e autenticazione utenti, negozianti e operatore | 3 | — | Da fare (dipende da US-02, US-06) |
-| US-02 | Registrazione nuovo cittadino | 5 | #1 (milestone Sprint 1) | In corso |
-| US-06 | Registrazione e gestione del profilo negozio | 5 | #2 (milestone Sprint 1) | In corso |
+| US-02 | Registrazione nuovo cittadino | 5 | #1 (milestone Sprint 1) | Completata su `feature/us-02` (PR #9 in review) |
+| US-06 | Registrazione e gestione del profilo negozio | 5 | #2 (milestone Sprint 1) | Implementata su `feature/us-06` (PR non ancora aperta) |
 
 Una US è «done» solo secondo la Definition of Done canonica in
 [`.github/pull_request_template.md`](.github/pull_request_template.md) (test per
@@ -92,8 +94,9 @@ backlog aggiornati; ai gate di sprint anche diagrammi e retrospettiva).
 - **Obiettivo:** completare l'epica `specs/accesso-autenticazione/` (US-01, US-02,
   US-06): registrazione e accesso separati per ruolo (cittadino, negozio,
   operatore), come definito in `specs/accesso-autenticazione/intent.md`.
-- **User story:** US-01 (3 SP, da fare), US-02 (5 SP, in corso, Issue #1), US-06
-  (5 SP, in corso, Issue #2). Capacità e velocity: da ricalcolare a chiusura.
+- **User story:** US-01 (3 SP, da fare), US-02 (5 SP, completata su
+  `feature/us-02`, PR #9 in review, Issue #1), US-06 (5 SP, implementata su
+  `feature/us-06`, Issue #2). Capacità e velocity: da ricalcolare a chiusura.
 - **Test e qualità, AI tooling log (prompt e correzioni), retrospettiva:** in
   compilazione a chiusura sprint, secondo il formato del D2.
 
@@ -123,7 +126,8 @@ su `develop`/`main` non esistono script SQL).
 Backend (entrypoint `backend/index.js` su `develop`/`main`, `backend/src/index.js`
 sulle feature; porta `PORT`, default 3000). Le variabili `DB_HOST`, `DB_PORT`,
 `DB_USER`, `DB_PASSWORD`, `DB_NAME` (più `GOOGLE_CLIENT_IDS` e
-`REINVIO_ATTESA_SECONDI` per US-02) vanno impostate in un `.env` locale copiato da
+`REINVIO_ATTESA_SECONDI` per US-02; più `JWT_SECRET` e `GOOGLE_MAPS_API_KEY`
+per US-06) vanno impostate in un `.env` locale copiato da
 `backend/.env.example` (nel repo stanno solo i nomi, mai valori reali):
 
 ```powershell
@@ -135,7 +139,7 @@ npm start
 Database di sviluppo: applicare `database/schema.sql` e poi
 `database/seed.sql` (solo sulle feature; guida in `database/README.md`).
 
-Test backend (feature con suite Jest, es. `feature/us-02`): copiare
+Test backend (suite Jest su `feature/us-02` e `feature/us-06`): copiare
 `backend/.env.test.example` in `backend/.env.test` con le credenziali
 dell'utente di test, poi `npm test`. La suite distrugge e ricrea il database
 `qualit_test` a ogni run: non puntarla mai al DB di sviluppo.
@@ -165,11 +169,11 @@ Design system (dalla root, senza aggiungere dipendenze):
 ```powershell
 npx --yes @google/design.md@0.5.0 lint DESIGN.md
 cd frontend
-npm run dev   # catalogo: /design/library.html ? mockup: /design/mockup.html
+npm run dev   # catalogo: /design/library.html · mockup: /design/mockup.html
 ```
 
-Con il server di sviluppo attivo, verifiche manuali e screenshot a 1280?720 e
-390?844 con `agent-browser` (output in `frontend/design/verifica/`).
+Con il server di sviluppo attivo, verifiche manuali e screenshot a 1280×720 e
+390×844 con `agent-browser` (output in `frontend/design/verifica/`).
 
 ## 8. Riferimenti
 
@@ -177,7 +181,7 @@ Con il server di sviluppo attivo, verifiche manuali e screenshot a 1280?720 e
   (RF/RNF/UC/US/AC, mockup, traceability, §8 change `CH-*`).
 - Contesto sessioni e decisioni: [`AGENTS.md`](AGENTS.md).
 - Design system: [`DESIGN.md`](DESIGN.md); token, library, mockup e revisione in `frontend/design/` (vedi `frontend/design/MOCKUP-REVIEW.md`).
-- Backlog: [`docs/backlog.md`](docs/backlog.md) (solo feature); contratto API:
+- Backlog: [`docs/backlog.md`](docs/backlog.md) (su `develop` e sulle feature; stati per-branch); contratto API:
   `docs/oas3.yaml` (solo feature); specifiche: `specs/<area>/<us-slug>/`.
 - Repository di riferimento del corso (anno precedente, fonte metodologica non
   bloccante): <https://github.com/unitn-software-engineering/EasyLib>

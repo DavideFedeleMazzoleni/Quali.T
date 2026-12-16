@@ -1,6 +1,6 @@
 # Specifica tecnica — US-02 Registrazione nuovo cittadino
 
-> Spec di target: non implementata. La realizza la sessione TDD US-02 (AC-US02-01…05).
+> Spec di target della sessione TDD US-02 (AC-US02-01…05): **implementata** — sessione TDD 2026-12-15, log di esecuzione e scostamenti in `plan.md`.
 
 | Campo | Valore |
 | :--- | :--- |
