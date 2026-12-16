@@ -21,6 +21,9 @@ const { default: pool } = await import("../../src/db.js");
 const TABELLE_NOTE = [
   "email_outbox",
   "token_verifica_email",
+  "orario_gior",
+  "pos_neg",
+  "pos",
   "utente",
   "negozio",
 ];

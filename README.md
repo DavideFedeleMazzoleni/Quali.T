@@ -79,8 +79,8 @@ accettazione (`AC-USNN-YY`) sono normativi in `docs/requirements.md` §5. Sprint
 | ID | User story | SP | Issue | Stato |
 | :--- | :--- | :--- | :--- | :--- |
 | US-01 | Accesso e autenticazione utenti, negozianti e operatore | 3 | — | Da fare (dipende da US-02, US-06) |
-| US-02 | Registrazione nuovo cittadino | 5 | #1 (milestone Sprint 1) | Completata su `feature/us-02` (PR #9 in review) |
-| US-06 | Registrazione e gestione del profilo negozio | 5 | #2 (milestone Sprint 1) | Implementata su `feature/us-06` (PR non ancora aperta) |
+| US-02 | Registrazione nuovo cittadino | 5 | #1 (milestone Sprint 1) | Completata su `feature/us-02` (PR #9 mergiata in develop) |
+| US-06 | Registrazione e gestione del profilo negozio | 5 | #2 (milestone Sprint 1) | Implementata su `feature/us-06` (PR #11 in review) |
 
 Una US è «done» solo secondo la Definition of Done canonica in
 [`.github/pull_request_template.md`](.github/pull_request_template.md) (test per
@@ -95,7 +95,7 @@ backlog aggiornati; ai gate di sprint anche diagrammi e retrospettiva).
   US-06): registrazione e accesso separati per ruolo (cittadino, negozio,
   operatore), come definito in `specs/accesso-autenticazione/intent.md`.
 - **User story:** US-01 (3 SP, da fare), US-02 (5 SP, completata su
-  `feature/us-02`, PR #9 in review, Issue #1), US-06 (5 SP, implementata su
+  `feature/us-02`, PR #9 mergiata in develop, Issue #1), US-06 (5 SP, implementata su
   `feature/us-06`, Issue #2). Capacità e velocity: da ricalcolare a chiusura.
 - **Test e qualità, AI tooling log (prompt e correzioni), retrospettiva:** in
   compilazione a chiusura sprint, secondo il formato del D2.

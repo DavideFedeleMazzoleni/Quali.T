@@ -1,6 +1,9 @@
 import express from "express";
+import negoziRouter from "./routes/negozi.js";
+import prodottiRouter from "./routes/prodotti.js";
 import utentiRouter from "./routes/utenti.js";
 import { inviaErrore } from "./lib/errori.js";
+import pool from "./db.js";
 
 const app = express();
 
@@ -10,8 +13,29 @@ app.get("/", (req, res) => {
   res.json({ status: "ok" });
 });
 
+// US-06: liveness senza accesso al database.
+app.get("/health/live", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+// US-06: readiness; 503 stabile solo se il pool non ottiene una connessione.
+app.get("/health/ready", async (req, res) => {
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    if (conn.query) await conn.query("SELECT 1");
+    return res.json({ status: "ok" });
+  } catch {
+    return inviaErrore(res, "SERVIZIO_NON_DISPONIBILE");
+  } finally {
+    if (conn) conn.release();
+  }
+});
+
 // Una risorsa = un router in src/routes/ (es. src/routes/utenti.js).
 app.use("/utenti", utentiRouter);
+app.use("/negozi", negoziRouter);
+app.use("/prodotti", prodottiRouter);
 
 // US-02 / T-02: rotte sconosciute -> 404 JSON (mai HTML di default di Express).
 app.use((req, res) => {

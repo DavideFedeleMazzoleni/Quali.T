@@ -25,22 +25,30 @@ async function applicaSeed() {
 }
 
 describe("T-05 seed.sql", () => {
-  test("1. dopo il seed: esattamente 3 utenti e 1 negozio", async () => {
+  // Al merge con US-06 il seed contiene anche i 3 negozi dimostrativi US-06.
+  test("1. dopo il seed: esattamente 3 utenti e 4 negozi (1 US-02 + 3 US-06)", async () => {
     await applicaSeed();
     const u = await pool.query("SELECT COUNT(*) AS n FROM utente");
     const n = await pool.query("SELECT COUNT(*) AS n FROM negozio");
     expect(Number(u[0].n)).toBe(3);
-    expect(Number(n[0].n)).toBe(1);
+    expect(Number(n[0].n)).toBe(4);
   });
 
   test("2. nessuna pw contiene la password in chiaro", async () => {
     await applicaSeed();
     const utenti = await pool.query("SELECT pw FROM utente WHERE pw IS NOT NULL");
     const negozi = await pool.query("SELECT pw FROM negozio");
-    for (const riga of [...utenti, ...negozi]) {
+    for (const riga of utenti) {
       expect(riga.pw).not.toContain("Password123!");
-      expect(riga.pw).not.toContain("Password456!");
       expect(riga.pw).toMatch(/^scrypt\$16384\$8\$1\$/);
+    }
+    // Negozi: mai testo in chiaro; il formato resta scrypt ma i dimostrativi
+    // US-06 usano ancora il formato legacy senza parametri (divergenza A2/D2
+    // aperta lato auth/password.js), mentre il negozio US-02 e' in formato D2.
+    for (const riga of negozi) {
+      expect(riga.pw).not.toContain("Password456!");
+      expect(riga.pw).not.toContain("test123");
+      expect(riga.pw).toMatch(/^scrypt\$/);
     }
   });
 

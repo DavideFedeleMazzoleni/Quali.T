@@ -1,7 +1,7 @@
 # Quali.T — Frontend
 
 Frontend Vue 3 + Vite con landing page statica e area riservata per negozianti e operatori comunali.
-Su `develop` e `feature/us-02` le viste sono un mock **non collegato** a nessuna API (autenticazione finta via `localStorage`): su `feature/us-06` il solo form di registrazione negozio chiama già il backend (`src/api/business.js`).
+Su `develop` e `feature/us-02` le viste sono un mock **non collegato** a nessuna API (autenticazione finta via `localStorage`): sulla branch `feature/us-06` (PR #11 in review) il form di registrazione negozio chiama già il backend (`src/api/business.js`).
 
 ## Avvio
 ```bash
@@ -28,7 +28,7 @@ Prima di modificare la UI leggere `DESIGN.md` (root) e `frontend/design/MOCKUP-R
 ## Ambito funzionale
 - Negoziante: profilo/registrazione, dashboard, catalogo, inserimento manuale, import CSV/JSON, tag suggeriti, promozioni, prenotazioni e conferma ritiro.
 - Operatore: dashboard, segnalazioni utenti, segnalazioni negozi, esame e gestione delle segnalazioni.
-- Le viste sono prototipi frontend: autenticazione reale, persistenza condivisa, geolocalizzazione, elaborazione server-side e azioni di moderazione devono essere collegate alle API del backend prima della messa in produzione (eccezione parziale su `feature/us-06`: form registrazione negozio collegato).
+- Le viste sono prototipi frontend: autenticazione reale, persistenza condivisa, geolocalizzazione, elaborazione server-side e azioni di moderazione devono essere collegate alle API del backend prima della messa in produzione (eccezione parziale sulla branch `feature/us-06`, PR #11: form registrazione negozio collegato).
 
 ## Tracciabilità D1
 RF1–RF2 (ruoli e accesso), RF5 (profilo negozio), RF7 (prenotazioni), RF10–RF12 (catalogo/tag/promozioni), RF14–RF15 (valutazioni, segnalazioni e operatore); UC-07–UC-10; US-06–US-10. Le schermate seguono MU-Fig.15–25, con landing, registrazione, dashboard negoziante, catalogo, prenotazioni, dashboard operatore e moderazione. Gli scostamenti dai mockup normativi si approvano in `frontend/design/MOCKUP-REVIEW.md` o si registrano come `CH-*` in `docs/requirements.md` §8.

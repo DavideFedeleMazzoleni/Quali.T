@@ -22,6 +22,8 @@ export const CODICI = Object.freeze({
   LINK_NON_VALIDO: { status: 410, messaggio: "link di verifica non valido o scaduto" },
   TROPPE_RICHIESTE: { status: 429, messaggio: "troppe richieste, riprova piu tardi" },
   RICHIESTA_TROPPO_GRANDE: { status: 413, messaggio: "richiesta troppo grande" },
+  // US-06: readiness fallita (database non raggiungibile).
+  SERVIZIO_NON_DISPONIBILE: { status: 503, messaggio: "Database non disponibile." },
   ERRORE_INTERNO: { status: 500, messaggio: "Errore interno del server" },
   SERVIZIO_EMAIL_NON_DISPONIBILE: { status: 503, messaggio: "servizio email non disponibile" },
   SERVIZIO_GOOGLE_NON_DISPONIBILE: { status: 503, messaggio: "servizio Google non disponibile" },

@@ -1,4 +1,5 @@
-// US-02 / T-04: schema.sql (utente, token, outbox, negozio minimale).
+// US-02 / T-04 + US-06 (merge): schema.sql unificato
+// (utente, token, outbox, negozio completo, pos/pos_neg/orario_gior).
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,14 +59,22 @@ describe("T-04 schema.sql", () => {
     await applicaSchema();
   });
 
-  test("2. esistono esattamente le 4 tabelle attese", async () => {
+  test("2. esistono esattamente le 7 tabelle attese (unione US-02 + US-06)", async () => {
     const righe = await pool.query(
       "SELECT TABLE_NAME AS nome FROM information_schema.tables " +
         "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'",
     );
     const nomi = righe.map((r) => r.nome).sort();
     expect(nomi).toEqual(
-      ["email_outbox", "negozio", "token_verifica_email", "utente"].sort(),
+      [
+        "email_outbox",
+        "negozio",
+        "orario_gior",
+        "pos",
+        "pos_neg",
+        "token_verifica_email",
+        "utente",
+      ].sort(),
     );
   });
 
@@ -93,7 +102,7 @@ describe("T-04 schema.sql", () => {
 
   test("7. stessa email in negozio e utente -> consentito (precondizione AC-US02-03)", async () => {
     await pool.query(
-      "INSERT INTO negozio (nome, email, pw) VALUES (?, ?, ?)",
+      "INSERT INTO negozio (nome, email, pw, tipo) VALUES (?, ?, ?, 'permanente')",
       ["Negozio di Mario", utenteBase.email, "hash-negozio"],
     );
     const id = await inserisciUtente();
@@ -127,5 +136,15 @@ describe("T-04 schema.sql", () => {
       if (i === 0) await azione;
       else await expect(azione).rejects.toMatchObject({ code: "ER_DUP_ENTRY" });
     }
+  });
+
+  // US-06 / CH-ACC-14 (aggiunto al merge): univocita' indirizzo negozio.
+  test("10. indirizzo pos duplicato -> ER_DUP_ENTRY su uk_pos_indirizzo", async () => {
+    const inserisciPos = () => pool.query(
+      "INSERT INTO pos (via, civico, comune, cap, latitudine, longitudine) " +
+        "VALUES ('Via Roma', '10', 'Trento', '38122', 46.07, 11.12)",
+    );
+    await inserisciPos();
+    await expect(inserisciPos()).rejects.toMatchObject({ code: "ER_DUP_ENTRY" });
   });
 });

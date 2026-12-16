@@ -2,7 +2,7 @@
 
 Backlog delle user story del progetto Quali.T, derivato dalla baseline di progetto (il PDF sorgente non è versionato nel repository; la fonte normativa in repo è `docs/requirements.md`).
 
-La colonna **Stato** riporta lo stato di completamento.
+La colonna **Stato** riporta lo stato di completamento. Vocabolario: `Da fare` → `In corso` → `Completata` (quest'ultima solo dopo merge della PR e verifica della Definition of Done di progetto, `AGENTS.md` §10).
 
 | Stato | Priorità | ID | User Story | SP | Riferimenti | Dipende da | Sprint |
 | :---: | :---: | :--- | :--- | :---: | :--- | :--- | :--- |
@@ -27,3 +27,7 @@ Note operative per le US dipendenti:
   il login deve consentire solo `stato = 'attivo'` e negare `in_attesa` con
   `403` (scenario S15 della spec US-02); i `PATCH /utenti` pubblici sono
   rimossi e la modifica profilo/cambio password autenticati sono di US-01.
+- `US-06` è implementata su `feature/us-06` (PR #11 in review verso `develop`):
+  diventa `Completata` solo al merge, a DoD verificata. Il suo contratto
+  richiede geocodifica server-side (`GOOGLE_MAPS_API_KEY`) e negozio
+  `stato_account = 'attivo'` per login, ricerca e scheda pubblica.

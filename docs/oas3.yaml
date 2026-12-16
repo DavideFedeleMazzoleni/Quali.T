@@ -4,11 +4,12 @@
 # e aggiornato dal task T-15 del plan US-02 sulla base dell'implementazione reale:
 # quattro endpoint pubblici, errori { error, codice } con codice stabile (CH-ACC-11).
 # I PATCH /utenti storici sono rimossi dal contratto (CH-ACC-12, task T-10).
+# Sezione /negozi* da US-06 (CH-ACC-14), aggiunta al merge in develop (PR #11).
 openapi: 3.0.3
 
 info:
   title: Quali.T API
-  version: 0.3.0
+  version: 0.4.0
   description: >-
     Specifica OpenAPI 3 delle API backend di Quali.T, l'applicazione per la
     scoperta e la prenotazione dei prodotti locali nella città di Trento.
@@ -18,7 +19,9 @@ info:
     descritti sono pubblici (security: []): non richiedono un token JWT,
     perché servono proprio a creare l'identità; l'id_token Google e il token
     di verifica email sono le credenziali delle rispettive richieste.
-    Ogni risposta di errore ha la forma { "error": "...", "codice": "..." },
+    Copre anche gli endpoint negozio (US-06 / RF1, RF5 / UC-07): registrazione
+    con indirizzo univoco e geocodifica obbligatoria, login JWT, profilo,
+    ricerca e scheda pubblica. Ogni risposta di errore ha la forma { "error": "...", "codice": "..." },
     dove `codice` è stabile, in maiuscolo snake case e indipendente dalla
     lingua (CH-ACC-11).
 
@@ -30,6 +33,9 @@ tags:
   - name: utenti
     description: >-
       Registrazione e verifica dell'account cittadino (US-02 / RF4 / UC-04).
+  - name: negozi
+    description: >-
+      Registrazione, accesso, profilo e ricerca dei negozi (US-06 / RF1, RF5 / UC-07).
 
 x-specifica: specs/accesso-autenticazione/us-02-registrazione-cittadino/spec.md
 
@@ -472,7 +478,358 @@ paths:
                     error: servizio Google non disponibile
                     codice: SERVIZIO_GOOGLE_NON_DISPONIBILE
 
+  /negozi:
+    post:
+      tags:
+        - negozi
+      summary: Registra un nuovo negozio
+      description: >-
+        Crea un account negozio con denominazione, email, password, tipo,
+        telefono facoltativo e almeno una posizione con orari (AC-US06-01).
+        L'indirizzo (via, civico, comune, CAP) deve essere univoco
+        (AC-US06-02, CH-ACC-14); ogni posizione viene geocodificata dal
+        server prima del salvataggio e le coordinate sono persistite
+        (AC-US06-03). Il negozio nasce attivo. Nel body il campo password
+        si chiama `password`; nel database l'hash sta nella colonna `pw`.
+      operationId: registraNegozio
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrazioneNegozioRequest'
+      responses:
+        '201':
+          description: Negozio creato, con posizioni, orari e coordinate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NegozioProfilo'
+        '400':
+          description: Campo obbligatorio, formato o orario non valido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '409':
+          description: Email negozio oppure indirizzo già registrati.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '422':
+          description: Indirizzo non trovato, ambiguo o fuori provincia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '503':
+          description: Servizio di geocodifica non disponibile; nessun dato salvato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /negozi/login:
+    post:
+      tags:
+        - negozi
+      summary: Accede all'area business del negozio
+      description: >-
+        Verifica email e password e restituisce un JWT con ruolo
+        `negoziante` valido un'ora. Errori generici per password errata,
+        email sconosciuta o account non attivo.
+      operationId: loginNegozio
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginNegozioRequest'
+      responses:
+        '200':
+          description: Accesso riuscito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginNegozioResponse'
+        '401':
+          description: Credenziali non valide.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /negozi/me:
+    get:
+      tags:
+        - negozi
+      summary: Consulta il profilo del negozio autenticato
+      description: Profilo completo con posizioni, orari e coordinate (AC-US06-04).
+      operationId: leggiProfiloNegozio
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profilo del negozio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NegozioProfilo'
+        '401':
+          description: Token assente, non valido o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '403':
+          description: Token di un ruolo diverso da negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '404':
+          description: Negozio associato al token non trovato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+    put:
+      tags:
+        - negozi
+      summary: Modifica il profilo del negozio autenticato
+      description: >-
+        Aggiorna denominazione, telefono, tipo, posizioni e orari
+        (AC-US06-04). Email e password non sono modificabili da questo
+        endpoint (400 se presenti nel body). Un nuovo indirizzo viene
+        rivalidato per univocità e nuovamente geocodificato.
+      operationId: aggiornaProfiloNegozio
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AggiornamentoNegozioRequest'
+      responses:
+        '200':
+          description: Profilo aggiornato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NegozioProfilo'
+        '400':
+          description: Dati non validi oppure campi credenziali presenti.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '401':
+          description: Token assente, non valido o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '403':
+          description: Token di un ruolo diverso da negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '409':
+          description: Indirizzo già registrato per un altro negozio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '422':
+          description: Indirizzo non trovato, ambiguo o fuori provincia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '503':
+          description: Servizio di geocodifica non disponibile; nessuna modifica salvata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /negozi/me/password:
+    post:
+      tags:
+        - negozi
+      summary: Cambia la password del negozio autenticato
+      description: Richiede la password attuale e la nuova password (minimo 8 caratteri).
+      operationId: cambiaPasswordNegozio
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioPasswordRequest'
+      responses:
+        '204':
+          description: Password aggiornata.
+        '400':
+          description: Password attuale o nuova password mancanti/non valide.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '401':
+          description: Token non valido o password attuale errata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '403':
+          description: Token di un ruolo diverso da negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /negozi/ricerca:
+    get:
+      tags:
+        - negozi
+      summary: Cerca negozi per posizione GPS o indirizzo
+      description: >-
+        Restituisce i negozi attivi entro il raggio dalla posizione più
+        vicina, ordinati per distanza. La posizione dell'utente è elaborata
+        solo in memoria per la richiesta e non viene persistita (RNF12).
+      operationId: ricercaNegozi
+      security: []
+      parameters:
+        - name: latitudine
+          in: query
+          schema:
+            type: number
+        - name: longitudine
+          in: query
+          schema:
+            type: number
+        - name: indirizzo
+          in: query
+          description: Alternativa alle coordinate GPS; non combinabile con esse.
+          schema:
+            type: string
+        - name: raggio_km
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 100
+            default: 10
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Negozi trovati, ordinati per distanza crescente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NegozioRicerca'
+        '400':
+          description: Coordinate o parametri non validi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '422':
+          description: Indirizzo non trovato o ambiguo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '503':
+          description: Servizio di geocodifica non disponibile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /negozi/{id}:
+    get:
+      tags:
+        - negozi
+      summary: Consulta la scheda pubblica di un negozio
+      description: >-
+        Profilo pubblico di un negozio attivo: dati identificativi,
+        posizioni e soli prodotti pubblicati. L'email del negozio non
+        viene esposta.
+      operationId: leggiSchedaPubblicaNegozio
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Scheda pubblica del negozio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NegozioPubblico'
+        '400':
+          description: Identificativo non valido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '404':
+          description: Negozio non trovato o non attivo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
     RegistrazioneRequest:
       type: object
@@ -692,3 +1049,301 @@ components:
             - ERRORE_INTERNO
             - SERVIZIO_EMAIL_NON_DISPONIBILE
             - SERVIZIO_GOOGLE_NON_DISPONIBILE
+
+    RegistrazioneNegozioRequest:
+      type: object
+      required:
+        - nome
+        - email
+        - password
+        - tipo
+        - posizioni
+      properties:
+        nome:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: Normalizzata con trim e minuscolo; unica tra i negozi.
+        password:
+          type: string
+          minLength: 8
+          maxLength: 255
+          format: password
+          writeOnly: true
+          description: Nel database è conservata solo come hash scrypt nella colonna `pw`.
+        telefono:
+          type: string
+          maxLength: 20
+        tipo:
+          type: string
+          enum:
+            - temporaneo
+            - permanente
+        posizioni:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PosizioneRequest'
+
+    AggiornamentoNegozioRequest:
+      type: object
+      description: >-
+        Dati modificabili del profilo. La presenza di `email` o `password`
+        nel body viene rifiutata con 400.
+      required:
+        - nome
+        - tipo
+        - posizioni
+      properties:
+        nome:
+          type: string
+          maxLength: 255
+        telefono:
+          type: string
+          maxLength: 20
+          nullable: true
+        tipo:
+          type: string
+          enum:
+            - temporaneo
+            - permanente
+        posizioni:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PosizioneRequest'
+
+    PosizioneRequest:
+      type: object
+      required:
+        - via
+        - civico
+        - comune
+        - cap
+        - orari
+      properties:
+        via:
+          type: string
+          maxLength: 255
+        civico:
+          type: string
+          maxLength: 20
+        comune:
+          type: string
+          maxLength: 255
+        cap:
+          type: string
+          pattern: ^\d{5}$
+        orari:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/OrarioRequest'
+
+    OrarioRequest:
+      type: object
+      required:
+        - g_set
+        - ora_aper
+        - ora_chius
+      properties:
+        g_set:
+          type: string
+          enum:
+            - lun
+            - mar
+            - mer
+            - gio
+            - ven
+            - sab
+            - dom
+        ora_aper:
+          type: string
+          pattern: ^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$
+        ora_chius:
+          type: string
+          pattern: ^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$
+
+    LoginNegozioRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          writeOnly: true
+
+    LoginNegozioResponse:
+      type: object
+      required:
+        - token
+        - email
+      properties:
+        token:
+          type: string
+          description: JWT con ruolo `negoziante`, validità 1 ora.
+        email:
+          type: string
+          format: email
+
+    CambioPasswordRequest:
+      type: object
+      required:
+        - currentPassword
+        - newPassword
+      properties:
+        currentPassword:
+          type: string
+          format: password
+          writeOnly: true
+        newPassword:
+          type: string
+          minLength: 8
+          format: password
+          writeOnly: true
+
+    NegozioProfilo:
+      type: object
+      required:
+        - id_negozio
+        - nome
+        - email
+        - tipo
+        - posizioni
+      properties:
+        id_negozio:
+          type: integer
+          minimum: 1
+        nome:
+          type: string
+        email:
+          type: string
+          format: email
+        telefono:
+          type: string
+          nullable: true
+        tipo:
+          type: string
+          enum:
+            - temporaneo
+            - permanente
+        stato_account:
+          type: string
+          enum:
+            - attivo
+            - sospeso
+        posizioni:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosizioneProfilo'
+
+    PosizioneProfilo:
+      type: object
+      required:
+        - id_pos
+        - via
+        - civico
+        - comune
+        - cap
+        - orari
+      properties:
+        id_pos:
+          type: integer
+        via:
+          type: string
+        civico:
+          type: string
+        comune:
+          type: string
+        cap:
+          type: string
+        latitudine:
+          type: number
+          nullable: true
+        longitudine:
+          type: number
+          nullable: true
+        orari:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrarioRequest'
+
+    NegozioRicerca:
+      type: object
+      required:
+        - id_negozio
+        - nome
+        - tipo
+        - distanza_km
+        - posizione
+      properties:
+        id_negozio:
+          type: integer
+        nome:
+          type: string
+        telefono:
+          type: string
+          nullable: true
+        tipo:
+          type: string
+        distanza_km:
+          type: number
+        posizione:
+          $ref: '#/components/schemas/PosizioneProfilo'
+
+    NegozioPubblico:
+      type: object
+      description: Scheda pubblica senza email del negozio.
+      required:
+        - id_negozio
+        - nome
+        - tipo
+        - posizioni
+        - prodotti
+      properties:
+        id_negozio:
+          type: integer
+        nome:
+          type: string
+        telefono:
+          type: string
+          nullable: true
+        tipo:
+          type: string
+        stato_account:
+          type: string
+        posizioni:
+          type: array
+          items:
+            $ref: '#/components/schemas/PosizioneProfilo'
+        prodotti:
+          type: array
+          items:
+            type: object
+            properties:
+              id_prodotto:
+                type: integer
+              nome:
+                type: string
+              categoria:
+                type: string
+              prezzo:
+                type: number
+              quantita:
+                type: integer
+              allergeni:
+                type: string
+              tag:
+                type: array
+                items:
+                  type: string
+              pubblicato:
+                type: boolean

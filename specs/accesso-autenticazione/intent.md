@@ -1,7 +1,7 @@
 # Intent: Gestione accessi e autenticazione
 Autore: Team Quali.T. Stato: approvato (sessione di riallineamento SDD, 2026-12-15; decisioni Q1–Q12 del plan US-02 registrate come `CH-ACC-07`…`CH-ACC-13` in `docs/requirements.md` §8).
 
-> **Stato di avanzamento (2026-12-16).** Il testo sotto è la fotografia approvata il 2026-12-15. Da allora: US-02 è completata su `feature/us-02` (PR #9 in review: registrazione con verifica email, Google, app Flutter minima, test Jest/Supertest + Flutter); US-06 è implementata sul branch `feature/us-06` (non ancora mergiato: indirizzo a quattro campi e geocodifica obbligatoria registrati come `CH-ACC-14` solo su quel branch); US-01 resta da fare. Delle domande aperte in calce, la 3 (policy password), la 4 (stato account), la 5 (email simulata in sviluppo, cooldown di reinvio) e la 7 (tooling di test: Jest/Supertest backend, `flutter test` mobile) sono chiuse dalle decisioni `CH-ACC-07`…`CH-ACC-13`; restano aperte la 1 (Google per i negozianti) e la 2 (invalidazione JWT dopo cambio/reset password), mentre la 6 è decisa sul branch US-06 (`CH-ACC-14`) e va ratificata al merge.
+> **Stato di avanzamento (2026-12-16).** Il testo sotto è la fotografia approvata il 2026-12-15. Da allora: US-02 è completata su `feature/us-02` (PR #9 mergiata in develop: registrazione con verifica email, Google, app Flutter minima, test Jest/Supertest + Flutter); US-06 è implementata sul branch `feature/us-06` (PR #11 in review: indirizzo a quattro campi e geocodifica obbligatoria registrati come `CH-ACC-14` in §8); US-01 resta da fare. Delle domande aperte in calce, la 3 (policy password), la 4 (stato account), la 5 (email simulata in sviluppo, cooldown di reinvio) e la 7 (tooling di test: Jest/Supertest backend, `flutter test` mobile) sono chiuse dalle decisioni `CH-ACC-07`…`CH-ACC-13`; restano aperte la 1 (Google per i negozianti) e la 2 (invalidazione JWT dopo cambio/reset password), mentre la 6 è decisa in US-06 (`CH-ACC-14`, in merge con PR #11).
 
 ## Problema
 
@@ -43,7 +43,7 @@ Al completamento dell'epica il comportamento osservabile è il seguente.
 - User story: `US-01`, `US-02`, `US-06`.
 - Acceptance criteria: `AC-US01-01` ... `AC-US01-07`, `AC-US02-01` ... `AC-US02-05`, `AC-US06-01` ... `AC-US06-04`.
 - Mockup: `MU-Fig.1b`, `MU-Fig.1c`, `MU-Fig.2`, `MU-Fig.3`, `MU-Fig.4`, `MU-Fig.16`, `MU-Fig.19`, `MU-Fig.25`.
-- Change registrate: `CH-ACC-01` ... `CH-ACC-13` (sezione 8 di `docs/requirements.md`; `CH-ACC-14` esiste solo su `feature/us-06` finché il branch non è mergiato).
+- Change registrate: `CH-ACC-01` ... `CH-ACC-14` (sezione 8 di `docs/requirements.md`).
 
 ## Vincoli
 
