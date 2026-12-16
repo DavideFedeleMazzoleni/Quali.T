@@ -202,4 +202,5 @@ requisito vanno registrati come `CH-*` nella sezione 8.
   `scrollWidth == clientWidth` a entrambe le larghezze (nessun overflow
   orizzontale). Struttura di `mockup.html` invariata (stessi campi/azioni);
   gli stati dinamici sono nel wireframe della sezione 1.
-- Approvazione umana: **in attesa**.
+- Approvazione umana: **approvata** da DavideFedeleMazzoleni in sede di review
+  della PR #15 (login negoziante reale, 2026-12-16).

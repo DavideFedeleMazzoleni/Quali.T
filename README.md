@@ -57,13 +57,14 @@ stato cambia per branch** (dettaglio per branch in `AGENTS.md` §2):
 | :--- | :--- | :--- |
 | Backend | Node ≥ 24 (ESM), Express 5, `dotenv`, `mariadb`, JWT negoziante (`jsonwebtoken`), Google, `csv-parse`/`multer` in `backend/src/` su `develop`; `Dockerfile` singolo + `docker-compose.yml` locale (MariaDB+backend) | Login cittadino (US-01) |
 | Frontend mobile | App minima US-02 in `mobile/` su `develop` (registrazione, verifica email, Google) | Login/profilo (US-01); verifica su device Android/iOS (target sessione: web, D8) |
-| Frontend web | Vue 3 + Vite in `frontend/` su `develop`; design system in `DESIGN.md` + `frontend/design/` (token, library, mockup, verifica). Mock **non collegato** salvo form registrazione e login negoziante, che chiamano già l'API (`frontend/src/api/business.js`; proxy Vite in dev) | Integrazione reale completa con il backend (login negoziante e catalogo in tranche successive; US-01/US-07) |
-| Test | Jest+Supertest su `develop` (`backend/test`, DB `qualit_test`; suite `test:integration` separata); Flutter test in `mobile/test` con job CI mobile (`flutter test` + `flutter analyze`) | — |
+| Frontend web | Vue 3 + Vite in `frontend/` su `develop`; design system in `DESIGN.md` + `frontend/design/` (token, library, mockup, verifica). Mock **non collegato** salvo form registrazione e login negoziante, che chiamano già l'API (`frontend/src/api/business.js`; proxy Vite in dev) | Integrazione reale completa con il backend (catalogo in tranche successive; US-01/US-07) |
+| Test | Jest+Supertest su `develop` (`backend/test`, DB `qualit_test`; script separato `test:integration`, incluso nel job CI backend); Flutter test in `mobile/test` con job CI mobile (`flutter test` + `flutter analyze`) | — |
 
 Struttura su `develop`: `backend/src/` (`app.js`, `db.js`, `index.js`, un
 router per risorsa in `routes/`), `database/` (`schema.sql`, `seed.sql`; guida
 in `database/README.md`), `frontend/` (Vue, mock non collegato salvo il form
-registrazione; design system in `DESIGN.md` + `frontend/design/`), `mobile/`
+registrazione e il login negoziante (D15); design system in `DESIGN.md` +
+`frontend/design/`), `mobile/`
 (app Flutter minima US-02).
 Diagrammi dei componenti e delle classi: regole e indice in
 [`docs/diagrams/README.md`](docs/diagrams/README.md); i diagrammi veri e propri
