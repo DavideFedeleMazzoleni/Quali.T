@@ -10,7 +10,7 @@
 | Acceptance criteria | `AC-US06-01` ... `AC-US06-04` |
 | Branch di lavoro | `feature/us-06` |
 | Riferimento estetico | `MU-Fig.16`, `MU-Fig.19` |
-| Stato | Pronto per l'implementazione |
+| Stato | Completato su `feature/us-06` in attesa di merge della PR (2026-12-16) |
 | Data | 2026-12-09 |
 
 > **Perimetro.** Backend, database, contratto OpenAPI e integrazione del

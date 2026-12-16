@@ -53,10 +53,10 @@ stato cambia per branch** (dettaglio per branch in `AGENTS.md` §2):
 
 | Ambito | Presente oggi | Solo target (ancora assente) |
 | :--- | :--- | :--- |
-| Backend | Node ≥ 24 (ESM), Express 5, `dotenv`; `mariadb` + `src/` sulle feature; `Dockerfile` singolo | JWT (solo prototipo negoziante su `feature/us-06`), Docker Compose |
+| Backend | Node ≥ 24 (ESM), Express 5, `dotenv`; `mariadb` + `src/` sulle feature; su `feature/us-06`: registrazione negozio con geocodifica, login JWT, profilo, ricerca, scheda pubblica e router prodotti; `Dockerfile` singolo | JWT cittadino (US-01), Docker Compose |
 | Frontend mobile | — | Flutter: nessun `mobile/` in nessun branch |
-| Frontend web | Vue 3 + Vite in `frontend/` (mock **non collegato** a nessuna API) | Integrazione reale con il backend (sessioni US-02/US-06) |
-| Test | `node --test` solo su `feature/us-06` | Jest/Supertest: harness ratificato (decisione D1, `AGENTS.md` §11), da introdurre nelle sessioni TDD |
+| Frontend web | Vue 3 + Vite in `frontend/` (su `feature/us-06` la registrazione negozio è collegata a `POST /negozi`; il resto è mock non collegato) | Integrazione completa delle viste con il backend (sessioni US-01/US-02) |
+| Test | Jest + Supertest su `feature/us-06` (53 test unitari/mocked, CI verde) | Estensione di Jest/Supertest alle altre branch (harness ratificato D1, `AGENTS.md` §11) |
 
 Struttura sulle feature branch: `backend/src/` (`app.js`, `db.js`, `index.js`, un
 router per risorsa in `routes/`), `database/` (`schema.sql`, `seed.sql` — solo
@@ -76,7 +76,7 @@ accettazione (`AC-USNN-YY`) sono normativi in `docs/requirements.md` §5. Sprint
 | :--- | :--- | :--- | :--- | :--- |
 | US-01 | Accesso e autenticazione utenti, negozianti e operatore | 3 | — | Da fare (dipende da US-02, US-06) |
 | US-02 | Registrazione nuovo cittadino | 5 | #1 (milestone Sprint 1) | In corso |
-| US-06 | Registrazione e gestione del profilo negozio | 5 | #2 (milestone Sprint 1) | In corso |
+| US-06 | Registrazione e gestione del profilo negozio | 5 | #2 (milestone Sprint 1) | Implementata su branch, in attesa di PR/merge |
 
 Una US è «done» solo secondo la Definition of Done canonica in
 [`.github/pull_request_template.md`](.github/pull_request_template.md) (test per
@@ -120,13 +120,15 @@ su `develop`/`main` non esistono script SQL).
 
 Backend (entrypoint `backend/index.js` su `develop`/`main`, `backend/src/index.js`
 sulle feature; porta `PORT`, default 3000). Le variabili `DB_HOST`, `DB_PORT`,
-`DB_USER`, `DB_PASSWORD`, `DB_NAME` vanno impostate in un `.env` locale copiato da
+`DB_USER`, `DB_PASSWORD`, `DB_NAME` (e, dove presenti, `JWT_SECRET` e
+`GOOGLE_MAPS_API_KEY`) vanno impostate in un `.env` locale copiato da
 `backend/.env.example` (nel repo stanno solo i nomi, mai valori reali):
 
 ```powershell
 cd backend
 npm ci
 npm start
+npm test   # solo feature/us-06: suite Jest + Supertest (decisione D1)
 ```
 
 Frontend web (presente su `develop` e sulle feature):

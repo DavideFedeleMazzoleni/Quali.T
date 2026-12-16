@@ -2,7 +2,7 @@
 
 Backlog delle user story del progetto Quali.T, derivato dalla baseline di progetto (il PDF sorgente non è versionato nel repository; la fonte normativa in repo è `docs/requirements.md`).
 
-La colonna **Stato** riporta lo stato di completamento.
+La colonna **Stato** riporta lo stato di completamento. Vocabolario: `Da fare` → `In corso` → `Completata` (quest'ultima solo dopo merge della PR e verifica della Definition of Done di progetto, `AGENTS.md` §10).
 
 | Stato | Priorità | ID | User Story | SP | Riferimenti | Dipende da | Sprint |
 | :---: | :---: | :--- | :--- | :---: | :--- | :--- | :--- |

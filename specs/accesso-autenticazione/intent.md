@@ -41,14 +41,14 @@ Al completamento dell'epica il comportamento osservabile è il seguente.
 - User story: `US-01`, `US-02`, `US-06`.
 - Acceptance criteria: `AC-US01-01` ... `AC-US01-07`, `AC-US02-01` ... `AC-US02-05`, `AC-US06-01` ... `AC-US06-04`.
 - Mockup: `MU-Fig.1b`, `MU-Fig.1c`, `MU-Fig.2`, `MU-Fig.3`, `MU-Fig.4`, `MU-Fig.16`, `MU-Fig.19`, `MU-Fig.25`.
-- Change registrate: `CH-ACC-01` ... `CH-ACC-06` (sezione 8 di `docs/requirements.md`).
+- Change registrate: `CH-ACC-01` ... `CH-ACC-14` (sezione 8 di `docs/requirements.md`).
 
 ## Vincoli
 
 - **Modello account:** tre tipologie separate (`cittadino`, `negozio`, `operatore`) con credenziali proprie. L'email è unica all'interno della stessa tipologia, mentre la stessa email è ammessa tra cittadino e negozio senza unicità incrociata; le password dei due profili sono indipendenti. L'operatore è unico e condiviso. Il ruolo deriva dalla superficie e dall'endpoint di accesso, non da una scelta ambigua nello stesso form.
 - **Separazione UX:** pagine di login e schermate riservate distinte per cittadino, negozio e operatore, coerentemente con `MU-Fig.3` (mobile) e `MU-Fig.25` (business/operatore).
-- **Stack:** backend Node.js, Express 5, ES Modules e MariaDB secondo le convenzioni esistenti; app mobile Flutter; web business e pannello operatore in Vue.js. Flutter e Vue non esistono ancora nel repository e vengono introdotti da questa epica.
-- **Password:** hash con `crypto.scrypt` di `node:crypto`, salt casuale per utente e parametri documentati; nessuna password in chiaro e nessun segreto nei log.
+- **Stack:** backend Node.js, Express 5, ES Modules e MariaDB secondo le convenzioni esistenti; app mobile Flutter; web business e pannello operatore in Vue.js. Il web Vue esiste già in `frontend/` (mock in collegamento alle API, registrazione negozio collegata su `feature/us-06`); l'app mobile Flutter (`mobile/`) è introdotta dall'epica con US-02 e resta da realizzare.
+- **Password:** hash con `crypto.scrypt` di `node:crypto`, salt casuale per utente, formato con parametri codificati `scrypt$16384$8$1$<salt>$<hash>` (decisione D2 in `AGENTS.md` §11); nessuna password in chiaro e nessun segreto nei log.
 - **Sessione:** JWT firmato, access token inviato come `Authorization: Bearer`, claim con soggetto e tipologia di account, scadenza di 1 ora, nessun refresh token; logout lato client; endpoint protetti con verifica del ruolo. L'eventuale invalidazione dei token dopo cambio o reset password è demandata alla specifica.
 - **Verifica email:** obbligatoria prima del primo accesso per gli account con password; token monouso con scadenza di 24 ore e possibilità di reinvio. In sviluppo l'invio è simulato (outbox/log); SMTP reale e template definitivi sono fuori scope.
 - **Google:** registrazione e accesso riservati ai cittadini; l'email fornita da Google è considerata verificata; nessun collegamento automatico a un account locale esistente con la stessa email. Client ID e segreti per piattaforma sono configurazione esterna al codice.
@@ -65,9 +65,9 @@ Al completamento dell'epica il comportamento osservabile è il seguente.
 
 1. **Google per i negozianti:** l'epica limita Google ai cittadini. Se deve valere anche per i negozi serve una change e una diversa gestione dei dati obbligatori dell'attività.
 2. **Invalidazione sessione:** dopo cambio o reset password occorre invalidare i JWT già emessi? La risposta determina se introdurre un versionamento del token o un timestamp della password.
-3. **Policy password:** lunghezza minima, complessità, controllo su password comuni e scadenza del link di reset non sono ancora quantificati.
-4. **Stato account:** va modellato fin da ora uno stato (`in_attesa`, `attivo`, `sospeso`) per preparare `US-10` o la sospensione resta fuori scope?
+3. **Policy password (chiusa):** OWASP ASVS 5.0 Level 2 V6 — minimo 8, massimo 128 caratteri, nessuna regola di composizione, blocco delle password comuni (`CH-ACC-07`); la scadenza del link di reset resta da quantificare in US-01.
+4. **Stato account (chiusa):** enum `in_attesa`/`attivo`/`sospeso` per il cittadino (`CH-ACC-09`); per il negozio US-06 nasce `attivo` alla registrazione (decisione sulla issue #2, 2026-12-15), nessun flusso di verifica email per il negozio in questa epica.
 5. **Email:** provider, template e limiti di reinvio/rate limiting dipendono da una decisione infrastrutturale non ancora presa.
-6. **Dati negozio:** il set esatto dei campi (P.IVA, orari, recapiti) e la geolocalizzazione richiesta da `AC-US06-03` dipendono dalla scelta del servizio di geocoding e dalla memorizzazione delle coordinate.
-7. **Test frontend:** framework e strategia (widget test Flutter, test componenti Vue) non sono dichiarati nello stack e vanno decisi prima di chiusura dell'epica.
+6. **Dati negozio e geocoding (chiusa per US-06):** campi `via`/`civico`/`comune`/`cap`, orari e recapiti; univocità a quattro campi e geocodifica server-side obbligatoria con coordinate persistite (`CH-ACC-14`, spec US-06). P.IVA e referente restano fuori dall'API finché non normati.
+7. **Test frontend:** per l'app Flutter il tooling è deciso nel plan US-02 (`flutter_test` + test di accessibilità); per il web Vue non è ancora dichiarato nello stack e va deciso prima della chiusura dell'epica.
 8. **Conflitto mockup/requisiti:** `MU-Fig.2` è stata allineata a `US-02` (nome e cognome obbligatori, via spostata al profilo); resta da confermare con il team che il mockup originale non debba essere rigenerato.

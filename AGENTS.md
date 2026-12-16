@@ -41,7 +41,7 @@ Stato reale per branch (non assumere uniformità; verifica con `git ls-files` e
 | `main` | Stub `backend/index.js` (Express + dotenv, solo `GET /`) | Assente | Nessuno `database/*.sql`, nessuna `specs/`, nessun `oas3.yaml`; `requirements.md` breve/storico |
 | `develop` | Stesso stub `backend/index.js` | `frontend/` Vue: mock con route business/operatore, **nessuna chiamata API** (auth finta via `localStorage`) | `database/` contiene solo `README.md` (nessuno schema SQL); nessuna `specs/` né `oas3.yaml`. CI v5: build frontend + backend `npm test --if-present` (nessuno script `test`) |
 | `feature/us-02` | `backend/src/` (`app.js`, `db.js`, `routes/utenti.js`: `POST /utenti` + due `PATCH` **non autenticati**, password in chiaro — prototipo da riscrivere nella sessione TDD); Express 5 ESM + `mariadb` + `dotenv`; `Dockerfile` singolo, **nessun compose** | Come `develop` (mock non collegato) | `database/schema.sql` e `seed.sql` solo tabella `utente` (seed con password in chiaro, solo sviluppo); `specs/accesso-autenticazione/` con intent + spec/plan US-02 (**target**, non implementate); `docs/oas3.yaml` descrive il **target US-02**, non le rotte esistenti. JWT, Flutter, test: assenti |
-| `feature/us-06` | `backend/src/` + `routes/negozi.js`, `src/auth/` (hash scrypt senza parametri codificati; JWT negoziante con ruolo hardcoded), `src/negozi/`; dipendenza `jsonwebtoken`; script `test` = `node --test` (3 file in `backend/test/`) | Come `develop` (mock non collegato) | `database/schema.sql`/`seed.sql` **unificati** (`utente` + `negozio`/`pos`/`pos_neg`/`orario_gior`); `specs/.../us-06-registrazione-negozio/` (target) + copia **più vecchia** di spec/plan US-02 (canonica su `feature/us-02`); `oas3.yaml` copre solo US-02 (sezione `/negozi` assente). Flutter: assente |
+| `feature/us-06` | `backend/src/` (`app.js`, `db.js`, `index.js`, `routes/utenti.js`, `routes/negozi.js` con registrazione+geocoding+login+profilo+ricerca+scheda pubblica, `routes/prodotti.js` montato), `src/auth/` (hash scrypt senza parametri codificati; JWT negoziante), `src/negozi/`, `src/middleware/`; dipendenze `jsonwebtoken`, `multer`, `csv-parse`; script `test` = Jest + Supertest (11 suite, 53 test in `backend/test/`, `test/integration/` esclusa dalla suite unitaria) | `frontend/` Vue: registrazione negozio collegata a `POST /negozi` via `src/api/business.js`; resto mock (auth finta via `localStorage` nelle altre viste) | `database/schema.sql` canonico per installazioni nuove (`utente` + `negozio`/`pos` con `civico`/`comune`/coordinate e univocità a 4 campi/`pos_neg`/`orario_gior`), `seed.sql` allineato, migration storiche in `database/migrations/` per i DB esistenti; `specs/.../us-06-registrazione-negozio/` implementata su questo branch + copia **più vecchia** di spec/plan US-02 (canonica su `feature/us-02`); `docs/oas3.yaml` copre US-02 e la sezione `/negozi`. Flutter: assente |
 | `origin/frontend` | Assente (layout root pre-integrazione) | Prototipo Vite/Vue storico, storia git non correlata | Solo riferimento estetico: mai base di lavoro, mai merge diretto |
 
 Su nessun branch esistono **oggi** `docker-compose.yml`, app Flutter (`mobile/`
@@ -140,6 +140,7 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | Contesto per agenti (canonico) | `AGENTS.md` in root (`docs/AGENTS.md` è solo un rimando) |
 | Schema del database (solo `feature/us-02`/`feature/us-06`; assente su `develop`/`main`) | `database/schema.sql` — vedi `database/README.md` |
 | Dati di esempio (solo feature; password di prova, solo sviluppo) | `database/seed.sql` |
+| Migration per database esistenti (solo `feature/us-06`) | `database/migrations/*.sql` — da applicare in ordine cronologico su DB già creati; le installazioni nuove usano `database/schema.sql` |
 | Snapshot legacy (solo feature; crea il DB `Prototipo`: **non eseguire** come schema `qualit`) | `database/Prototipo_Finale_20261007.sql` |
 | Guida ai file SQL (assente su `main`, dove manca `database/`) | `database/README.md` |
 | Specifiche per area funzionale (solo feature) | `specs/<area>/` (es. `specs/accesso-autenticazione/`) |
@@ -302,7 +303,8 @@ Variabili d'ambiente backend (con default indicati in `src/db.js` e
 `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
 (+ `JWT_SECRET` solo dove il codice JWT esiste, es. `feature/us-06`).
 
-Test: **solo** `feature/us-06` espone `npm test` (`node --test`). Su
+Test: **solo** `feature/us-06` espone `npm test` (Jest + Supertest, decisione
+D1; la suite DB-backed `test/integration/` è separata e non gira in CI). Su
 `feature/us-02`, `develop` e `main` non esiste alcuno script `test` (la CI usa
 `npm test --if-present`): non inventarli senza richiesta esplicita.
 
@@ -387,7 +389,7 @@ nuova decisione registrata qui o come `CH-*` in `docs/requirements.md` §8.
 
 | ID | Decisione ratificata |
 | :--- | :--- |
-| D1 (= A1) | Harness test backend **Jest + Supertest** per tutte le US. `feature/us-06`, che usa `node:test`, si adegua nella sua sessione TDD. |
+| D1 (= A1) | Harness test backend **Jest + Supertest** per tutte le US. `feature/us-06` si è adeguata nella sua sessione TDD (riscrittura dei test in Jest + Supertest, CI verde). |
 | D2 (= A2) | Formato hash password `scrypt$16384$8$1$<salt>$<hash>` con parametri codificati (plan US-02 Q2/T-06). |
 | D3 | L'agente può eseguire commit e aprire la PR verso `develop` con `gh` (se installato e autenticato); **il merge resta sempre umano**, con approvazione di un altro membro (§7). |
 | D4 | Sprint Backlog in doppia forma leggera: milestone GitHub «Sprint 1» come indice delle Issue dello sprint + `docs/backlog.md` come documento di progetto (D2). |
