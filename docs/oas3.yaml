@@ -8,14 +8,16 @@
 # Sezioni /prodotti* e /health* aggiunte con l'allineamento schema/OAS: descrivono
 # le rotte reali di routes/prodotti.js e app.js (catalogo del negozio autenticato
 # e ricerca pubblica), gia' presenti in develop dalla sessione US-06.
-# Sezione US-01 (spec adottata nel refinement approvato; proposte CH-ACC-15..23
-# ratificate il 2026-12-17, registrazione formale al gate della spec): login/cambio/reset per i tre ruoli, login Google cittadino,
+# Sezione US-01 (spec adottata nel refinement approvato; CH-ACC-15..23
+# ratificate e registrate in docs/requirements.md §8 al gate della spec
+# 2026-12-17): login/cambio/reset per i tre ruoli, login Google cittadino,
 # profilo cittadino, claim tv/token_version, codici distinti in_attesa/sospeso.
+# Allineata all'implementazione reale dal task T-14 del plan US-01.
 openapi: 3.0.3
 
 info:
   title: Quali.T API
-  version: 0.6.0
+  version: 0.7.0
   description: >-
     Specifica OpenAPI 3 delle API backend di Quali.T, l'applicazione per la
     scoperta e la prenotazione dei prodotti locali nella città di Trento.
@@ -42,8 +44,8 @@ info:
     reset password con link monouso per i tre ruoli e profilo cittadino
     (`GET/PATCH /utenti/me` sui campi di MU-Fig.4, email fissa; reset con
     202 uniforme anche in cooldown). Le `CH-ACC-15`…`CH-ACC-23` di US-01 sono
-    ratificate il 2026-12-17; registrazione formale in `docs/requirements.md` §8
-    al gate della spec.
+    ratificate e registrate in `docs/requirements.md` §8 al gate della spec
+    del 2026-12-17.
 
 servers:
   - url: http://localhost:3000
@@ -399,7 +401,7 @@ paths:
         un account cittadino, Google o locale, con la stessa email viene
         restituito 409 senza collegare automaticamente le identità. Se
         l'email appartiene a un negozio il cittadino viene creato (AC-US02-03).
-        US-01 (CH-ACC-19 proposta): la `password` locale è ora obbligatoria
+        US-01 (CH-ACC-19): la `password` locale è ora obbligatoria
         gia' in registrazione (policy CH-ACC-07 con contesto
         email/nome/cognome del provider) e l'account nasce con `pw`
         impostata, abilitando cambio/reset locali e il successivo login
@@ -559,6 +561,12 @@ paths:
                     token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…
                     ruolo: cittadino
                     email: mario.rossi@email.it
+        '400':
+          description: JSON malformato (RICHIESTA_NON_VALIDA). Campi assenti/vuoti ricondotti al 401 generico, non al 400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
         '401':
           description: Credenziali non valide (generico).
           content:
@@ -609,8 +617,9 @@ paths:
         (firma, issuer, audience, scadenza, email_verified); poi:
         `google_sub` già collegato → login su quell'account; nessun
         collegamento ma email Google verificata coincidente con un account
-        cittadino solo-password `attivo` → collegamento automatico
-        condizionato e login (CH-ACC-22 proposta); account `in_attesa`/
+        cittadino solo-password `attivo` (con password locale impostata) →
+        collegamento automatico
+        condizionato e login (CH-ACC-22); account `in_attesa`/
         `sospeso` → 403 distinto senza collegamento; nessun account
         cittadino per quella email → 403 REGISTRAZIONE_NECESSARIA con
         invito alla registrazione. JWT con ruolo `cittadino`, claim `tv`,
@@ -631,7 +640,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/SessioneResponse'
         '400':
-          description: id_token assente, vuoto o non stringa.
+          description: id_token assente, vuoto o non stringa (ID_TOKEN_OBBLIGATORIO); JSON malformato (RICHIESTA_NON_VALIDA).
           content:
             application/json:
               schema:
@@ -665,7 +674,7 @@ paths:
               examples:
                 registrazione:
                   value:
-                    error: nessun account cittadino associato, registrati prima
+                    error: registrazione necessaria, crea prima il tuo account
                     codice: REGISTRAZIONE_NECESSARIA
                 inAttesa:
                   value:
@@ -707,8 +716,8 @@ paths:
       description: >-
         Profilo del cittadino attivo dal token (ruolo `cittadino`): tutti i
         campi di MU-Fig.4, inclusa l'email associata. Non espone `pw`,
-        `google_sub`, `punti` ne' `token_version` (AC provvisorio
-        AC-US01-08; CH-ACC-21 ratificata, registrazione al gate).
+        `google_sub`, `punti`, `stato` ne' `token_version` (AC-US01-08;
+        CH-ACC-21).
       operationId: leggiProfiloCittadino
       security:
         - BearerAuth: []
@@ -741,6 +750,14 @@ paths:
                   value:
                     error: ruolo non autorizzato
                     codice: RUOLO_NON_AUTORIZZATO
+                inAttesa:
+                  value:
+                    error: email da confermare
+                    codice: EMAIL_NON_CONFERMATA
+                sospeso:
+                  value:
+                    error: account sospeso
+                    codice: ACCOUNT_SOSPESO
         '500':
           description: Errore interno inatteso.
           content:
@@ -762,7 +779,7 @@ paths:
         modifica applicata, senza riverifica); stessa atomicità per ogni
         altro errore di validazione. Campi sconosciuti ignorati; nessun
         campo aggiornabile → 400 CAMPO_OBBLIGATORIO
-        (AC provvisori AC-US01-09, AC-US01-10; CH-ACC-21 ratificata).
+        (AC-US01-09, AC-US01-10; CH-ACC-21).
       operationId: aggiornaProfiloCittadino
       security:
         - BearerAuth: []
@@ -780,7 +797,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProfiloCittadino'
         '400':
-          description: Email presente (EMAIL_NON_MODIFICABILE, atomica), anagrafica non valida (NOME_NON_VALIDO/COGNOME_NON_VALIDO), campi MU-Fig.4 non validi (CAMPO_NON_VALIDO) o nessun campo aggiornabile (CAMPO_OBBLIGATORIO).
+          description: Email presente (EMAIL_NON_MODIFICABILE, atomica), anagrafica non valida (NOME_NON_VALIDO/COGNOME_NON_VALIDO), campi MU-Fig.4 non validi (CAMPO_NON_VALIDO) o nessun campo aggiornabile (CAMPO_OBBLIGATORIO); JSON malformato (RICHIESTA_NON_VALIDA).
           content:
             application/json:
               schema:
@@ -797,7 +814,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/Errore'
         '403':
-          description: Token di un ruolo diverso da cittadino oppure account non attivo.
+          description: >-
+            Token di un ruolo diverso da cittadino (RUOLO_NON_AUTORIZZATO)
+            oppure account non attivo (EMAIL_NON_CONFERMATA per `in_attesa`,
+            ACCOUNT_SOSPESO per `sospeso`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
           content:
             application/json:
               schema:
@@ -837,7 +863,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/SessioneResponse'
         '400':
-          description: Password attuale o nuova mancanti, oppure nuova fuori policy.
+          description: Password attuale o nuova mancanti (CAMPO_OBBLIGATORIO), oppure nuova fuori policy (PASSWORD_NON_VALIDA / PASSWORD_COMUNE); JSON malformato (RICHIESTA_NON_VALIDA).
           content:
             application/json:
               schema:
@@ -849,7 +875,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Errore'
         '403':
-          description: Token di un ruolo diverso da cittadino.
+          description: Token di un ruolo diverso da cittadino (RUOLO_NON_AUTORIZZATO) oppure account non attivo a password attuale corretta (EMAIL_NON_CONFERMATA per `in_attesa`, ACCOUNT_SOSPESO per `sospeso`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
           content:
             application/json:
               schema:
@@ -899,7 +931,7 @@ paths:
                       Se l'indirizzo e' registrato, riceverai un'email per
                       reimpostare la password.
         '400':
-          description: Email assente/vuota (CAMPO_OBBLIGATORIO) o malformata (EMAIL_NON_VALIDA).
+          description: Email assente, vuota, non stringa o malformata (EMAIL_NON_VALIDA in tutti i casi; JSON malformato RICHIESTA_NON_VALIDA).
           content:
             application/json:
               schema:
@@ -951,7 +983,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResetResponse'
         '400':
-          description: Token assente (TOKEN_OBBLIGATORIO) o nuova password fuori policy.
+          description: Token assente/vuoto/non stringa (TOKEN_OBBLIGATORIO), nuova password assente (CAMPO_OBBLIGATORIO) o fuori policy (PASSWORD_NON_VALIDA / PASSWORD_COMUNE); JSON malformato (RICHIESTA_NON_VALIDA).
           content:
             application/json:
               schema:
@@ -965,7 +997,7 @@ paths:
               examples:
                 nonValido:
                   value:
-                    error: link di reimpostazione non valido o scaduto
+                    error: link di verifica non valido o scaduto
                     codice: LINK_NON_VALIDO
         '413':
           description: Payload della richiesta troppo grande.
@@ -1049,7 +1081,7 @@ paths:
         `negoziante`, claim `tv` (token_version, US-01) e validità 1 ora.
         Errori generici {error, codice} per password errata o email
         sconosciuta; con credenziali corrette, negozio `sospeso` → 403
-        ACCOUNT_SOSPESO (allineamento US-01/CH-ACC-23 proposta).
+        ACCOUNT_SOSPESO (allineamento US-01/CH-ACC-23).
       operationId: loginNegozio
       security: []
       requestBody:
@@ -1065,6 +1097,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginNegozioResponse'
+        '400':
+          description: JSON malformato (RICHIESTA_NON_VALIDA). Campi assenti/vuoti ricondotti al 401 generico, non al 400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
         '401':
           description: Credenziali non valide (generico).
           content:
@@ -1087,6 +1125,12 @@ paths:
                   value:
                     error: account sospeso
                     codice: ACCOUNT_SOSPESO
+        '413':
+          description: Payload della richiesta troppo grande.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
         '500':
           description: Errore interno inatteso.
           content:
@@ -1206,7 +1250,7 @@ paths:
         CH-ACC-07). US-01: a successo `token_version` è incrementato
         (invalidati tutti i JWT precedenti) e la risposta è 200 con una
         nuova sessione automatica — sostituisce il precedente 204 senza
-        body (CH-ACC-15 proposta).
+        body (CH-ACC-15).
       operationId: cambiaPasswordNegozio
       security:
         - BearerAuth: []
@@ -1224,7 +1268,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/SessioneResponse'
         '400':
-          description: Password attuale o nuova password mancanti/non valide.
+          description: Password attuale o nuova password mancanti (CAMPO_OBBLIGATORIO), oppure nuova fuori policy (PASSWORD_NON_VALIDA / PASSWORD_COMUNE); JSON malformato (RICHIESTA_NON_VALIDA).
           content:
             application/json:
               schema:
@@ -1236,7 +1280,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Errore'
         '403':
-          description: Token di un ruolo diverso da negoziante.
+          description: Token di un ruolo diverso da negoziante (RUOLO_NON_AUTORIZZATO) oppure negozio `sospeso` a password attuale corretta (ACCOUNT_SOSPESO).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
           content:
             application/json:
               schema:
@@ -1275,7 +1325,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResetResponse'
         '400':
-          description: Email assente/vuota o malformata.
+          description: Email assente, vuota, non stringa o malformata (EMAIL_NON_VALIDA in tutti i casi; JSON malformato RICHIESTA_NON_VALIDA).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
           content:
             application/json:
               schema:
@@ -1318,13 +1374,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResetResponse'
         '400':
-          description: Token assente o nuova password fuori policy.
+          description: Token assente/vuoto/non stringa (TOKEN_OBBLIGATORIO), nuova password assente (CAMPO_OBBLIGATORIO) o fuori policy (PASSWORD_NON_VALIDA / PASSWORD_COMUNE); JSON malformato (RICHIESTA_NON_VALIDA).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
         '410':
           description: Link sconosciuto, gia' usato/sostituito o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
           content:
             application/json:
               schema:
@@ -1480,6 +1542,12 @@ paths:
                     token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…
                     ruolo: operatore
                     email: operatore@qualit.local
+        '400':
+          description: JSON malformato (RICHIESTA_NON_VALIDA). Campi assenti/vuoti ricondotti al 401 generico, non al 400.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
         '401':
           description: Credenziali non valide (generico).
           content:
@@ -1493,6 +1561,12 @@ paths:
                     codice: CREDENZIALI_NON_VALIDE
         '403':
           description: Account operatore non attivo (`sospeso`), a credenziali corrette.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
           content:
             application/json:
               schema:
@@ -1532,19 +1606,25 @@ paths:
               schema:
                 $ref: '#/components/schemas/SessioneResponse'
         '400':
-          description: Password attuale o nuova password mancanti/non valide.
+          description: Password attuale o nuova password mancanti (CAMPO_OBBLIGATORIO), oppure nuova fuori policy (PASSWORD_NON_VALIDA / PASSWORD_COMUNE); JSON malformato (RICHIESTA_NON_VALIDA).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
         '401':
-          description: Token non valido/invalidato oppure password attuale errata.
+          description: Token non valido/invalidato (NON_AUTENTICATO) oppure password attuale errata (CREDENZIALI_NON_VALIDE).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
         '403':
-          description: Token di un ruolo diverso da operatore.
+          description: Token di un ruolo diverso da operatore (RUOLO_NON_AUTORIZZATO) oppure operatore `sospeso` a password attuale corretta (ACCOUNT_SOSPESO).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
           content:
             application/json:
               schema:
@@ -1584,7 +1664,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResetResponse'
         '400':
-          description: Email assente/vuota o malformata.
+          description: Email assente, vuota, non stringa o malformata (EMAIL_NON_VALIDA in tutti i casi; JSON malformato RICHIESTA_NON_VALIDA).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
           content:
             application/json:
               schema:
@@ -1627,13 +1713,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ResetResponse'
         '400':
-          description: Token assente o nuova password fuori policy.
+          description: Token assente/vuoto/non stringa (TOKEN_OBBLIGATORIO), nuova password assente (CAMPO_OBBLIGATORIO) o fuori policy (PASSWORD_NON_VALIDA / PASSWORD_COMUNE); JSON malformato (RICHIESTA_NON_VALIDA).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
         '410':
           description: Link sconosciuto, gia' usato/sostituito o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
           content:
             application/json:
               schema:
@@ -2235,8 +2327,8 @@ components:
     GoogleRequest:
       type: object
       description: >-
-        Registrazione Google (US-02, aggiornata da US-01/CH-ACC-19
-        proposta): oltre all'`id_token` è obbligatoria una password locale
+        Registrazione Google (US-02, aggiornata da US-01/CH-ACC-19):
+        oltre all'`id_token` è obbligatoria una password locale
         (maiuscole/cifre/simboli non richiesti: policy OWASP ASVS 5.0 L2,
         CH-ACC-07), salvata solo come hash scrypt nella colonna `pw`.
       required:
@@ -2487,6 +2579,7 @@ components:
       type: object
       required:
         - token
+        - ruolo
         - email
       properties:
         token:
@@ -2581,13 +2674,13 @@ components:
       type: object
       description: >-
         Profilo cittadino autenticato (US-01): tutti i campi di MU-Fig.4.
-        Non contiene `pw`, `google_sub`, `punti` ne' `token_version`.
+        Non contiene `pw`, `google_sub`, `punti`, `stato` ne'
+        `token_version` (campi esclusi, plan D-J e test SP01).
       required:
         - id_utente
         - nome
         - cognome
         - email
-        - stato
         - notifiche_offerte
         - notifiche_email
         - notifiche_sms
@@ -2607,8 +2700,6 @@ components:
           format: email
           maxLength: 255
           description: Fissa per l'account; non modificabile via PATCH.
-        stato:
-          $ref: '#/components/schemas/StatoAccount'
         telefono:
           type: string
           maxLength: 20
@@ -2659,7 +2750,7 @@ components:
           type: string
           maxLength: 20
           nullable: true
-          pattern: ^\+?[0-9\s().-]*$
+          pattern: ^\+?[0-9][0-9 .()\-]*$
           description: Solo caratteri da numero telefonico; `null` azzera.
         indirizzo:
           type: string
