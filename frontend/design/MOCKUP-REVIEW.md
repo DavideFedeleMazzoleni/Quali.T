@@ -219,3 +219,30 @@ requisito vanno registrati come `CH-*` nella sezione 8.
   `us01-operator-reset-conferma-*`, `us01-business-cambio-password-*`),
   `scrollWidth == clientWidth` su tutte le schermate (nessun overflow
   orizzontale) e nessun selettore di ruolo nei form di login.
+- US-01/F-12 (2026-12-17, round finding minori review): verifica
+  `agent-browser a11y` (agent-browser 0.44.0, axe-core 4.12.1) sulla build
+  locale (`npm run build` + `npm run preview`, porta 4173) alle larghezze
+  1280×720 e 390×844, schermate: login business e operatore, reset richiesta,
+  reset conferma (`#/business/reset-password?token=…` e
+  `#/operatori/reset-password?token=…`), cambio password business e
+  operatore. Esito: **0 violazioni** su tutte le schermate a entrambe le
+  larghezze (passes: 25 login business, 24 login operatore e reset, 36–37
+  cambio password); `scrollWidth == clientWidth` ovunque (nessun overflow
+  orizzontale). Residuo dichiarato: `incomplete=1` (`color-contrast`) solo
+  sulle due schermate di cambio password — axe non riesce a determinare lo
+  sfondo dei link della sidebar («parzialmente oscurati») e segnala i glifi
+  decorativi non testuali (`◎` con `aria-hidden`, `.chevron`, già noti dalla
+  verifica della library): sono nodi non valutabili automaticamente, **non**
+  violazioni accertate, e il loro contrasto resta da verificare a mano;
+  la misura completa WCAG 2.1 AA resta di US-14 (`AC-US14-01/02`) e qui non
+  si dichiara conforme. Limiti dell'audit: solo controlli automatizzati
+  axe-core (nessuna verifica con screen reader); cambio password raggiunto
+  con token di sola presenza in `localStorage` (guardia client D15, nessun
+  backend chiamato); login e reset verificati nelle forme iniziali senza
+  backend attivo (messaggi di errore/esito fuori dall'audit). Nel round
+  stesso è stato confermato nel browser il comportamento del token con hash
+  history (F-10/F-11): con `?token=` dopo il `#` le rotte reset mostrano il
+  form di conferma (`Nuova password`), senza token quello di richiesta.
+  Nessuna modifica visiva delle schermate nel round (F-09 cambia solo il
+  testo mostrato a errore di login, F-10/F-11 nessuna superficie): gli
+  screenshot T-12 in `verifica/` non sono stati rigenerati.
