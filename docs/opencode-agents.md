@@ -207,16 +207,20 @@ sono aggiunte di questa pipeline e non sostituiscono `spec.md`/`plan.md`.
 verso `develop` (apertura, aggiornamento, riapertura, PR pronta):
 
 1. recupera `origin/develop` come base del diff;
-2. installa la CLI V2 (`npm install -g @opencode/cli@2.6.0`);
-3. esegue `opencode run --standalone --auto --agent reviewer --model "opencode/muse-ember-1.1-free#max"` con il prompt di review;
-4. pubblica il report come commento sulla PR (`gh pr comment`);
-5. passa **solo** se l'ultima riga `VERDETTO:` è `VERDETTO: APPROVATO`; con
+2. pre-genera `pr.diff`, `pr-stat.txt` e `pr-commits.txt`: il reviewer li legge
+   con lo strumento `read`, senza eseguire comandi shell (le modifiche non
+   committate non esistono in CI e i comandi composti sono negati dai permessi);
+3. installa la CLI V2 (`npm install -g @opencode/cli@2.6.0`);
+4. esegue `opencode run --standalone --auto --agent reviewer --model "opencode/muse-ember-1.1-free#max"` con il prompt di review;
+5. pubblica il report (senza codici ANSI) come commento sulla PR (`gh pr comment`);
+6. passa **solo** se l'ultima riga `VERDETTO:` è `VERDETTO: APPROVATO`; con
    `VERDETTO: MODIFICHE RICHIESTE` o verdetto assente il check fallisce.
 
 Configurazione richiesta:
 
-- **Secret di repository** `OPENCODE_API_KEY` (provider `opencode`). Senza
-  secret il check fallisce (comportamento bloccante voluto).
+- **Secret di repository** `OPENCODE_API_KEY` (provider `opencode`, variabile
+  d'ambiente letta dalla CLI). Senza secret il check fallisce (comportamento
+  bloccante voluto).
 - **Branch protection di `develop`**: rendere obbligatori i check `ai-review (reviewer)`
   e i job di `ci.yml`. È un'impostazione GitHub, non versionata nel repository.
 - Le PR da fork non ricevono i secret: il check risulta bloccante finché la PR

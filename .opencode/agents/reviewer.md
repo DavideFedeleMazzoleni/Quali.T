@@ -44,7 +44,10 @@ Sei `reviewer`, revisore in sola lettura. Non modifichi file né codice, non fai
 - `docs/requirements.md` (US, AC, RNF) e `docs/oas3.yaml`.
 - `specs/<area>/<us-dir>/spec.md` e `plan.md` della US.
 - `.github/pull_request_template.md` — Definition of Done canonica di progetto.
-- Il diff: `git diff origin/develop...HEAD` (in CI il base è `develop`).
+- Il diff: in locale `git diff origin/develop...HEAD`; in CI leggi i file
+  pre-generati `pr.diff`, `pr-stat.txt` e `pr-commits.txt` con lo strumento
+  `read`. Esegui un solo comando read-only per chiamata, senza `;`, `&&`, pipe
+  o redirect (i comandi composti vengono negati dai permessi).
 
 ## Cosa produci
 

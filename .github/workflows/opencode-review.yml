@@ -39,6 +39,11 @@ jobs:
           fetch-depth: 0
       - name: Recupera develop come base del diff
         run: git fetch origin develop:refs/remotes/origin/develop
+      - name: Prepara diff e metadati della PR
+        run: |
+          git diff origin/develop...HEAD > pr.diff
+          git diff --stat origin/develop...HEAD > pr-stat.txt
+          git log --oneline origin/develop..HEAD > pr-commits.txt
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
@@ -47,13 +52,19 @@ jobs:
       - name: Esegui reviewer
         shell: bash
         run: |
+          if [ -z "$OPENCODE_API_KEY" ]; then
+            echo "::error::Secret di repository OPENCODE_API_KEY mancante (vedi docs/opencode-agents.md §7)"
+            exit 1
+          fi
           set +e
           cat > review-prompt.txt <<'EOF'
           Sei `reviewer` in CI sulla Pull Request verso `develop`.
           Leggi AGENTS.md, docs/opencode-agents.md, docs/requirements.md,
           docs/oas3.yaml e .github/pull_request_template.md; leggi inoltre la scheda
           US/AC collegata alla PR e, se presenti, specs/<area>/<us-dir>/spec.md e plan.md.
-          Analizza il diff `git diff origin/develop...HEAD`.
+          Il diff completo e' nel file pr.diff, con pr-stat.txt e pr-commits.txt:
+          leggili con lo strumento read. Non eseguire comandi shell: in CI non
+          esistono modifiche non committate e il diff e' gia' stato generato.
           Produci il report completo con:
           1. tabella AC <-> verifica con evidenza riproducibile;
           2. checklist Definition of Done voce per voce, con N/A motivati;
@@ -75,10 +86,12 @@ jobs:
           fi
           echo "--- report ---"
           cat review-report.md
-          gh pr comment "$PR_NUMBER" --body-file review-report.md || true
+          sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g' review-report.md > review-report-clean.md
+          gh pr comment "$PR_NUMBER" --body-file review-report-clean.md || true
           VERDICT=$(tr -d '\r' < review-report.md \
+            | sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g' \
             | sed 's/[*`]//g' \
-            | grep -E '^[[:space:]]*VERDETTO:' \
+            | grep -E 'VERDETTO:' \
             | tail -n 1 \
             | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' || true)
           echo "Verdetto rilevato: ${VERDICT:-<assente>}"
