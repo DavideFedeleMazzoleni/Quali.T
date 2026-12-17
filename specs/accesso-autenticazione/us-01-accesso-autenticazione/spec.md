@@ -589,7 +589,7 @@ modificabile»):
   (booleani stretti). `telefono`/`indirizzo`/`foto` sono **annullabili**
   con `null` esplicito; stringa vuota dopo trim = campo non valido
   (per azzerare si usa `null`). `nome`/`cognome` non annullabili.
-- **In lettura** (`GET`): `id_utente`, `nome`, `cognome`, `email`, `stato`,
+- **In lettura** (`GET`): `id_utente`, `nome`, `cognome`, `email`,
   `telefono`, `indirizzo`, `foto`, `notifiche_offerte`, `notifiche_email`,
   `notifiche_sms`.
 - **Esclusi**: `pw`, `google_sub`, `punti`, `stato`, `data_verifica_email`,
