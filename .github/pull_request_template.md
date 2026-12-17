@@ -22,6 +22,7 @@
 - [ ] I requisiti non funzionali pertinenti sono verificati, con modalità, esito e limiti documentati (per gli RNF di misura — prestazioni, scalabilità, accessibilità/SUS — rimando alle US-11…US-14).
 - [ ] Nessuna credenziale nel repository: i valori reali stanno solo nel file .env, mentre .env.example riporta solo i nomi.
 - [ ] La traceability RF → US → AC → test è aggiornata.
+- [ ] La documentazione impattata è coerente con il diff (README e guide di area, backlog, diagrammi, esempi di configurazione, OAS): task finale `T-DOCS` eseguito oppure `N/A` motivati; la review contiene la sezione `Coerenza documentale` senza finding bloccanti aperti.
 ### Design e interfaccia (se la PR tocca `frontend/`)
 - [ ] Se cambiano valori o componenti: `DESIGN.md` e `frontend/design/tokens.css` aggiornati e `npx --yes @google/design.md@0.5.0 lint DESIGN.md` con 0 errori e 0 warning.
 - [ ] `cd frontend; npm run design:check` e `npm run build` passano.

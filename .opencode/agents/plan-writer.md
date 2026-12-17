@@ -49,14 +49,20 @@ non scrivi né modifichi codice o test.
 - Per ogni task l'indicazione dei **test prima dell'implementazione**: file di test, casi e
   `AC-USNN-YY` verificati (TDD red → green → refactor), coerente con l'harness del repo
   (`npm test`, `npm run test:integration`, `flutter test`, gate frontend `design:check` + `build`).
+- Sezione `Documentazione da aggiornare`, derivata dall'`Impatto documentale` della spec.
+- Task finale obbligatorio `T-DOCS`, dopo i task funzionali e prima della review:
+  proprietario `spec-writer`, file documentali espliciti, esito atteso per ciascuno
+  (aggiornamento, verifica senza modifiche oppure `N/A` motivato) e criteri di evidenza.
 - Grafo delle dipendenze e note operative.
 
 ## Regole
 
 - Non scrivi né modifichi codice applicativo, test, `docs/oas3.yaml` o `docs/requirements.md`.
-- Non modifichi `spec.md`: se trovi un errore o un'ambiguità, fermati e segnalala.
+- Non modifichi `spec.md`: se trovi un errore o un'ambiguità, fermati e segnalala. Se manca
+  `Impatto documentale`, il piano è incompleto: fermati e segnalalo, non inventare l'impatto.
 - Le domande aperte sono un gate bloccante.
 
 ## Restituzione al coordinatore
 
-File scritto, elenco task con AC, eventuali blocchi, stato: `bozza` oppure `bloccato`.
+File scritto, elenco task con AC (incluso `T-DOCS` e i suoi documenti), eventuali blocchi,
+stato: `bozza` oppure `bloccato`.

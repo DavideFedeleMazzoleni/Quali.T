@@ -281,8 +281,13 @@ progettazione o l'artefatto da cui dipende la risposta.
 - Mantieni italiano per documentazione, commenti, messaggi utente e nomi dei
   campi già esistenti (es. `id_utente`, `pw`, `punti`); non rinominare campi o
   endpoint esistenti senza richiesta esplicita.
-- Aggiorna la documentazione solo quando il comportamento cambia; non duplicare
-  i requisiti in altri file.
+- Aggiorna la documentazione quando il comportamento cambia; non duplicare
+  i requisiti in altri file. Ogni spec dichiara l'`Impatto documentale`, ogni plan
+  contiene un task finale `T-DOCS` eseguito da `spec-writer`, la review ha una sezione
+  obbligatoria di coerenza documentale e `/pr` non apre la PR senza evidenza di chiusura
+  o `N/A` motivati. Sono bloccanti le affermazioni fattualmente false su setup, stato US,
+  architettura, contratti, variabili/comandi o procedure; i file normativi restano
+  soggetti ad `ask`/gate (decisione D18).
 - Considera `specs/` come punto di partenza per nuove specifiche, una cartella per
   area e una per user story, citando gli ID interessati.
 - La specifica OpenAPI 3 vive in `docs/oas3.yaml` (presente su `develop`).
@@ -356,8 +361,8 @@ Pipeline AI-native OpenCode (dalla root; dettagli e gate in `docs/opencode-agent
 /refine US-NN         # refinement + AC + GAP/CLAR (bozza) → /gate <refinement.md>
 /spec US-NN           # intent/spec.md + estensione docs/oas3.yaml (bozza) → /gate <spec.md>
 /plan US-NN           # plan.md con task TDD (bozza) → /gate <plan.md>
-/implement US-NN      # TDD task per task, commit con ID
-/review US-NN         # tabella AC ↔ verifica, DoD, verdetto in review.md
+/implement US-NN      # TDD task per task + T-DOCS finale di spec-writer
+/review US-NN         # AC ↔ verifica, coerenza documentale, DoD, verdetto in review.md
 /pr US-NN             # push + gh pr create --base develop (solo umano fa approvazione e merge)
 ```
 
@@ -409,8 +414,11 @@ scrivere codice:
    decisioni di §11 non ratificate che impattano l'AC, prerequisiti ambiente mancanti
    (MariaDB, Flutter SDK, credenziali Google).
 5. Chiudi con: `git diff --stat` coerente con la whitelist dichiarata, test verdi
-   (o N/A motivati), `docs/oas3.yaml` aggiornato per gli endpoint toccati, backlog
-   **non** marcato Done senza DoD completa.
+   (o N/A motivati), `docs/oas3.yaml` aggiornato per gli endpoint toccati, task finale
+   `T-DOCS` eseguito con report documento per documento (o `N/A` motivati nella spec),
+   sezione di coerenza documentale esplicitata in review e backlog **non** marcato Done
+   senza merge e DoD completa. Prima del merge, la documentazione descrive lo stato reale
+   del branch/PR, non dichiara la US completata in `develop`.
 
 ---
 
@@ -453,6 +461,7 @@ nuova decisione registrata qui o come `CH-*` in `docs/requirements.md` §8.
 | D15 | Login negoziante web reale con JWT in `localStorage` (chiave `qualit-token`, già letta da `src/api/business.js`) (2026-12-16): la guardia router richiede ruolo+token (sola presenza lato client, autorità server); in dev chiamate API via proxy Vite same-origin (niente CORS né nuove dipendenze backend), altrove serve `VITE_API_BASE_URL`. Rischio residuo accettato per il prototipo: token in localStorage, scadenza non verificata lato client; cookie httpOnly rimandato a decisione dedicata. Login operatore resta dimostrativo e dichiarato in UI (US-01/US-10). |
 | D16 | Pipeline AI-native OpenCode (2026-12-17), derivata da SDD pp. 77–82 (documento locale non versionato): 7 agenti in `.opencode/agents/` con effort per variante (`provider/model#variant`), `trade-coordinator` come `default_agent` e unico primary orchestratore, specialisti `requirements-engineer`, `spec-writer`, `plan-writer`, `backend-developer`, `frontend-developer` come subagent, `reviewer` (`mode: all`) read-only; 8 comandi in `.opencode/commands/` (`/us-start`, `/refine`, `/gate`, `/spec`, `/plan`, `/implement`, `/review`, `/pr`). Vincoli: ambiente sequenziale (una US alla volta, nessun worktree), nessun agente separato per i test (TDD eseguito dagli sviluppatori), domande aperte come gate bloccante (l'artefatto resta `bozza` finché non sono chiuse e solo l'umano approva con `/gate`), merge/approvazione PR/rebase/force-push negati agli agenti dai permessi globali, modifica di `docs/requirements.md`, `AGENTS.md` e `.github/pull_request_template.md` soggetta ad `ask`. Check CI `ai-review (reviewer)` in `.github/workflows/opencode-review.yml` (`opencode run --agent reviewer`, esito bloccante se il verdetto non è `VERDETTO: APPROVATO`). Dettagli e limiti in `docs/opencode-agents.md`. |
 | D17 | Pipeline OpenCode su **Google Vertex AI** (2026-12-17), progetto `cdg-2026-disi-ingsoftware-allo`, location `global`, in sostituzione dei modelli gratuiti `opencode/*-free` (limiti non sufficienti). Suddivisione scelta dopo il cross-check Artificial Analysis/Vertex: `muse-ember-1.1` per 6 agenti con effort `low` (coordinator), `medium` (plan-writer), `high` (requirements-engineer, spec-writer, backend-developer, frontend-developer); `deepseek-ai/deepseek-v4.1-flash-1017-maas` solo per `reviewer` (toggle reasoning, nessun effort), una chiamata per PR per avere un modello indipendente. Evidenza: AA cost/task $0,0773 Ember 1.1 (max) vs $0,86 DeepSeek 1214 (max) a parità di Intelligence Index 41; Haiku 5.5 $1,87 e Gemini 3.8 Flash $3,02, quindi scartati. Prezzi Vertex: Ember $0,07/$0,35/$0,002 per 1M; DeepSeek 1017 $0,30/$1,20/$0,006. CI `ai-review`: autenticazione con Workload Identity Federation (`google-github-actions/auth`, `id-token: write`), variabili di repository `GCP_WIF_PROVIDER` e `GCP_SERVICE_ACCOUNT`, rimozione di `OPENCODE_API_KEY`, blocco esplicito delle PR da fork prima dell'autenticazione. Rischi annotati: modelli `beta`, AA ha misurato DeepSeek 1214 vs Vertex 1017, AA non pubblica dati per effort Ember sotto `max`; monitorare budget GCP e primo smoke test. Dettagli in `docs/opencode-agents.md` §2, §5–§7. |
+| D18 | Chiusura documentale obbligatoria della pipeline (2026-12-17): ogni spec contiene `Impatto documentale`, ogni piano un task finale `T-DOCS` eseguito da `spec-writer` dopo i task funzionali, il coordinatore ne audita report e diff prima della review, `reviewer` produce una sezione `Coerenza documentale` e `/pr` è bloccato da incoerenze fattuali o assenza di evidenza/`N/A` motivati. Matrice manuale trigger→documenti, nessun nuovo script in questa fase. `spec-writer` può aggiornare README, backlog, diagrammi, OAS e README di area nei percorsi consentiti; requisiti, `AGENTS.md` e template PR restano soggetti ad `ask`/gate umano. Evidenza del problema: README non aggiornato alla chiusura US-01, corretto solo su segnalazione umana prima del merge. Dettagli in `docs/opencode-agents.md` §3–§4. |
 
 ### Prerequisiti US-02 verificati (2026-12-15)
 

@@ -63,7 +63,9 @@ Sei `frontend-developer`. Implementi la US frontend (web Vue in `frontend/`, app
   cromatici; WCAG 2.1 AA; `<main>` una sola volta; token `var(--...)` e classi della library.
 - Se cambiano valori/componenti: aggiorna prima `DESIGN.md`/`tokens.css` secondo `AGENTS.md` §12.
 - Non modificare `spec.md`, `plan.md`, `docs/requirements.md`, `docs/oas3.yaml` (salvo quanto
-  esplicitamente previsto dal piano) né `specs/**`.
+  esplicitamente previsto dal piano) né `specs/**`. Aggiorna soltanto la documentazione
+  adiacente prevista dal task (es. documenti di design e README dell'area); la
+  riconciliazione documentale finale resta al task `T-DOCS` di `spec-writer`.
 - Non aggiungere dipendenze fuori da quanto previsto da spec/plan.
 - Se un task non torna o emerge un requisito non previsto: fermati e riferisci; non correggere
   il piano in silenzio.
