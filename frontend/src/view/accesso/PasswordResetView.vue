@@ -11,11 +11,12 @@ import { richiediResetPassword, confermaResetPassword } from '../../api/business
 const route = useRoute()
 const isOperatore = computed(() => route.meta.surface === 'operatore')
 const loginPath = computed(() => (isOperatore.value ? '/operatori/login' : '/business/login'))
-const tokenDalLink = computed(() => {
-  const daQuery = typeof route.query.token === 'string' ? route.query.token : ''
-  if (daQuery) return daQuery
-  return new URLSearchParams(window.location.search).get('token') ?? ''
-})
+// US-01 / F-10: con hash history il token del link email sta solo dopo il
+// `#` (es. #/business/reset-password?token=..., link assoluti da
+// FRONTEND_BASE_URL, round c104dac) ed e' esposto da route.query. Nessun
+// fallback su window.location.search: quella stringa e' prima del `#` e
+// con questo router non contiene mai il token.
+const tokenDalLink = computed(() => (typeof route.query.token === 'string' ? route.query.token : ''))
 const inConferma = computed(() => !!tokenDalLink.value)
 
 const form = reactive({ email: '', nuovaPassword: '', confermaPassword: '' })

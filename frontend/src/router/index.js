@@ -33,7 +33,9 @@ router.beforeEach((to) => {
   if (to.meta.role === 'operatore' && !(role === 'operatore' && hasToken)) return '/operatori/login'
   // Già autenticato: rimbalza solo alla dashboard della stessa superficie
   // (le due aree restano separate, spec §8.3); mai sui reset con token nel link.
-  const staReimpostando = to.name?.includes('password-reset') && (to.query.token || window.location.search.includes('token='))
+  // US-01 / F-11: hash history, il token e' solo in to.query (dopo il `#`
+  // del link email); niente fallback su window.location.search (vuoto qui).
+  const staReimpostando = to.name?.includes('password-reset') && !!to.query.token
   if (to.meta.guest && !staReimpostando) {
     if (role === 'negoziante' && hasToken && to.meta.surface === 'negoziante') return '/business/dashboard'
     if (role === 'operatore' && hasToken && to.meta.surface === 'operatore') return '/operatori/dashboard'
