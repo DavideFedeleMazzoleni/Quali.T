@@ -26,11 +26,13 @@ export function scadenzaTokenReset(ora = new Date()) {
 }
 
 // US-01 / spec §5.5/§8: link reset per ruolo. Il cittadino usa il deep link
-// mobile; negozio/operatore un percorso web. Il token viene poi sempre
-// POSTato nel body e mai loggato.
+// mobile (invariato); negozio/operatore un percorso web. Il router Vue usa
+// hash history (createWebHashHistory), quindi i link web hanno il prefisso
+// "#/" (US-01 / T-14, AC-US01-07). Il token viene poi sempre POSTato nel
+// body e mai loggato.
 export function linkResetPassword(token, ruolo) {
   const t = encodeURIComponent(token);
   if (ruolo === "cittadino") return `qualit://reimposta-password?token=${t}`;
-  if (ruolo === "operatore") return `/operatori/reset-password?token=${t}`;
-  return `/business/reset-password?token=${t}`; // negoziante / negozio
+  if (ruolo === "operatore") return `#/operatori/reset-password?token=${t}`;
+  return `#/business/reset-password?token=${t}`; // negoziante / negozio
 }

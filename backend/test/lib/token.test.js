@@ -40,11 +40,15 @@ describe("T-06 token", () => {
     expect(scadenzaTokenReset(base).toISOString()).toBe("2026-12-17T11:00:00.000Z");
   });
 
-  test("14. [AC-US01-07] linkResetPassword: deep link cittadino, percorso web negozio/operatore", () => {
+  // US-01 / T-14: il router Vue usa hash history (createWebHashHistory in
+  // frontend/src/router/index.js), quindi i link web devono avere il "#/".
+  test("14. [AC-US01-07] linkResetPassword: deep link cittadino, link web hash per negozio/operatore", () => {
     expect(linkResetPassword("tok", "cittadino")).toBe("qualit://reimposta-password?token=tok");
-    expect(linkResetPassword("tok", "negoziante")).toContain("token=tok");
-    expect(linkResetPassword("tok", "negozio")).toContain("token=tok");
-    expect(linkResetPassword("tok", "operatore")).toContain("token=tok");
+    expect(linkResetPassword("tok", "negoziante")).toBe("#/business/reset-password?token=tok");
+    expect(linkResetPassword("tok", "negozio")).toBe("#/business/reset-password?token=tok");
+    expect(linkResetPassword("tok", "operatore")).toBe("#/operatori/reset-password?token=tok");
     expect(linkResetPassword("a+b", "cittadino")).toBe("qualit://reimposta-password?token=a%2Bb");
+    expect(linkResetPassword("a+b", "negoziante")).toBe("#/business/reset-password?token=a%2Bb");
+    expect(linkResetPassword("a+b", "operatore")).toBe("#/operatori/reset-password?token=a%2Bb");
   });
 });
