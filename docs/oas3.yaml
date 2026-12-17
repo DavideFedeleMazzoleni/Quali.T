@@ -8,11 +8,14 @@
 # Sezioni /prodotti* e /health* aggiunte con l'allineamento schema/OAS: descrivono
 # le rotte reali di routes/prodotti.js e app.js (catalogo del negozio autenticato
 # e ricerca pubblica), gia' presenti in develop dalla sessione US-06.
+# Sezione US-01 (spec adottata nel refinement approvato; proposte CH-ACC-15..23
+# ratificate il 2026-12-17, registrazione formale al gate della spec): login/cambio/reset per i tre ruoli, login Google cittadino,
+# profilo cittadino, claim tv/token_version, codici distinti in_attesa/sospeso.
 openapi: 3.0.3
 
 info:
   title: Quali.T API
-  version: 0.5.0
+  version: 0.6.0
   description: >-
     Specifica OpenAPI 3 delle API backend di Quali.T, l'applicazione per la
     scoperta e la prenotazione dei prodotti locali nella città di Trento.
@@ -31,6 +34,16 @@ info:
     mappa centrale hanno la forma { "error": "...", "codice": "..." },
     dove `codice` è stabile, in maiuscolo snake case e indipendente dalla
     lingua (CH-ACC-11).
+    Questa versione copre anche US-01 (RF1, RF2, RF4 / UC-03): login cittadino
+    (email/password e Google, con collegamento automatico condizionato),
+    login negoziante allineato e login operatore da superficie separata,
+    cambio password con nuova sessione (invalidazione dei token precedenti
+    via claim `tv`/`token_version`, scadenza JWT 1 ora per tutti i ruoli),
+    reset password con link monouso per i tre ruoli e profilo cittadino
+    (`GET/PATCH /utenti/me` sui campi di MU-Fig.4, email fissa; reset con
+    202 uniforme anche in cooldown). Le `CH-ACC-15`…`CH-ACC-23` di US-01 sono
+    ratificate il 2026-12-17; registrazione formale in `docs/requirements.md` §8
+    al gate della spec.
 
 servers:
   - url: http://localhost:3000
@@ -39,7 +52,8 @@ servers:
 tags:
   - name: utenti
     description: >-
-      Registrazione e verifica dell'account cittadino (US-02 / RF4 / UC-04).
+      Registrazione e verifica dell'account cittadino (US-02 / RF4 / UC-04);
+      accesso, profilo e password del cittadino (US-01 / RF1, RF2, RF4 / UC-03).
   - name: negozi
     description: >-
       Registrazione, accesso, profilo e ricerca dei negozi (US-06 / RF1, RF5 / UC-07).
@@ -50,8 +64,14 @@ tags:
   - name: sistema
     description: >-
       Endpoint di health del servizio (liveness e readiness).
+  - name: operatori
+    description: >-
+      Accesso dell'operatore comunale unico (US-01 / RF1, RF2 / UC-03):
+      login, cambio password e reset da superficie separata.
 
-x-specifica: specs/accesso-autenticazione/us-02-registrazione-cittadino/spec.md
+x-specifica:
+  - specs/accesso-autenticazione/us-02-registrazione-cittadino/spec.md
+  - specs/accesso-autenticazione/us-01-accesso-autenticazione/spec.md
 
 paths:
   /utenti:
@@ -379,6 +399,11 @@ paths:
         un account cittadino, Google o locale, con la stessa email viene
         restituito 409 senza collegare automaticamente le identità. Se
         l'email appartiene a un negozio il cittadino viene creato (AC-US02-03).
+        US-01 (CH-ACC-19 proposta): la `password` locale è ora obbligatoria
+        gia' in registrazione (policy CH-ACC-07 con contesto
+        email/nome/cognome del provider) e l'account nasce con `pw`
+        impostata, abilitando cambio/reset locali e il successivo login
+        Google (`POST /utenti/google/login`).
       operationId: registraCittadinoGoogle
       security: []
       requestBody:
@@ -391,11 +416,12 @@ paths:
               valido:
                 value:
                   id_token: eyJhbGciOiJSUzI1NiIsImtpZCI6IjEyMyJ9…
+                  password: esempio-lungo-e-non-comune
       responses:
         '201':
           description: >-
-            Account cittadino creato e già attivo; nessuna email di verifica
-            viene inviata.
+            Account cittadino creato e già attivo, con password locale
+            impostata; nessuna email di verifica viene inviata.
           content:
             application/json:
               schema:
@@ -409,7 +435,10 @@ paths:
                     email: giulia.bianchi@gmail.com
                     stato: attivo
         '400':
-          description: id_token assente, vuoto o non stringa.
+          description: >-
+            id_token assente, vuoto o non stringa (ID_TOKEN_OBBLIGATORIO);
+            password locale assente (CAMPO_OBBLIGATORIO) o fuori policy
+            (PASSWORD_NON_VALIDA / PASSWORD_COMUNE, US-01).
           content:
             application/json:
               schema:
@@ -419,6 +448,10 @@ paths:
                   value:
                     error: id_token obbligatorio
                     codice: ID_TOKEN_OBBLIGATORIO
+                passwordMancante:
+                  value:
+                    error: password obbligatoria
+                    codice: CAMPO_OBBLIGATORIO
         '401':
           description: >-
             Identità Google non valida (IDENTITA_GOOGLE_NON_VALIDA: firma,
@@ -492,6 +525,461 @@ paths:
                     error: servizio Google non disponibile
                     codice: SERVIZIO_GOOGLE_NON_DISPONIBILE
 
+  /utenti/login:
+    post:
+      tags:
+        - utenti
+      summary: Accede all'area cittadino con email e password (US-01)
+      description: >-
+        Verifica email e password di un account cittadino `attivo` e
+        restituisce un JWT con ruolo `cittadino`, claim `tv`
+        (token_version) e validità 1 ora (AC-US01-01, AC-US01-02).
+        Errori generici che non rivelano quale dato sia errato; con
+        credenziali corrette, messaggio distinto per account `in_attesa`
+        (403 EMAIL_NON_CONFERMATA, con reinvio verifica US-02) o `sospeso`
+        (403 ACCOUNT_SOSPESO). Campi assenti/vuoti: stesso 401 generico.
+      operationId: loginCittadino
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Accesso riuscito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessioneResponse'
+              examples:
+                ok:
+                  value:
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…
+                    ruolo: cittadino
+                    email: mario.rossi@email.it
+        '401':
+          description: Credenziali non valide (generico).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                generico:
+                  value:
+                    error: credenziali non valide
+                    codice: CREDENZIALI_NON_VALIDE
+        '403':
+          description: Account `in_attesa` (EMAIL_NON_CONFERMATA) o `sospeso` (ACCOUNT_SOSPESO), a credenziali corrette.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                inAttesa:
+                  value:
+                    error: email da confermare
+                    codice: EMAIL_NON_CONFERMATA
+                sospeso:
+                  value:
+                    error: account sospeso
+                    codice: ACCOUNT_SOSPESO
+        '413':
+          description: Payload della richiesta troppo grande.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /utenti/google/login:
+    post:
+      tags:
+        - utenti
+      summary: Accede all'area cittadino con identità Google (US-01)
+      description: >-
+        Distinto dalla registrazione Google US-02 (`POST /utenti/google`):
+        questo endpoint non crea mai account. Verifica l'`id_token`
+        (firma, issuer, audience, scadenza, email_verified); poi:
+        `google_sub` già collegato → login su quell'account; nessun
+        collegamento ma email Google verificata coincidente con un account
+        cittadino solo-password `attivo` → collegamento automatico
+        condizionato e login (CH-ACC-22 proposta); account `in_attesa`/
+        `sospeso` → 403 distinto senza collegamento; nessun account
+        cittadino per quella email → 403 REGISTRAZIONE_NECESSARIA con
+        invito alla registrazione. JWT con ruolo `cittadino`, claim `tv`,
+        validità 1 ora (AC-US01-04, AC-US01-02).
+      operationId: loginCittadinoGoogle
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginGoogleRequest'
+      responses:
+        '200':
+          description: Accesso riuscito (anche via collegamento automatico condizionato).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessioneResponse'
+        '400':
+          description: id_token assente, vuoto o non stringa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                tokenMancante:
+                  value:
+                    error: id_token obbligatorio
+                    codice: ID_TOKEN_OBBLIGATORIO
+        '401':
+          description: Identità Google non valida/non verificata (codici US-02) oppure email/sub incoerenti con gli account esistenti (CREDENZIALI_NON_VALIDE).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                identitaNonValida:
+                  value:
+                    error: identita Google non valida
+                    codice: IDENTITA_GOOGLE_NON_VALIDA
+                generico:
+                  value:
+                    error: credenziali non valide
+                    codice: CREDENZIALI_NON_VALIDE
+        '403':
+          description: Nessun account cittadino (REGISTRAZIONE_NECESSARIA), oppure account `in_attesa`/`sospeso` (codici distinti, nessun collegamento).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                registrazione:
+                  value:
+                    error: nessun account cittadino associato, registrati prima
+                    codice: REGISTRAZIONE_NECESSARIA
+                inAttesa:
+                  value:
+                    error: email da confermare
+                    codice: EMAIL_NON_CONFERMATA
+                sospeso:
+                  value:
+                    error: account sospeso
+                    codice: ACCOUNT_SOSPESO
+        '413':
+          description: Payload della richiesta troppo grande.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '503':
+          description: Certificati pubblici Google non raggiungibili (o GOOGLE_CLIENT_IDS non configurato).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                googleNonDisponibile:
+                  value:
+                    error: servizio Google non disponibile
+                    codice: SERVIZIO_GOOGLE_NON_DISPONIBILE
+
+  /utenti/me:
+    get:
+      tags:
+        - utenti
+      summary: Consulta il profilo del cittadino autenticato (US-01)
+      description: >-
+        Profilo del cittadino attivo dal token (ruolo `cittadino`): tutti i
+        campi di MU-Fig.4, inclusa l'email associata. Non espone `pw`,
+        `google_sub`, `punti` ne' `token_version` (AC provvisorio
+        AC-US01-08; CH-ACC-21 ratificata, registrazione al gate).
+      operationId: leggiProfiloCittadino
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profilo del cittadino.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfiloCittadino'
+        '401':
+          description: Token assente, non valido, scaduto o invalidato da cambio/reset.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                nonAutenticato:
+                  value:
+                    error: autenticazione richiesta
+                    codice: NON_AUTENTICATO
+        '403':
+          description: Token di un ruolo diverso da cittadino (RUOLO_NON_AUTORIZZATO) oppure account non attivo (codici distinti).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                ruolo:
+                  value:
+                    error: ruolo non autorizzato
+                    codice: RUOLO_NON_AUTORIZZATO
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+    patch:
+      tags:
+        - utenti
+      summary: Modifica il profilo del cittadino autenticato (US-01)
+      description: >-
+        Aggiorna un sottoinsieme dei campi `MU-Fig.4` diversi dall'email:
+        `nome`, `cognome`, `telefono`, `indirizzo`, `foto` (solo
+        riferimento: URL http(s) o percorso relativo, mai binario) e le
+        preferenze `notifiche_offerte`/`notifiche_email`/`notifiche_sms`.
+        `telefono`/`indirizzo`/`foto` sono annullabili con `null`.
+        L'email è fissa/non modificabile: se presente nel body la richiesta
+        è rifiutata con 400 EMAIL_NON_MODIFICABILE in modo atomico (nessuna
+        modifica applicata, senza riverifica); stessa atomicità per ogni
+        altro errore di validazione. Campi sconosciuti ignorati; nessun
+        campo aggiornabile → 400 CAMPO_OBBLIGATORIO
+        (AC provvisori AC-US01-09, AC-US01-10; CH-ACC-21 ratificata).
+      operationId: aggiornaProfiloCittadino
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfiloCittadinoPatchRequest'
+      responses:
+        '200':
+          description: Profilo aggiornato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfiloCittadino'
+        '400':
+          description: Email presente (EMAIL_NON_MODIFICABILE, atomica), anagrafica non valida (NOME_NON_VALIDO/COGNOME_NON_VALIDO), campi MU-Fig.4 non validi (CAMPO_NON_VALIDO) o nessun campo aggiornabile (CAMPO_OBBLIGATORIO).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                emailFissa:
+                  value:
+                    error: email non modificabile
+                    codice: EMAIL_NON_MODIFICABILE
+        '401':
+          description: Token assente, non valido, scaduto o invalidato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '403':
+          description: Token di un ruolo diverso da cittadino oppure account non attivo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /utenti/me/password:
+    post:
+      tags:
+        - utenti
+      summary: Cambia la password del cittadino autenticato (US-01)
+      description: >-
+        Richiede la password attuale e la nuova password (policy
+        CH-ACC-07). A successo: password aggiornata, `token_version`
+        incrementato (tutti i JWT precedenti invalidati, incluso quello
+        usato per il cambio) e nuova sessione automatica nella risposta
+        (AC-US01-06).
+      operationId: cambiaPasswordCittadino
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioPasswordRequest'
+      responses:
+        '200':
+          description: Password aggiornata; nuova sessione valida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessioneResponse'
+        '400':
+          description: Password attuale o nuova mancanti, oppure nuova fuori policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '401':
+          description: Token non valido/invalidato (NON_AUTENTICATO) oppure password attuale errata (CREDENZIALI_NON_VALIDE).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '403':
+          description: Token di un ruolo diverso da cittadino.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /utenti/password-reset:
+    post:
+      tags:
+        - utenti
+      summary: Richiede il reset della password del cittadino (US-01)
+      description: >-
+        Per un account cittadino `attivo` genera un token monouso (solo
+        hash SHA-256 in DB, validità 1 ora), invalida i token di reset
+        precedenti e accoda l'email (outbox in sviluppo). La risposta è
+        sempre 202 generica, anche per email sconosciute o account non
+        attivi (nessuna scrittura in quei casi), per evitare
+        l'enumerazione. Cooldown 60 s dalla richiesta ammessa: entro il
+        cooldown la risposta è la stessa 202 uniforme, senza nuova
+        emissione e senza invalidare il token precedente, che resta valido
+        finche' una richiesta ammessa non lo sostituisce (AC-US01-07;
+        decisione C-06: nessun 429/Retry-After sul reset).
+      operationId: richiedeResetPasswordCittadino
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+      responses:
+        '202':
+          description: Richiesta accettata (risposta identica per email note e ignote).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetResponse'
+              examples:
+                accettata:
+                  value:
+                    message: >-
+                      Se l'indirizzo e' registrato, riceverai un'email per
+                      reimpostare la password.
+        '400':
+          description: Email assente/vuota (CAMPO_OBBLIGATORIO) o malformata (EMAIL_NON_VALIDA).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '413':
+          description: Payload della richiesta troppo grande.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '503':
+          description: Accodamento email non riuscito; transazione annullata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /utenti/password-reset/conferma:
+    post:
+      tags:
+        - utenti
+      summary: Conferma il reset della password del cittadino (US-01)
+      description: >-
+        Consuma il token monouso (nel body, mai in query string) e imposta
+        la nuova password (policy CH-ACC-07, non consuma il token se
+        fuori policy). Incrementa `token_version` invalidando i JWT
+        precedenti; nessun auto-login: nessun JWT nella risposta. Token
+        sconosciuto, usato/sostituito o scaduto → 410 LINK_NON_VALIDO
+        identico (AC-US01-07).
+      operationId: confermaResetPasswordCittadino
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetConfermaRequest'
+      responses:
+        '200':
+          description: Password reimpostata; accedere con la nuova password.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetResponse'
+        '400':
+          description: Token assente (TOKEN_OBBLIGATORIO) o nuova password fuori policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '410':
+          description: Link sconosciuto, gia' usato/sostituito o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                nonValido:
+                  value:
+                    error: link di reimpostazione non valido o scaduto
+                    codice: LINK_NON_VALIDO
+        '413':
+          description: Payload della richiesta troppo grande.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
   /negozi:
     post:
       tags:
@@ -558,8 +1046,10 @@ paths:
       summary: Accede all'area business del negozio
       description: >-
         Verifica email e password e restituisce un JWT con ruolo
-        `negoziante` valido un'ora. Errori generici per password errata,
-        email sconosciuta o account non attivo.
+        `negoziante`, claim `tv` (token_version, US-01) e validità 1 ora.
+        Errori generici {error, codice} per password errata o email
+        sconosciuta; con credenziali corrette, negozio `sospeso` → 403
+        ACCOUNT_SOSPESO (allineamento US-01/CH-ACC-23 proposta).
       operationId: loginNegozio
       security: []
       requestBody:
@@ -576,11 +1066,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/LoginNegozioResponse'
         '401':
-          description: Credenziali non valide.
+          description: Credenziali non valide (generico).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
+              examples:
+                generico:
+                  value:
+                    error: credenziali non valide
+                    codice: CREDENZIALI_NON_VALIDE
+        '403':
+          description: Negozio `sospeso`, a credenziali corrette.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                sospeso:
+                  value:
+                    error: account sospeso
+                    codice: ACCOUNT_SOSPESO
         '500':
           description: Errore interno inatteso.
           content:
@@ -695,7 +1201,12 @@ paths:
       tags:
         - negozi
       summary: Cambia la password del negozio autenticato
-      description: Richiede la password attuale e la nuova password (minimo 8 caratteri).
+      description: >-
+        Richiede la password attuale e la nuova password (policy
+        CH-ACC-07). US-01: a successo `token_version` è incrementato
+        (invalidati tutti i JWT precedenti) e la risposta è 200 con una
+        nuova sessione automatica — sostituisce il precedente 204 senza
+        body (CH-ACC-15 proposta).
       operationId: cambiaPasswordNegozio
       security:
         - BearerAuth: []
@@ -706,8 +1217,12 @@ paths:
             schema:
               $ref: '#/components/schemas/CambioPasswordRequest'
       responses:
-        '204':
-          description: Password aggiornata.
+        '200':
+          description: Password aggiornata; nuova sessione valida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessioneResponse'
         '400':
           description: Password attuale o nuova password mancanti/non valide.
           content:
@@ -715,13 +1230,107 @@ paths:
               schema:
                 $ref: '#/components/schemas/Errore'
         '401':
-          description: Token non valido o password attuale errata.
+          description: Token non valido/invalidato (NON_AUTENTICATO) o password attuale errata (CREDENZIALI_NON_VALIDE).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
         '403':
           description: Token di un ruolo diverso da negoziante.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /negozi/password-reset:
+    post:
+      tags:
+        - negozi
+      summary: Richiede il reset della password del negozio (US-01)
+      description: >-
+        Stesse regole del reset cittadino (§/utenti/password-reset):
+        risposta 202 uniforme anche per email sconosciute, negozio non
+        attivo o richiesta in cooldown, token monouso 1 ora con hash
+        SHA-256, invalidazione dei token precedenti a ogni richiesta
+        ammessa e primo link ancora valido durante il cooldown.
+      operationId: richiedeResetPasswordNegozio
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+      responses:
+        '202':
+          description: Richiesta accettata (risposta identica per email note e ignote).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetResponse'
+        '400':
+          description: Email assente/vuota o malformata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '503':
+          description: Accodamento email non riuscito; transazione annullata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /negozi/password-reset/conferma:
+    post:
+      tags:
+        - negozi
+      summary: Conferma il reset della password del negozio (US-01)
+      description: >-
+        Consuma il token monouso (nel body) e imposta la nuova password;
+        incrementa `token_version` invalidando i JWT precedenti. Nessun
+        auto-login. Token sconosciuto/usato/scaduto → 410 LINK_NON_VALIDO.
+      operationId: confermaResetPasswordNegozio
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetConfermaRequest'
+      responses:
+        '200':
+          description: Password reimpostata; accedere con la nuova password.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetResponse'
+        '400':
+          description: Token assente o nuova password fuori policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '410':
+          description: Link sconosciuto, gia' usato/sostituito o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
           content:
             application/json:
               schema:
@@ -833,6 +1442,204 @@ paths:
                 $ref: '#/components/schemas/Errore'
         '404':
           description: Negozio non trovato o non attivo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /operatori/login:
+    post:
+      tags:
+        - operatori
+      summary: Accede all'area operatore comunale (US-01)
+      description: >-
+        Verifica email e password dell'unico account operatore condiviso
+        (tabella singleton, provisioning manuale fuori dall'app: non
+        esiste alcun endpoint di creazione) e restituisce un JWT con
+        ruolo `operatore`, claim `tv` e validità 1 ora. Superficie
+        separata da quella business (§8.3 della spec US-01). Nel seed demo
+        l'email è il segnaposto `operatore@qualit.local`.
+      operationId: loginOperatore
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Accesso riuscito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessioneResponse'
+              examples:
+                ok:
+                  value:
+                    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…
+                    ruolo: operatore
+                    email: operatore@qualit.local
+        '401':
+          description: Credenziali non valide (generico).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+              examples:
+                generico:
+                  value:
+                    error: credenziali non valide
+                    codice: CREDENZIALI_NON_VALIDE
+        '403':
+          description: Account operatore non attivo (`sospeso`), a credenziali corrette.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /operatori/me/password:
+    post:
+      tags:
+        - operatori
+      summary: Cambia la password dell'operatore autenticato (US-01)
+      description: >-
+        Richiede la password attuale e la nuova password (policy
+        CH-ACC-07). A successo: `token_version` incrementato (JWT
+        precedenti invalidati) e nuova sessione automatica nella
+        risposta — rilevante per un account condiviso da più addetti:
+        il cambio invalidata le sessioni aperte da altri dispositivi.
+      operationId: cambiaPasswordOperatore
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioPasswordRequest'
+      responses:
+        '200':
+          description: Password aggiornata; nuova sessione valida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessioneResponse'
+        '400':
+          description: Password attuale o nuova password mancanti/non valide.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '401':
+          description: Token non valido/invalidato oppure password attuale errata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '403':
+          description: Token di un ruolo diverso da operatore.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /operatori/password-reset:
+    post:
+      tags:
+        - operatori
+      summary: Richiede il reset della password operatore (US-01)
+      description: >-
+        Stesse regole degli altri ruoli: 202 uniforme anche per email
+        sconosciute o richiesta in cooldown, token monouso 1 ora (hash
+        SHA-256), invalidazione dei precedenti a richiesta ammessa e primo
+        link ancora valido durante il cooldown. In sviluppo l'invio è simulato via outbox
+        verso l'email della riga operatore (nel seed demo il segnaposto
+        `operatore@qualit.local`, che non riceve nulla).
+      operationId: richiedeResetPasswordOperatore
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+      responses:
+        '202':
+          description: Richiesta accettata (risposta identica per email note e ignote).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetResponse'
+        '400':
+          description: Email assente/vuota o malformata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '503':
+          description: Accodamento email non riuscito; transazione annullata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+
+  /operatori/password-reset/conferma:
+    post:
+      tags:
+        - operatori
+      summary: Conferma il reset della password operatore (US-01)
+      description: >-
+        Consuma il token monouso (nel body) e imposta la nuova password;
+        incrementa `token_version` invalidando i JWT precedenti. Nessun
+        auto-login. Token sconosciuto/usato/scaduto → 410 LINK_NON_VALIDO.
+      operationId: confermaResetPasswordOperatore
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetConfermaRequest'
+      responses:
+        '200':
+          description: Password reimpostata; accedere con la nuova password.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResetResponse'
+        '400':
+          description: Token assente o nuova password fuori policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '410':
+          description: Link sconosciuto, gia' usato/sostituito o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Errore'
+        '500':
+          description: Errore interno inatteso.
           content:
             application/json:
               schema:
@@ -1427,8 +2234,14 @@ components:
 
     GoogleRequest:
       type: object
+      description: >-
+        Registrazione Google (US-02, aggiornata da US-01/CH-ACC-19
+        proposta): oltre all'`id_token` è obbligatoria una password locale
+        (maiuscole/cifre/simboli non richiesti: policy OWASP ASVS 5.0 L2,
+        CH-ACC-07), salvata solo come hash scrypt nella colonna `pw`.
       required:
         - id_token
+        - password
       properties:
         id_token:
           type: string
@@ -1438,12 +2251,23 @@ components:
             JWT firmato da Google. Vengono verificati firma, issuer,
             audience (GOOGLE_CLIENT_IDS), scadenza, iat ed email_verified;
             given_name e family_name sono obbligatori.
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          format: password
+          writeOnly: true
+          description: >-
+            Password locale impostata alla creazione dell'account Google;
+            rifiutate le password comuni o uguali a email, nome o cognome
+            del provider. Nel database finisce solo l'hash scrypt.
 
     GoogleResponse:
       type: object
       description: >-
-        Account cittadino creato tramite Google, già attivo. Nessuna email
-        di verifica viene inviata e non viene emesso alcun JWT.
+        Account cittadino creato tramite Google, già attivo e (da US-01)
+        con password locale impostata alla creazione. Nessuna email di
+        verifica viene inviata e non viene emesso alcun JWT.
       required:
         - id_utente
         - nome
@@ -1519,6 +2343,14 @@ components:
             - SERVIZIO_NON_DISPONIBILE
             - SERVIZIO_EMAIL_NON_DISPONIBILE
             - SERVIZIO_GOOGLE_NON_DISPONIBILE
+            - CREDENZIALI_NON_VALIDE
+            - EMAIL_NON_CONFERMATA
+            - ACCOUNT_SOSPESO
+            - REGISTRAZIONE_NECESSARIA
+            - NON_AUTENTICATO
+            - RUOLO_NON_AUTORIZZATO
+            - EMAIL_NON_MODIFICABILE
+            - CAMPO_NON_VALIDO
 
     RegistrazioneNegozioRequest:
       type: object
@@ -1659,7 +2491,15 @@ components:
       properties:
         token:
           type: string
-          description: JWT con ruolo `negoziante`, validità 1 ora.
+          description: >-
+            JWT con ruolo `negoziante`, validità 1 ora; da US-01 include il
+            claim `tv` (token_version). I token gia' emessi senza `tv`
+            sono trattati come tv 0 fino alla scadenza naturale.
+        ruolo:
+          type: string
+          enum:
+            - negoziante
+          description: Ruolo della sessione (aggiunto da US-01).
         email:
           type: string
           format: email
@@ -1679,6 +2519,214 @@ components:
           minLength: 8
           format: password
           writeOnly: true
+
+    LoginRequest:
+      type: object
+      description: >-
+        Credenziali email/password per login cittadino e operatore
+        (US-01). Per il negozio resta `LoginNegozioRequest`.
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: Normalizzata con trim e minuscolo prima della ricerca.
+        password:
+          type: string
+          format: password
+          writeOnly: true
+          description: Mai trimmata; confrontata solo con l'hash scrypt in DB.
+
+    LoginGoogleRequest:
+      type: object
+      required:
+        - id_token
+      properties:
+        id_token:
+          type: string
+          minLength: 1
+          writeOnly: true
+          description: >-
+            JWT firmato da Google (stessa verifica di US-02). A differenza
+            della registrazione, il login non richiede `password`.
+
+    SessioneResponse:
+      type: object
+      description: >-
+        Sessione autenticata (US-01): JWT Bearer con claim `sub`, `role`,
+        `tv` (token_version) e scadenza 1 ora. Restituita da login dei
+        tre ruoli e, come nuova sessione automatica, dai cambi password.
+      required:
+        - token
+        - ruolo
+        - email
+      properties:
+        token:
+          type: string
+          description: JWT da inviare come Authorization Bearer.
+        ruolo:
+          type: string
+          enum:
+            - cittadino
+            - negoziante
+            - operatore
+        email:
+          type: string
+          format: email
+
+    ProfiloCittadino:
+      type: object
+      description: >-
+        Profilo cittadino autenticato (US-01): tutti i campi di MU-Fig.4.
+        Non contiene `pw`, `google_sub`, `punti` ne' `token_version`.
+      required:
+        - id_utente
+        - nome
+        - cognome
+        - email
+        - stato
+        - notifiche_offerte
+        - notifiche_email
+        - notifiche_sms
+      properties:
+        id_utente:
+          type: integer
+          format: int64
+          minimum: 1
+        nome:
+          type: string
+          maxLength: 100
+        cognome:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: Fissa per l'account; non modificabile via PATCH.
+        stato:
+          $ref: '#/components/schemas/StatoAccount'
+        telefono:
+          type: string
+          maxLength: 20
+          nullable: true
+        indirizzo:
+          type: string
+          maxLength: 255
+          nullable: true
+          description: Testo libero unico del campo Indirizzo di MU-Fig.4.
+        foto:
+          type: string
+          maxLength: 255
+          nullable: true
+          description: >-
+            Solo riferimento gia' esistente: URL http(s) assoluto o
+            percorso relativo (mai binario ne' data: URI).
+        notifiche_offerte:
+          type: boolean
+          description: Preferenza Notifiche offerte (default true).
+        notifiche_email:
+          type: boolean
+          description: Preferenza Notifiche email (default true).
+        notifiche_sms:
+          type: boolean
+          description: Preferenza Notifiche SMS (default false).
+
+    ProfiloCittadinoPatchRequest:
+      type: object
+      description: >-
+        Aggiornamento parziale del profilo (US-01): almeno un campo
+        aggiornabile tra nome, cognome, telefono, indirizzo, foto e le
+        tre preferenze di notifica, con le regole di validazione della
+        spec §7.6. `telefono`/`indirizzo`/`foto` sono annullabili con
+        `null`. La presenza di `email` è rifiutata con 400
+        EMAIL_NON_MODIFICABILE in modo atomico; campi MU-Fig.4 non validi
+        con 400 CAMPO_NON_VALIDO, sempre senza modifiche; i campi
+        sconosciuti sono ignorati.
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        cognome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        telefono:
+          type: string
+          maxLength: 20
+          nullable: true
+          pattern: ^\+?[0-9\s().-]*$
+          description: Solo caratteri da numero telefonico; `null` azzera.
+        indirizzo:
+          type: string
+          maxLength: 255
+          nullable: true
+          description: Testo libero (trim, 1..255 se presente); `null` azzera.
+        foto:
+          type: string
+          maxLength: 255
+          nullable: true
+          description: >-
+            Solo riferimento gia' esistente: URL http(s) assoluto o
+            percorso relativo senza `..`; mai binario ne' data: URI.
+            `null` azzera.
+        notifiche_offerte:
+          type: boolean
+        notifiche_email:
+          type: boolean
+        notifiche_sms:
+          type: boolean
+
+    ResetRequest:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: >-
+            Email dell'account per cui richiedere il reset; normalizzata
+            (trim + minuscolo) prima della ricerca nel ruolo della
+            superficie. La risposta 202 non rivela se l'account esiste.
+
+    ResetConfermaRequest:
+      type: object
+      required:
+        - token
+        - newPassword
+      properties:
+        token:
+          type: string
+          minLength: 1
+          writeOnly: true
+          description: >-
+            Token monouso ricevuto via email (nel body, mai in query
+            string); in DB ne esiste solo l'hash SHA-256. Valido 1 ora.
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 128
+          format: password
+          writeOnly: true
+          description: Policy CH-ACC-07 (come in registrazione).
+
+    ResetResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: >-
+            Messaggio generico. Alla richiesta di reset è identico per
+            email note e ignote; alla conferma annuncia l'avvenuta
+            reimpostazione senza emettere alcun JWT.
 
     NegozioProfilo:
       type: object
