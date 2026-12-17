@@ -3,6 +3,7 @@ import { authenticate } from "../auth/authenticate.js";
 import { gestoreCambioPassword } from "../lib/cambio-password.js";
 import { loginConPassword, rispondiLogin } from "../lib/login.js";
 import { hashPassword } from "../lib/password.js";
+import { gestoriResetPassword } from "../lib/reset-password.js";
 import pool from "../db.js";
 import { serializzaProdotto } from "../negozi/catalogo.js";
 import {
@@ -324,6 +325,14 @@ router.post(
     statoColonna: "stato_account",
   }),
 );
+
+// US-01 / RF2 / UC-03: reset password negozio (spec §6, S16-S20).
+const resetNegozio = gestoriResetPassword({
+  ruoloJwt: "negoziante", ruoloDb: "negozio", tabella: "negozio",
+  idColonna: "id_negozio", statoColonna: "stato_account", fkColonna: "fk_negozio",
+});
+router.post("/password-reset", resetNegozio.richiesta);
+router.post("/password-reset/conferma", resetNegozio.conferma);
 
 // US-06 / RF9 / UC-01: ricerca negozi per coordinate GPS o indirizzo.
 // La posizione dell'utente è elaborata solo in memoria per la richiesta

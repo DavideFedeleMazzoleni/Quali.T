@@ -3,6 +3,7 @@ import pool from "../db.js";
 import { gestoreCambioPassword } from "../lib/cambio-password.js";
 import { normalizzaEmail } from "../lib/validazione.js";
 import { loginConPassword, rispondiLogin } from "../lib/login.js";
+import { gestoriResetPassword } from "../lib/reset-password.js";
 
 const router = Router();
 
@@ -32,5 +33,14 @@ router.post(
     statoColonna: "stato_account", conNome: false,
   }),
 );
+
+// US-01 / RF2 / UC-03: reset password operatore (spec §6, S16-S20).
+const resetOperatore = gestoriResetPassword({
+  ruoloJwt: "operatore", ruoloDb: "operatore", tabella: "operatore",
+  idColonna: "id_operatore", statoColonna: "stato_account", fkColonna: "fk_operatore",
+  conNome: false,
+});
+router.post("/password-reset", resetOperatore.richiesta);
+router.post("/password-reset/conferma", resetOperatore.conferma);
 
 export default router;

@@ -8,6 +8,7 @@ import { clientIds, verificaIdToken } from "../lib/google.js";
 import { authenticateRuolo } from "../auth/authenticate.js";
 import { gestoreCambioPassword } from "../lib/cambio-password.js";
 import { loginConPassword, rispondiLogin } from "../lib/login.js";
+import { gestoriResetPassword } from "../lib/reset-password.js";
 import { creaSessione } from "../lib/sessione.js";
 import {
   normalizzaEmail,
@@ -562,6 +563,14 @@ router.patch("/me", authenticateRuolo(["cittadino"]), async (req, res) => {
     if (conn) conn.release();
   }
 });
+
+// US-01 / RF2 / UC-03: reset password cittadino (spec §6, S16-S20).
+const resetCittadino = gestoriResetPassword({
+  ruoloJwt: "cittadino", ruoloDb: "cittadino", tabella: "utente",
+  idColonna: "id_utente", statoColonna: "stato", fkColonna: "fk_utente", conCognome: true,
+});
+router.post("/password-reset", resetCittadino.richiesta);
+router.post("/password-reset/conferma", resetCittadino.conferma);
 
 // US-02 / T-10 (CH-ACC-12): i PATCH pubblici storici sono rimossi perche'
 // scrivevano `pw` in chiaro senza autenticazione. La modifica del profilo
