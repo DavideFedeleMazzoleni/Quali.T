@@ -41,7 +41,8 @@ function eErroreDiRete(err) {
 
 // Restituisce { sub, email, givenName, familyName } oppure lancia un errore tipizzato.
 // `oauthClient` e' iniettabile solo per i test (JWKS locali, D7).
-export async function verificaIdToken(idToken, { clientIds: audience, oauthClient } = {}) {
+// US-01 (§4.3): al login Google l'anagrafica non serve (richiediAnagrafica=false).
+export async function verificaIdToken(idToken, { clientIds: audience, oauthClient, richiediAnagrafica = true } = {}) {
   if (!Array.isArray(audience) || audience.length === 0) {
     throw erroreTipizzato(
       "non_disponibile",
@@ -97,7 +98,7 @@ export async function verificaIdToken(idToken, { clientIds: audience, oauthClien
   const givenName = typeof payload.given_name === "string" ? payload.given_name.trim() : "";
   const familyName =
     typeof payload.family_name === "string" ? payload.family_name.trim() : "";
-  if (givenName === "" || familyName === "") {
+  if (richiediAnagrafica && (givenName === "" || familyName === "")) {
     throw erroreTipizzato(
       "invalido",
       "DATI_GOOGLE_INSUFFICIENTI",

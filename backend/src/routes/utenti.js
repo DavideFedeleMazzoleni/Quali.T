@@ -6,6 +6,7 @@ import { hashPassword } from "../lib/password.js";
 import { generaToken, hashToken } from "../lib/token.js";
 import { clientIds, verificaIdToken } from "../lib/google.js";
 import { loginConPassword, rispondiLogin } from "../lib/login.js";
+import { creaSessione } from "../lib/sessione.js";
 import {
   normalizzaEmail,
   validaAnagrafica,
@@ -336,6 +337,110 @@ router.post("/google", async (req, res) => {
       return inviaErrore(res, "ACCOUNT_GIA_ESISTENTE");
     }
     console.error("POST /utenti/google errore", err?.code ?? err?.errno ?? "sconosciuto");
+    return inviaErrore(res, "ERRORE_INTERNO");
+  } finally {
+    if (conn) conn.release();
+  }
+});
+
+// US-01 / RF2 / UC-03: login Google cittadino con collegamento condizionato
+// (spec §4.3). Ordine: sub gia collegato -> login; email verificata su
+// solo-password attivo -> collegamento in transazione; stati non attivi ->
+// 403 distinti senza collegare; sub diverso -> 401; inesistente -> 403
+// REGISTRAZIONE_NECESSARIA. La creazione non avviene mai dal login.
+router.post("/google/login", async (req, res) => {
+  const idToken = req.body?.id_token;
+  if (typeof idToken !== "string" || idToken === "") {
+    return inviaErrore(res, "ID_TOKEN_OBBLIGATORIO");
+  }
+
+  let info;
+  try {
+    info = await verificaIdToken(idToken, {
+      clientIds: clientIds(),
+      richiediAnagrafica: false,
+    });
+  } catch (err) {
+    if (err?.tipo === "non_disponibile") {
+      console.error("POST /utenti/google/login servizio non disponibile", err.code ?? "sconosciuto");
+      return inviaErrore(res, "SERVIZIO_GOOGLE_NON_DISPONIBILE");
+    }
+    return inviaErrore(res, err?.codice ?? "IDENTITA_GOOGLE_NON_VALIDA");
+  }
+
+  const email = normalizzaEmail(info.email);
+  let conn;
+  let inTransazione = false;
+  try {
+    conn = await pool.getConnection();
+    await conn.beginTransaction();
+    inTransazione = true;
+
+    const perSub = await conn.query(
+      "SELECT id_utente, email, stato, token_version FROM utente WHERE google_sub = ? FOR UPDATE",
+      [info.sub],
+    );
+    const collegato = Array.isArray(perSub) ? perSub[0] : null;
+
+    const rispondiStato = (account) => {
+      if (account.stato === "sospeso") return inviaErrore(res, "ACCOUNT_SOSPESO");
+      if (account.stato === "in_attesa") return inviaErrore(res, "EMAIL_NON_CONFERMATA");
+      return null;
+    };
+
+    if (collegato) {
+      const erroreStato = rispondiStato(collegato);
+      await conn.commit();
+      inTransazione = false;
+      if (erroreStato) return undefined;
+      return res.status(200).json(creaSessione({
+        id: Number(collegato.id_utente), ruolo: "cittadino",
+        email: collegato.email, tokenVersion: Number(collegato.token_version ?? 0),
+      }));
+    }
+
+    const perEmail = await conn.query(
+      "SELECT id_utente, email, pw, google_sub, stato, token_version FROM utente WHERE email = ? FOR UPDATE",
+      [email],
+    );
+    const account = Array.isArray(perEmail) ? perEmail[0] : null;
+
+    if (!account) {
+      await conn.rollback();
+      inTransazione = false;
+      return inviaErrore(res, "REGISTRAZIONE_NECESSARIA");
+    }
+    if (account.google_sub) {
+      // Sub diverso da quello presentato (quello uguale e' gestito sopra).
+      await conn.rollback();
+      inTransazione = false;
+      return inviaErrore(res, "CREDENZIALI_NON_VALIDE");
+    }
+    const erroreStato = rispondiStato(account);
+    if (erroreStato) {
+      await conn.rollback();
+      inTransazione = false;
+      return undefined;
+    }
+    // Collegamento condizionato: solo-password attivo (pw impostata).
+    if (account.pw == null) {
+      await conn.rollback();
+      inTransazione = false;
+      return inviaErrore(res, "CREDENZIALI_NON_VALIDE");
+    }
+    await conn.query("UPDATE utente SET google_sub = ? WHERE id_utente = ?", [info.sub, account.id_utente]);
+    const sessione = creaSessione({
+      id: Number(account.id_utente), ruolo: "cittadino",
+      email: account.email, tokenVersion: Number(account.token_version ?? 0),
+    });
+    await conn.commit();
+    inTransazione = false;
+    return res.status(200).json(sessione);
+  } catch (err) {
+    if (conn && inTransazione) {
+      try { await conn.rollback(); } catch { /* rilascio in finally */ }
+    }
+    console.error("POST /utenti/google/login errore", err?.code ?? err?.errno ?? "sconosciuto");
     return inviaErrore(res, "ERRORE_INTERNO");
   } finally {
     if (conn) conn.release();
