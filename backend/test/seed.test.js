@@ -60,14 +60,31 @@ describe("T-05 seed.sql", () => {
     await expect(verifyPassword("Password123!", mario.pw)).resolves.toBe(true);
   });
 
-  test("4. utente Google: pw IS NULL e google_sub valorizzato", async () => {
+  // US-01 / T-01 (§5.4): seed rigenerato con pw anche sulla riga Google demo.
+  test("4. [AC-US01-04] utente Google demo: pw NOT NULL (hash D2 verificabile) e google_sub valorizzato", async () => {
     await applicaSeed();
     const [luca] = await pool.query(
       "SELECT pw, google_sub, stato FROM utente WHERE email = 'luca.verdi@gmail.com'",
     );
-    expect(luca.pw).toBeNull();
+    expect(luca.pw).not.toBeNull();
+    await expect(verifyPassword("Password123!", luca.pw)).resolves.toBe(true);
     expect(luca.google_sub).toBe("seed-google-luca");
     expect(luca.stato).toBe("attivo");
+  });
+
+  test("6. [AC-US01-01] seed operatore singleton operatore@qualit.local con hash D2 Operatore123!", async () => {
+    await applicaSeed();
+    const righe = await pool.query("SELECT * FROM operatore");
+    expect(righe.length).toBe(1);
+    expect(Number(righe[0].id_operatore)).toBe(1);
+    expect(righe[0].email).toBe("operatore@qualit.local");
+    expect(righe[0].stato_account).toBe("attivo");
+    await expect(verifyPassword("Operatore123!", righe[0].pw)).resolves.toBe(true);
+    // Profilo demo cittadino di prova (spec §5.1, facoltativo).
+    const [mario] = await pool.query(
+      "SELECT telefono, indirizzo, notifiche_offerte FROM utente WHERE email = 'mario.rossi@email.it'",
+    );
+    expect(Number(mario.notifiche_offerte)).toBe(1);
   });
 
   test("5. email condivisa in entrambe le tabelle con hash diversi (AC-US02-03)", async () => {

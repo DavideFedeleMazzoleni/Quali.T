@@ -3,6 +3,8 @@
 -- Esecuzione: mysql -u <user> -p < database/seed.sql
 -- Password di prova in chiaro (SOLO sviluppo, commento voluto dal plan T-05):
 --   utenti cittadini: Password123!   negozio di prova US-02: Password456!
+--   operatore demo (US-01): Operatore123! (segnaposto non reale:
+--   operatore@qualit.local, in produzione provisionare a mano, spec 5.2)
 --   negozi dimostrativi US-06: test123 (hash D2 generato con
 --   backend/scripts/genera-hash.mjs, modulo backend/src/lib/password.js).
 -- Gli hash US-02 sono scrypt$16384$8$1$... generati con
@@ -10,16 +12,16 @@
 
 USE qualit;
 
-INSERT INTO utente (nome, cognome, email, pw, google_sub, stato, data_verifica_email)
+INSERT INTO utente (nome, cognome, email, pw, google_sub, stato, data_verifica_email, telefono, indirizzo)
 VALUES
     ('Mario', 'Rossi', 'mario.rossi@email.it',
      'scrypt$16384$8$1$iWTMFBD5NIutbkJuJAJsQA==$ztwIC0DX/5rK88NYwE0eQGEZ6Yvdm01ZP+s1fjL3ZEDkp9VQ4RdHqcvCYci36sAcmFIwCSIOR0Z6HKaXJwsotw==',
-     NULL, 'attivo', '2026-01-01 10:00:00'),
+     NULL, 'attivo', '2026-01-01 10:00:00', '0461123456', 'Via Roma 10, Trento'),
     ('Giulia', 'Bianchi', 'giulia.bianchi@email.it',
      'scrypt$16384$8$1$iWTMFBD5NIutbkJuJAJsQA==$ztwIC0DX/5rK88NYwE0eQGEZ6Yvdm01ZP+s1fjL3ZEDkp9VQ4RdHqcvCYci36sAcmFIwCSIOR0Z6HKaXJwsotw==',
-     NULL, 'in_attesa', NULL),
+     NULL, 'in_attesa', NULL, NULL, NULL),
     ('Luca', 'Verdi', 'luca.verdi@gmail.com',
-     NULL, 'seed-google-luca', 'attivo', '2026-01-01 10:00:00')
+     'scrypt$16384$8$1$iWTMFBD5NIutbkJuJAJsQA==$ztwIC0DX/5rK88NYwE0eQGEZ6Yvdm01ZP+s1fjL3ZEDkp9VQ4RdHqcvCYci36sAcmFIwCSIOR0Z6HKaXJwsotw==', 'seed-google-luca', 'attivo', '2026-01-01 10:00:00', NULL, NULL)
 ON DUPLICATE KEY UPDATE
     nome = VALUES(nome),
     cognome = VALUES(cognome),
@@ -94,3 +96,9 @@ INSERT IGNORE INTO orario_gior (g_set, ora_aper, ora_chius, fk_pos)
 SELECT 'ven', '09:00:00', '20:00:00', id_pos
 FROM pos
 WHERE via = 'Piazza Dante' AND civico = '5' AND comune = 'Trento' AND cap = '38122';
+
+-- US-01 / spec §5.2: operatore singleton demo (segnaposto non reale).
+INSERT INTO operatore (id_operatore, email, pw)
+VALUES (1, 'operatore@qualit.local',
+        'scrypt$16384$8$1$VUAwneleRNQUtMzve+HuIA==$ztHwmSMVleUaU7UYJskeyPz98vgnwW4+8V7ZBEmjgzd6hhz8CxbkY1i2iTASKu9T3eZgfeKN9OO9jAq84X/w7w==')
+ON DUPLICATE KEY UPDATE email = VALUES(email), pw = VALUES(pw);
