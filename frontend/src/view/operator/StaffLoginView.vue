@@ -30,9 +30,19 @@ async function submit() {
     })
     router.push(isOperatore.value ? '/operatori/dashboard' : '/business/dashboard')
   } catch (error) {
-    message.value = error?.message
-      ? `Accesso non riuscito: ${error.message}`
-      : 'Accesso non riuscito. Riprova più tardi.'
+    // US-01 / F-09: la distinzione usa il campo `codice` della risposta API
+    // (forma { error, codice }, business.js) oltre al testo libero. I testi
+    // restano in italiano e non rivelano piu' di quanto il server gia'
+    // distingua (ACCOUNT_SOSPESO solo a password corretta, spec §4.5).
+    const MESSAGGI_PER_CODICE = {
+      CREDENZIALI_NON_VALIDE: 'Accesso non riuscito: email o password non valide.',
+      ACCOUNT_SOSPESO: 'Accesso non riuscito: questo account è sospeso.',
+      EMAIL_NON_CONFERMATA: 'Accesso non riuscito: email da confermare prima di accedere.',
+    }
+    message.value = MESSAGGI_PER_CODICE[error?.codice]
+      ?? (error?.message
+        ? `Accesso non riuscito: ${error.message}`
+        : 'Accesso non riuscito. Riprova più tardi.')
     form.password = ''
   } finally {
     loading.value = false
