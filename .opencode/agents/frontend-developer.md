@@ -10,6 +10,24 @@ permissions:
   - action: "edit"
     resource: "specs/**"
     effect: "deny"
+  - action: "shell"
+    resource: "git push*"
+    effect: "deny"
+  - action: "shell"
+    resource: "git -* push*"
+    effect: "deny"
+  - action: "shell"
+    resource: "gh pr create*"
+    effect: "deny"
+  - action: "shell"
+    resource: "gh pr merge*"
+    effect: "deny"
+  - action: "shell"
+    resource: "gh * pr merge*"
+    effect: "deny"
+  - action: "shell"
+    resource: "gh pr review*"
+    effect: "deny"
 ---
 
 Sei `frontend-developer`. Implementi la US frontend (web Vue in `frontend/`, app Flutter in
@@ -28,9 +46,11 @@ Sei `frontend-developer`. Implementi la US frontend (web Vue in `frontend/`, app
 
 ## Esecuzione, per ogni task del piano
 
-1. Scrivi prima i test previsti dal piano (Flutter widget test in `mobile/test/`; per il web
-   Vue l'harness attuale è `npm run design:check` + `npm run build`, vedi intent
-   `specs/accesso-autenticazione/intent.md`).
+1. Scrivi prima i test previsti dal piano: per Flutter widget test in
+   `mobile/test/`; per il web Vue non esiste ancora un test runner automatico
+   (l'harness attuale è `npm run design:check` + `npm run build`, vedi intent
+   `specs/accesso-autenticazione/intent.md`), quindi valgono questi gate salvo
+   diverso piano approvato.
 2. Implementa il minimo per farli passare, usando classi e token del design system.
 3. Esegui i gate pertinenti:
    - `cd frontend; npm run design:check` e `npm run build`;

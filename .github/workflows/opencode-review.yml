@@ -24,7 +24,6 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  issues: write
   id-token: write
 
 jobs:
@@ -32,6 +31,7 @@ jobs:
     name: ai-review (reviewer)
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -100,11 +100,16 @@ jobs:
           Leggi AGENTS.md, docs/opencode-agents.md, docs/requirements.md,
           docs/oas3.yaml e .github/pull_request_template.md; leggi inoltre la scheda
           US/AC collegata alla PR e, se presenti, specs/<area>/<us-dir>/spec.md e plan.md.
+          Se la PR e' un change di processo/tooling senza US/AC (es. configurazione,
+          CI, decisioni D16/D17), non applicare la regola "spec/piano mancanti ->
+          MODIFICHE RICHIESTE": verifica la coerenza con le decisioni registrate in
+          AGENTS.md §11, docs/opencode-agents.md e la DoD con N/A motivati.
           Il diff completo e' nel file pr.diff, con pr-stat.txt e pr-commits.txt:
           leggili con lo strumento read. Non eseguire comandi shell: in CI non
           esistono modifiche non committate e il diff e' gia' stato generato.
           Produci il report completo con:
-          1. tabella AC <-> verifica con evidenza riproducibile;
+          1. tabella AC <-> verifica con evidenza riproducibile (per PR non-US:
+             clausole/decisioni del change <-> verifica);
           2. checklist Definition of Done voce per voce, con N/A motivati;
           3. finding in ordine di gravita' con file:riga.
           Come ultima riga scrivi esattamente una delle due:
@@ -125,7 +130,7 @@ jobs:
           echo "--- report ---"
           cat review-report.md
           sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g' review-report.md > review-report-clean.md
-          gh pr comment "$PR_NUMBER" --body-file review-report-clean.md || true
+          gh pr comment "$PR_NUMBER" --body-file review-report-clean.md
           VERDICT=$(tr -d '\r' < review-report.md \
             | sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g' \
             | sed 's/[*`]//g' \

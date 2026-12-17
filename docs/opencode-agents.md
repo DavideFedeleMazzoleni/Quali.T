@@ -125,19 +125,20 @@ corrisponde).
 | `edit AGENTS.md` | `ask` | Contesto canonico: decisione di progetto |
 | `edit .github/pull_request_template.md` | `ask` | Definition of Done canonica |
 | `edit info/**` | `deny` | Documenti sorgente locali non versionati |
-| `shell git push *--force*`, `git push *--mirror*`, `git push * -f*`, `git push * +*` (oltre a `--force*`/`-f*`) | `deny` | Storia condivisa: force-push, force-with-lease, mirror e refspec forzati vietati |
-| `shell git merge`, `git merge *` | `deny` | Merge sempre umano |
+| `shell git push *--force*`, `git push *--mirror*`, `git push * -f*`, `git push * +*` (oltre a `--force*`/`-f*`) e `git -* push*` | `deny` | Storia condivisa: force-push, force-with-lease, mirror e refspec forzati vietati, anche con opzioni globali (`git -C`, `--git-dir`, `-c`) |
+| `shell git merge`, `git merge *`, `git -* merge*` | `deny` | Merge sempre umano |
 | `shell gh pr merge*`, `gh * pr merge*` | `deny` | Merge sempre umano |
-| `shell gh pr review*--approve*`, `gh pr review*-a*` (e forme `gh * pr review*`) | `deny` | Approvazione di un altro membro |
-| `shell git reset --hard*`, `git rebase*` | `deny` | Divieti di `AGENTS.md` §9 |
-| `shell git branch -D*`, `git branch -d*` | `deny` | Pulizia branch lasciata all'umano |
-| `shell git worktree*` | `deny` | Ambiente sequenziale (nessun worktree parallelo) |
+| `shell gh pr review*`, `gh * pr review*` | `deny` | Review/approvazione PR lasciata a un altro membro (copre `--approve`/`-a` e varianti con opzioni globali) |
+| `shell git reset --hard*`, `git -* reset --hard*`, `git rebase*`, `git -* rebase*` | `deny` | Divieti di `AGENTS.md` §9 |
+| `shell git branch -D*`, `git branch -d*`, `git -* branch -d/-D*` | `deny` | Pulizia branch lasciata all'umano |
+| `shell git worktree*`, `git -* worktree*` | `deny` | Ambiente sequenziale (nessun worktree parallelo) |
 
 I permessi sono una protezione tecnica di prima linea; la garanzia di processo
 resta umana (branch protection e review di un altro membro, `AGENTS.md` §7).
 I `resource` `shell` sono glob sul comando: coprono le forme comuni di
-force-push/merge/approvazione, ma non ogni alias, opzione o chiamata indiretta
-(es. `gh api` che invoca il merge, wrapper come `env ...`). La protezione
+force-push/merge/approvazione, incluse le varianti con opzioni globali di Git
+(`git -C`, `--git-dir`) negate a priori, ma non ogni alias o chiamata indiretta
+(es. `gh api` che invoca il merge, wrapper come `env ...`/`sudo`). La protezione
 effettiva contro riscritture e merge non autorizzati resta quindi la branch
 protection di `develop`.
 
@@ -246,12 +247,25 @@ verso `develop` (apertura, aggiornamento, riapertura, PR pronta):
 7. esegue `opencode run --standalone --auto --agent reviewer --model "google-vertex/deepseek-ai/deepseek-v4.1-flash-1017-maas"` con il prompt di review;
 8. pubblica il report (senza codici ANSI) come commento sulla PR (`gh pr comment`);
 9. passa **solo** se l'ultima riga `VERDETTO:` è `VERDETTO: APPROVATO`; con
-   `VERDETTO: MODIFICHE RICHIESTE` o verdetto assente il check fallisce.
+   `VERDETTO: MODIFICHE RICHIESTE` o verdetto assente il check fallisce. Il
+   parsing del verdetto è volutamente **fail-closed**: accetta solo la forma
+   esatta; output non conforme o ambiguo fa fallire il check. La pubblicazione
+   del commento non è mascherata: se `gh pr comment` fallisce, il job fallisce.
 
 Nota: `--standalone --auto` è confinato a questo job CI read-only. Disattiva i
 gate interattivi e non va riusato per comandi che scrivono o approvano
 (`/implement`, `/pr`, `/gate`) né come sostituto di `/review` in locale, dove il
 coordinatore produce `review.md` e il reviewer non pubblica commenti.
+`--auto` approva automaticamente i permessi `ask` non negati: in CI restano
+efficaci solo i `deny` espliciti dell'agente `reviewer` (`edit *`, `subagent *`,
+`shell *` con allow solo su comandi read-only elencati nel frontmatter), quindi
+non esiste fallback interattivo.
+
+Il check vale anche per le PR di processo/tooling (es. branch `chore/...` senza
+US/AC): in assenza di US il reviewer verifica coerenza con le decisioni
+registrate in `AGENTS.md` §11 e la DoD con N/A motivati, senza applicare la regola
+«spec/piano mancanti → MODIFICHE RICHIESTE» (vedi `.opencode/agents/reviewer.md` e
+il prompt del workflow).
 
 Configurazione richiesta:
 
@@ -268,7 +282,9 @@ Configurazione richiesta:
   `roles/iam.workloadIdentityUser` ristretto al repository
   `DavideFedeleMazzoleni/Quali.T`; usare il progetto con i crediti Vertex
   (l'accesso ai modelli via API/MaaS è stato verificato il 2026-12-17 senza
-  abilitazione esplicita in Model Garden; dettagli in §7).
+  abilitazione esplicita in Model Garden; dettagli in §6). Project ID, project
+  number e path del provider WIF sono identificatori pubblici di configurazione,
+  non credenziali.
 - **Nessun secret a lunga durata**: la vecchia variabile `OPENCODE_API_KEY` non è
   più usata dal workflow e va rimossa dai secret di repository.
 - **Branch protection di `develop`**: rendere obbligatori i check `ai-review (reviewer)`
@@ -324,15 +340,46 @@ Limiti noti:
   il comportamento sulla review completa resta da confermare. Monitorare il
   consumo/budget GCP e ricontrollare i prezzi periodicamente.
 - I permessi `shell` di `.opencode/opencode.jsonc` sono glob sul comando: coprono
-  le forme comuni di force-push, merge e approvazione PR, non ogni alias o
-  chiamata indiretta. La garanzia reale resta la branch protection di `develop` e
-  la review di un altro membro.
+  le forme comuni di force-push, merge e approvazione PR (anche con `git -C` o
+  `--git-dir`), non ogni alias o chiamata indiretta. I subagent sviluppatori hanno
+  `deny` esplicito su push e creazione/merge/review di PR; la garanzia reale resta
+  la branch protection di `develop` e la review di un altro membro.
 - Il reviewer locale (`/review`) e quello CI (`ai-review`) sono lo stesso agente
   ma con contesti diversi: in CI non vede modifiche non committate e non esegue
   test (è read-only); i test restano del job `backend`/`frontend`/`mobile` di
   `ci.yml`.
 - Non esiste un agente separato per i test (scelta `D16`): il TDD è eseguito da
   `backend-developer`/`frontend-developer` come da protocollo `AGENTS.md` §10.
+
+### Esito di attivazione (2026-12-17)
+
+Registro delle verifiche eseguite fuori dal repository (le credenziali non sono
+versionate); Project ID, project number e path WIF sono identificatori pubblici di
+configurazione, non credenziali.
+
+- API abilitate sul progetto `cdg-2026-disi-ingsoftware-allo`:
+  `aiplatform.googleapis.com`, `iamcredentials.googleapis.com`,
+  `sts.googleapis.com`.
+- Service account `opencode-reviewer@cdg-2026-disi-ingsoftware-allo.iam.gserviceaccount.com`
+  con ruolo `roles/aiplatform.user`; binding `roles/iam.workloadIdentityUser`
+  per il principal set del repository.
+- Pool WIF `github-pool` e provider `github-provider`
+  (`projects/539745029278/locations/global/workloadIdentityPools/github-pool/providers/github-provider`);
+  variabili di repository `GCP_WIF_PROVIDER` e `GCP_SERVICE_ACCOUNT` impostate;
+  nessun secret `OPENCODE_API_KEY`.
+- Check `ai-review (reviewer)`: prima prova d'esercizio sul commit `477b7cf`
+  (PR #20), run verde in 57s
+  (`https://github.com/DavideFedeleMazzoleni/Quali.T/actions/runs/50054816669`),
+  con autenticazione WIF, generazione ADC, esecuzione del reviewer e commento
+  pubblicato con `VERDETTO: APPROVATO`; il preflight senza variabili WIF fallisce
+  esplicitamente. Le modifiche successive di hardening sono verificate dai run
+  `ai-review (reviewer)` sulla stessa PR.
+- Smoke test locale: risposta `OK` da `google-vertex/muse-ember-1.1#low` e da
+  `google-vertex/deepseek-ai/deepseek-v4.1-flash-1017-maas`; chiamate REST
+  dirette HTTP 200 (`publishers/meta/v1/responses` per Ember,
+  `endpoints/openapi/chat/completions` per DeepSeek). L'abilitazione esplicita
+  in Model Garden non è stata necessaria per l'accesso MaaS su progetto basato su
+  crediti.
 
 ---
 
@@ -353,7 +400,7 @@ dagli agenti né versionati nel repository:
    consente (su un progetto basato su crediti l'abilitazione esplicita può non
    essere disponibile); verificare che il service account abbia il ruolo
    `roles/aiplatform.user`. L'accesso MaaS via API è stato verificato il
-   2026-12-17 (vedi «Esito di attivazione» sotto).
+   2026-12-17 (vedi §6 «Esito di attivazione»).
 4. **Service account e Workload Identity Federation.** Creare il service account
    `opencode-reviewer@...` con ruolo minimo `roles/aiplatform.user`; creare pool e
    provider WIF; concedere `roles/iam.workloadIdentityUser` sul service account al
@@ -378,7 +425,7 @@ dagli agenti né versionati nel repository:
    verificare che il job `ai-review (reviewer)` commenti la PR e passi solo con
    `VERDETTO: APPROVATO`, fallendo con `VERDETTO: MODIFICHE RICHIESTE` o verdetto
    assente; verificare inoltre il messaggio esplicito in caso di variabili WIF
-   mancanti. Esito: superato il 2026-12-17 (vedi «Esito di attivazione» sotto).
+   mancanti. Esito: superato il 2026-12-17 (vedi §6 «Esito di attivazione»).
 9. **Verifica locale della pipeline.** Con credenziali ADC
    (`gcloud auth application-default login`) e progetto/location impostati:
    `opencode debug agents` (7 agenti con i modelli Vertex attesi), `opencode models`,
@@ -387,34 +434,10 @@ dagli agenti né versionati nel repository:
    `gh auth status` autenticato con scope `repo` e `workflow`. Eseguire uno smoke
    test minimo su Ember 1.1 e su DeepSeek 1017 per confermare l'accesso via API e
    il comportamento dello snapshot 1017. Esito: superato il 2026-12-17 (vedi
-   «Esito di attivazione» sotto).
+   §6 «Esito di attivazione»).
 10. **Manutenzione e costi.** Monitorare budget e consumo Vertex (in particolare
     DeepSeek 1017 sul reviewer); non ci sono secret OpenCode a lunga durata da
     ruotare. Se cambia progetto/SA/WIF aggiornare variabili, workflow e
     documentazione; ricontrollare periodicamente pricing e disponibilità perché i
     modelli sono `beta` e Artificial Analysis ha misurato DeepSeek 1214 mentre
     Vertex espone 1017.
-
-### Esito di attivazione (2026-12-17)
-
-- API abilitate sul progetto `cdg-2026-disi-ingsoftware-allo`:
-  `aiplatform.googleapis.com`, `iamcredentials.googleapis.com`,
-  `sts.googleapis.com`.
-- Service account `opencode-reviewer@cdg-2026-disi-ingsoftware-allo.iam.gserviceaccount.com`
-  con ruolo `roles/aiplatform.user`; binding `roles/iam.workloadIdentityUser`
-  per il principal set del repository.
-- Pool WIF `github-pool` e provider `github-provider`
-  (`projects/539745029278/locations/global/workloadIdentityPools/github-pool/providers/github-provider`);
-  variabili di repository `GCP_WIF_PROVIDER` e `GCP_SERVICE_ACCOUNT` impostate;
-  nessun secret `OPENCODE_API_KEY`.
-- Check `ai-review (reviewer)` sulla PR #20: run verde in 57s
-  (`https://github.com/DavideFedeleMazzoleni/Quali.T/actions/runs/50054816669`),
-  con autenticazione WIF, generazione ADC, esecuzione del reviewer e commento
-  pubblicato con `VERDETTO: APPROVATO`; il preflight senza variabili WIF fallisce
-  esplicitamente.
-- Smoke test locale: risposta `OK` da `google-vertex/muse-ember-1.1#low` e da
-  `google-vertex/deepseek-ai/deepseek-v4.1-flash-1017-maas`; chiamate REST
-  dirette HTTP 200 (`publishers/meta/v1/responses` per Ember,
-  `endpoints/openapi/chat/completions` per DeepSeek). L'abilitazione esplicita
-  in Model Garden non è stata necessaria per l'accesso MaaS su progetto basato su
-  crediti.
