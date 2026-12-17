@@ -493,6 +493,12 @@ abstract class AppLocalizations {
   /// **'Torna al login'**
   String get vaiAlLogin;
 
+  /// No description provided for @resetConfermaSuccesso.
+  ///
+  /// In it, this message translates to:
+  /// **'Password aggiornata. Accedi con la nuova password.'**
+  String get resetConfermaSuccesso;
+
   /// No description provided for @nonAutenticato.
   ///
   /// In it, this message translates to:

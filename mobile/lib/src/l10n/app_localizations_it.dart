@@ -230,6 +230,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get vaiAlLogin => 'Torna al login';
 
   @override
+  String get resetConfermaSuccesso =>
+      'Password aggiornata. Accedi con la nuova password.';
+
+  @override
   String get nonAutenticato => 'Sessione scaduta: accedi di nuovo.';
 
   @override

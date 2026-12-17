@@ -232,6 +232,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaiAlLogin => 'Back to sign in';
 
   @override
+  String get resetConfermaSuccesso =>
+      'Password updated. Sign in with your new password.';
+
+  @override
   String get nonAutenticato => 'Session expired: sign in again.';
 
   @override

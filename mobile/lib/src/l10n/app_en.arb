@@ -80,6 +80,7 @@
   "passwordAttuale": "Current password",
   "cambiaPassword": "Change password",
   "vaiAlLogin": "Back to sign in",
+  "resetConfermaSuccesso": "Password updated. Sign in with your new password.",
   "nonAutenticato": "Session expired: sign in again.",
   "ruoloNonAutorizzato": "Role not authorised for this area.",
   "emailNonModificabile": "Email cannot be changed.",

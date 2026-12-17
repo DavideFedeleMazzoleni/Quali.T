@@ -161,7 +161,9 @@ class ReimpostaPasswordPage extends StatefulWidget {
   final String token;
   final ResetController? controller;
 
-  /// A conferma riuscita: ritorno al login (nessun auto-login, S18).
+  /// US-01 / F-15: invocato solo dal pulsante esplicito "Torna al login"
+  /// mostrato dopo la conferma riuscita (nessun auto-login, S18). Se null,
+  /// il pulsante fa un semplice pop della pagina.
   final VoidCallback? onSuccesso;
 
   @override
@@ -173,8 +175,6 @@ class _ReimpostaPasswordPageState extends State<ReimpostaPasswordPage> {
       widget.controller ?? ResetController(widget.apiClient);
   final TextEditingController _nuova = TextEditingController();
   final TextEditingController _conferma = TextEditingController();
-  bool _notificato = false;
-
   @override
   void initState() {
     super.initState();
@@ -184,10 +184,6 @@ class _ReimpostaPasswordPageState extends State<ReimpostaPasswordPage> {
   void _aggiorna() {
     if (!mounted) return;
     setState(() {});
-    if (_controller.statoConferma == StatoReset.successo && !_notificato) {
-      _notificato = true;
-      widget.onSuccesso?.call();
-    }
   }
 
   @override
@@ -221,6 +217,7 @@ class _ReimpostaPasswordPageState extends State<ReimpostaPasswordPage> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool caricamento = _controller.inCaricamentoConferma;
+    final bool successo = _controller.statoConferma == StatoReset.successo;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -239,64 +236,85 @@ class _ReimpostaPasswordPageState extends State<ReimpostaPasswordPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextFormField(
-                      controller: _nuova,
-                      decoration: InputDecoration(
-                        labelText: l10n.nuovaPassword,
-                      ),
-                      obscureText: true,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      textInputAction: TextInputAction.next,
-                    ),
-                    _campoErrore('nuovaPassword', l10n),
-                    const SizedBox(height: DesignToken.spazioM),
-                    TextFormField(
-                      controller: _conferma,
-                      decoration: InputDecoration(
-                        labelText: l10n.confermaPassword,
-                      ),
-                      obscureText: true,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      textInputAction: TextInputAction.done,
-                    ),
-                    _campoErrore('confermaPassword', l10n),
-                    if (_controller.codiceErroreConferma != null) ...[
-                      const SizedBox(height: DesignToken.spazioS),
+                    if (successo) ...[
+                      // US-01 / F-15: a conferma riuscita l'utente vede
+                      // l'esito e torna al login con un'azione esplicita.
                       Semantics(
                         liveRegion: true,
                         container: true,
-                        child: Text(
-                          messaggioPerCodiceErrore(
-                            l10n,
-                            _controller.codiceErroreConferma!,
-                          ),
-                          style: const TextStyle(
-                            color: DesignToken.erroreTesto,
+                        child: Text(l10n.resetConfermaSuccesso),
+                      ),
+                      const SizedBox(height: DesignToken.spazioL),
+                      FilledButton(
+                        onPressed: () {
+                          if (widget.onSuccesso != null) {
+                            widget.onSuccesso!.call();
+                          } else if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                        child: Text(l10n.vaiAlLogin),
+                      ),
+                    ] else ...[
+                      TextFormField(
+                        controller: _nuova,
+                        decoration: InputDecoration(
+                          labelText: l10n.nuovaPassword,
+                        ),
+                        obscureText: true,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        textInputAction: TextInputAction.next,
+                      ),
+                      _campoErrore('nuovaPassword', l10n),
+                      const SizedBox(height: DesignToken.spazioM),
+                      TextFormField(
+                        controller: _conferma,
+                        decoration: InputDecoration(
+                          labelText: l10n.confermaPassword,
+                        ),
+                        obscureText: true,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        textInputAction: TextInputAction.done,
+                      ),
+                      _campoErrore('confermaPassword', l10n),
+                      if (_controller.codiceErroreConferma != null) ...[
+                        const SizedBox(height: DesignToken.spazioS),
+                        Semantics(
+                          liveRegion: true,
+                          container: true,
+                          child: Text(
+                            messaggioPerCodiceErrore(
+                              l10n,
+                              _controller.codiceErroreConferma!,
+                            ),
+                            style: const TextStyle(
+                              color: DesignToken.erroreTesto,
+                            ),
                           ),
                         ),
+                      ],
+                      const SizedBox(height: DesignToken.spazioL),
+                      FilledButton(
+                        onPressed: caricamento
+                            ? null
+                            : () => _controller.conferma(
+                                token: widget.token,
+                                nuovaPassword: _nuova.text,
+                                confermaPassword: _conferma.text,
+                              ),
+                        child: caricamento
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(l10n.reimpostaPassword),
                       ),
                     ],
-                    const SizedBox(height: DesignToken.spazioL),
-                    FilledButton(
-                      onPressed: caricamento
-                          ? null
-                          : () => _controller.conferma(
-                              token: widget.token,
-                              nuovaPassword: _nuova.text,
-                              confermaPassword: _conferma.text,
-                            ),
-                      child: caricamento
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(l10n.reimpostaPassword),
-                    ),
                   ],
                 ),
               ),

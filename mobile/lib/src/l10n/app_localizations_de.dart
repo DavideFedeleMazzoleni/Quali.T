@@ -236,6 +236,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get vaiAlLogin => 'Zurück zur Anmeldung';
 
   @override
+  String get resetConfermaSuccesso =>
+      'Passwort aktualisiert. Melde dich mit deinem neuen Passwort an.';
+
+  @override
   String get nonAutenticato => 'Sitzung abgelaufen: Melde dich erneut an.';
 
   @override

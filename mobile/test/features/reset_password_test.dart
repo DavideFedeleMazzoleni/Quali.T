@@ -125,6 +125,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.chiamateConferma, 1);
       expect(api.tokenConfermaRicevuto, 'token-reset-segreto');
+      // F-15: il ritorno al login e' un'azione esplicita dopo il successo.
+      await tester.tap(find.text('Torna al login'));
+      await tester.pumpAndSettle();
       expect(tornatoAlLogin, isTrue);
     },
   );
@@ -236,4 +239,76 @@ void main() {
       expect(nuova, isNull);
     },
   );
+
+  testWidgets(
+    '7. F-15: dopo conferma riuscita pulsante esplicito Torna al login',
+    (tester) async {
+      viewport(tester);
+      final api = FakeApiReset();
+      var ritorniAlLogin = 0;
+      await tester.pumpWidget(
+        appCon(
+          ReimpostaPasswordPage(
+            apiClient: api,
+            token: 'token-reset-segreto',
+            onSuccesso: () => ritorniAlLogin++,
+          ),
+        ),
+      );
+      await tester.pump();
+      // Prima del successo nessuna azione di ritorno al login.
+      expect(find.text('Torna al login'), findsNothing);
+      final campi = find.byType(TextFormField);
+      await tester.enterText(campi.at(0), 'Nuova!Trento42');
+      await tester.enterText(campi.at(1), 'Nuova!Trento42');
+      await tester.tap(find.text('Reimposta password'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Password aggiornata'), findsOneWidget);
+      expect(find.text('Torna al login'), findsOneWidget);
+      // Nessuna navigazione implicita: serve il tap esplicito (S18).
+      expect(ritorniAlLogin, 0);
+      await tester.tap(find.text('Torna al login'));
+      await tester.pumpAndSettle();
+      expect(ritorniAlLogin, 1);
+    },
+  );
+
+  testWidgets('8. F-15: senza onSuccesso il pulsante fa pop verso il login', (
+    tester,
+  ) async {
+    viewport(tester);
+    final api = FakeApiReset();
+    await tester.pumpWidget(
+      appCon(
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ReimpostaPasswordPage(
+                      apiClient: api,
+                      token: 'token-reset-segreto',
+                    ),
+                  ),
+                ),
+                child: const Text('Apri reimposta'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Apri reimposta'));
+    await tester.pumpAndSettle();
+    final campi = find.byType(TextFormField);
+    await tester.enterText(campi.at(0), 'Nuova!Trento42');
+    await tester.enterText(campi.at(1), 'Nuova!Trento42');
+    await tester.tap(find.text('Reimposta password'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Torna al login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apri reimposta'), findsOneWidget);
+  });
 }

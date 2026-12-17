@@ -80,6 +80,7 @@
   "passwordAttuale": "Aktuelles Passwort",
   "cambiaPassword": "Passwort ändern",
   "vaiAlLogin": "Zurück zur Anmeldung",
+  "resetConfermaSuccesso": "Passwort aktualisiert. Melde dich mit deinem neuen Passwort an.",
   "nonAutenticato": "Sitzung abgelaufen: Melde dich erneut an.",
   "ruoloNonAutorizzato": "Rolle für diesen Bereich nicht berechtigt.",
   "emailNonModificabile": "Die E-Mail kann nicht geändert werden.",

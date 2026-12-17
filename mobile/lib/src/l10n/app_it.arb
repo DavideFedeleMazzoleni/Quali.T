@@ -80,6 +80,7 @@
   "passwordAttuale": "Password attuale",
   "cambiaPassword": "Cambia password",
   "vaiAlLogin": "Torna al login",
+  "resetConfermaSuccesso": "Password aggiornata. Accedi con la nuova password.",
   "nonAutenticato": "Sessione scaduta: accedi di nuovo.",
   "ruoloNonAutorizzato": "Ruolo non autorizzato per questa area.",
   "emailNonModificabile": "L'email non può essere modificata.",
