@@ -36,9 +36,11 @@ describe("T-10 PATCH /utenti rimossi", () => {
     expect(u.pw).toBe("hash-originale");
   });
 
-  test("4. il router non contiene piu' PATCH ne' UPDATE di pw da input", () => {
+  test("4. il router non contiene PATCH pubblici (US-01: solo PATCH /me autenticato)", () => {
     const sorgente = readFileSync(join(qui, "../src/routes/utenti.js"), "utf8");
-    expect(sorgente).not.toMatch(/\.patch\(/);
+    // US-01/T-07 reintroduce il PATCH solo come /me protetto da Bearer cittadino.
+    const rottePatch = [...sorgente.matchAll(/\.patch\("([^"]+)"/g)].map((m) => m[1]);
+    expect(rottePatch).toEqual(["/me"]);
     expect(sorgente).not.toMatch(/UPDATE utente SET pw/);
     expect(sorgente).not.toContain("aggiornaUtente");
   });

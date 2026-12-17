@@ -5,12 +5,14 @@ import { accodaVerificaEmail } from "../lib/outbox.js";
 import { hashPassword, validaPassword } from "../lib/password.js";
 import { generaToken, hashToken } from "../lib/token.js";
 import { clientIds, verificaIdToken } from "../lib/google.js";
+import { authenticateRuolo } from "../auth/authenticate.js";
 import { loginConPassword, rispondiLogin } from "../lib/login.js";
 import { creaSessione } from "../lib/sessione.js";
 import {
   normalizzaEmail,
   validaAnagrafica,
   validaEmail,
+  validaProfilo,
   validaRegistrazione,
 } from "../lib/validazione.js";
 
@@ -453,6 +455,98 @@ router.post("/google/login", async (req, res) => {
       try { await conn.rollback(); } catch { /* rilascio in finally */ }
     }
     console.error("POST /utenti/google/login errore", err?.code ?? err?.errno ?? "sconosciuto");
+    return inviaErrore(res, "ERRORE_INTERNO");
+  } finally {
+    if (conn) conn.release();
+  }
+});
+
+// US-01 / RF4 / UC-03: profilo cittadino MU-Fig.4 (spec §7.6, SP01-SP04).
+// In lettura solo i campi di §7.6; mai esposti pw/google_sub/punti/stato/
+// data_verifica_email/token_version. Account non attivo: codici distinti §3.
+function profiloDaRiga(r) {
+  const bool = (v) => v === true || Number(v) === 1;
+  return {
+    id_utente: Number(r.id_utente),
+    nome: r.nome,
+    cognome: r.cognome,
+    email: r.email,
+    telefono: r.telefono ?? null,
+    indirizzo: r.indirizzo ?? null,
+    foto: r.foto ?? null,
+    notifiche_offerte: bool(r.notifiche_offerte),
+    notifiche_email: bool(r.notifiche_email),
+    notifiche_sms: bool(r.notifiche_sms),
+  };
+}
+
+function statoNonAttivo(req, res) {
+  if (req.auth.stato === "attivo") return false;
+  if (req.auth.stato === "in_attesa") inviaErrore(res, "EMAIL_NON_CONFERMATA");
+  else inviaErrore(res, "ACCOUNT_SOSPESO");
+  return true;
+}
+
+const COLONNE_PROFILO =
+  "id_utente, nome, cognome, email, telefono, indirizzo, foto, " +
+  "notifiche_offerte, notifiche_email, notifiche_sms";
+
+router.get("/me", authenticateRuolo(["cittadino"]), async (req, res) => {
+  if (statoNonAttivo(req, res)) return undefined;
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    const righe = await conn.query(
+      `SELECT ${COLONNE_PROFILO} FROM utente WHERE id_utente = ?`, [req.auth.idUtente],
+    );
+    const riga = Array.isArray(righe) ? righe[0] : null;
+    if (!riga) return inviaErrore(res, "NON_AUTENTICATO");
+    return res.status(200).json(profiloDaRiga(riga));
+  } catch (err) {
+    console.error("GET /utenti/me errore", err?.code ?? err?.errno ?? "sconosciuto");
+    return inviaErrore(res, "ERRORE_INTERNO");
+  } finally {
+    if (conn) conn.release();
+  }
+});
+
+router.patch("/me", authenticateRuolo(["cittadino"]), async (req, res) => {
+  if (statoNonAttivo(req, res)) return undefined;
+  // Email fissa: la sua sola presenza (anche identica) e' un 400 atomico.
+  if (req.body && typeof req.body === "object"
+    && Object.prototype.hasOwnProperty.call(req.body, "email")) {
+    return inviaErrore(res, "EMAIL_NON_MODIFICABILE");
+  }
+  const esito = validaProfilo(req.body);
+  if (esito.errore) {
+    return inviaErrore(res, esito.errore.codice, { error: esito.errore.messaggio });
+  }
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    const righe = await conn.query(
+      `SELECT ${COLONNE_PROFILO} FROM utente WHERE id_utente = ?`, [req.auth.idUtente],
+    );
+    const attuale = Array.isArray(righe) ? righe[0] : null;
+    if (!attuale) return inviaErrore(res, "NON_AUTENTICATO");
+    // Validazione completa prima della scrittura: PATCH atomica (SP03).
+    const unione = { ...attuale, ...esito.valori };
+    const boolDb = (v) => (v === true || Number(v) === 1 ? 1 : 0);
+    await conn.query(
+      "UPDATE utente SET nome = ?, cognome = ?, telefono = ?, indirizzo = ?, foto = ?, " +
+        "notifiche_offerte = ?, notifiche_email = ?, notifiche_sms = ? WHERE id_utente = ?",
+      [
+        unione.nome, unione.cognome, unione.telefono ?? null, unione.indirizzo ?? null,
+        unione.foto ?? null, boolDb(unione.notifiche_offerte), boolDb(unione.notifiche_email),
+        boolDb(unione.notifiche_sms), req.auth.idUtente,
+      ],
+    );
+    const aggiornate = await conn.query(
+      `SELECT ${COLONNE_PROFILO} FROM utente WHERE id_utente = ?`, [req.auth.idUtente],
+    );
+    return res.status(200).json(profiloDaRiga(aggiornate[0]));
+  } catch (err) {
+    console.error("PATCH /utenti/me errore", err?.code ?? err?.errno ?? "sconosciuto");
     return inviaErrore(res, "ERRORE_INTERNO");
   } finally {
     if (conn) conn.release();

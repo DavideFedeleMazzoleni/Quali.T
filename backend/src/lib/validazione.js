@@ -72,3 +72,83 @@ export function validaRegistrazione(body) {
     },
   };
 }
+
+// US-01 / spec §7.6 (MU-Fig.4): validazione PATCH /utenti/me, atomica lato
+// handler (qualsiasi errore => nessuna scrittura). Campi noti aggiornabili
+// in `CAMPI_PROFILO`; gli sconosciuti/esclusi sono ignorati dal chiamante
+// (qui semplicemente non letti), `email` e' gestita prima (EMAIL_NON_MODIFICABILE).
+export const CAMPI_PROFILO = [
+  "nome", "cognome", "telefono", "indirizzo", "foto",
+  "notifiche_offerte", "notifiche_email", "notifiche_sms",
+];
+
+const REGEX_TELEFONO = /^\+?[0-9][0-9 .()\-]*$/;
+
+function fotoValida(valore) {
+  if (valore.length > 255 || /[\s\u0000-\u001f\u007f]/.test(valore) || valore.includes("..")) {
+    return false;
+  }
+  if (/^https?:\/\//i.test(valore)) {
+    try {
+      const url = new URL(valore);
+      return url.protocol === "http:" || url.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+  // Percorso relativo: nessuno schema (niente ":", niente "//"), mai data:.
+  if (valore.includes(":") || valore.startsWith("//")) return false;
+  return /^[A-Za-z0-9._\-/%]+$/.test(valore);
+}
+
+function erroreProfilo(codice, messaggio) {
+  return { errore: { codice, messaggio } };
+}
+
+// { valori } parziale (solo campi presenti e validi) oppure { errore }.
+export function validaProfilo(body) {
+  const dati = body && typeof body === "object" && !Array.isArray(body) ? body : {};
+  const presenti = CAMPI_PROFILO.filter((c) => Object.prototype.hasOwnProperty.call(dati, c));
+  if (presenti.length === 0) {
+    return erroreProfilo("CAMPO_OBBLIGATORIO", "nessun campo aggiornabile");
+  }
+  const valori = {};
+
+  if (presenti.includes("nome")) {
+    if (!validaAnagrafica(dati.nome)) return erroreProfilo("NOME_NON_VALIDO", "nome non valido");
+    valori.nome = dati.nome.trim();
+  }
+  if (presenti.includes("cognome")) {
+    if (!validaAnagrafica(dati.cognome)) return erroreProfilo("COGNOME_NON_VALIDO", "cognome non valido");
+    valori.cognome = dati.cognome.trim();
+  }
+  if (presenti.includes("telefono")) {
+    if (dati.telefono === null) valori.telefono = null;
+    else if (typeof dati.telefono !== "string" || dati.telefono.trim() === ""
+      || dati.telefono.trim().length > 20 || !REGEX_TELEFONO.test(dati.telefono.trim())) {
+      return erroreProfilo("CAMPO_NON_VALIDO", "telefono non valido");
+    } else valori.telefono = dati.telefono.trim();
+  }
+  if (presenti.includes("indirizzo")) {
+    if (dati.indirizzo === null) valori.indirizzo = null;
+    else if (typeof dati.indirizzo !== "string" || dati.indirizzo.trim() === ""
+      || dati.indirizzo.trim().length > 255) {
+      return erroreProfilo("CAMPO_NON_VALIDO", "indirizzo non valido");
+    } else valori.indirizzo = dati.indirizzo.trim();
+  }
+  if (presenti.includes("foto")) {
+    if (dati.foto === null) valori.foto = null;
+    else if (typeof dati.foto !== "string" || dati.foto.trim() === "" || !fotoValida(dati.foto.trim())) {
+      return erroreProfilo("CAMPO_NON_VALIDO", "foto non valida");
+    } else valori.foto = dati.foto.trim();
+  }
+  for (const campo of ["notifiche_offerte", "notifiche_email", "notifiche_sms"]) {
+    if (presenti.includes(campo)) {
+      if (typeof dati[campo] !== "boolean") {
+        return erroreProfilo("CAMPO_NON_VALIDO", `${campo} non valido`);
+      }
+      valori[campo] = dati[campo];
+    }
+  }
+  return { valori };
+}
