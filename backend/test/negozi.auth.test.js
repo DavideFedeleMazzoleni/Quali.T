@@ -50,8 +50,24 @@ test("shop login returns a one-hour JWT with the shop role", async () => {
   const claims = jwt.verify(body.token, process.env.JWT_SECRET);
   assert.equal(claims.sub, "17");
   assert.equal(claims.role, "negoziante");
+  // US-01/T-04: claim tv (default 0 su riga mock senza token_version) e ruolo.
+  assert.equal(claims.tv, 0);
+  assert.equal(body.ruolo, "negoziante");
   assert.ok(claims.exp - claims.iat <= 60 * 60);
   assert.equal(body.email, "negozio@example.it");
+});
+
+// US-01/T-04 (S06d): negozio sospeso con password corretta -> 403 distinto.
+test("shop login with correct password but suspended account -> 403 ACCOUNT_SOSPESO [AC-US01-03]", async () => {
+  const response = await postLogin([{
+    id_negozio: 17,
+    email: "negozio@example.it",
+    pw: passwordHash,
+    stato_account: "sospeso",
+  }], { email: "negozio@example.it", password: "negozio-pass-123" });
+  assert.equal(response.status, 403);
+  assert.equal(response.body.codice, "ACCOUNT_SOSPESO");
+  assert.equal(response.body.token, undefined);
 });
 
 test("shop login gives the same generic error for bad password and unverified email", async () => {

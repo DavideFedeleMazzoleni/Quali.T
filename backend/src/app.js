@@ -1,5 +1,6 @@
 import express from "express";
 import negoziRouter from "./routes/negozi.js";
+import operatoriRouter from "./routes/operatori.js";
 import prodottiRouter from "./routes/prodotti.js";
 import utentiRouter from "./routes/utenti.js";
 import { inviaErrore } from "./lib/errori.js";
@@ -35,6 +36,7 @@ app.get("/health/ready", async (req, res) => {
 // Una risorsa = un router in src/routes/ (es. src/routes/utenti.js).
 app.use("/utenti", utentiRouter);
 app.use("/negozi", negoziRouter);
+app.use("/operatori", operatoriRouter);
 app.use("/prodotti", prodottiRouter);
 
 // US-02 / T-02: rotte sconosciute -> 404 JSON (mai HTML di default di Express).

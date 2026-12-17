@@ -1,6 +1,6 @@
 import { Router } from "express";
-import jwt from "jsonwebtoken";
 import { authenticate } from "../auth/authenticate.js";
+import { loginConPassword, rispondiLogin } from "../lib/login.js";
 import { hashPassword, validaPassword, verifyPassword } from "../lib/password.js";
 import pool from "../db.js";
 import { serializzaProdotto } from "../negozi/catalogo.js";
@@ -158,46 +158,20 @@ async function leggiNegozio(conn, idNegozio) {
   };
 }
 
-// US-06 / RF1, RF2 / UC-03: accesso del negozio con JWT di ruolo (1 ora).
+// US-06 / RF1, RF2 / UC-03 + US-01 §9.2: accesso del negozio con JWT di
+// ruolo (1 ora) ora con claim tv, campo ruolo ed errori {error, codice};
+// negozio sospeso con password corretta -> 403 ACCOUNT_SOSPESO (CH-ACC-23).
 router.post("/login", async (req, res, next) => {
   const email = typeof req.body?.email === "string"
     ? req.body.email.trim().toLowerCase()
     : "";
   const password = typeof req.body?.password === "string" ? req.body.password : "";
 
-  if (!email || !password) {
-    return res.status(401).json({ error: "Credenziali non valide." });
-  }
-  if (!process.env.JWT_SECRET) {
-    return next(new Error("La variabile JWT_SECRET non è configurata."));
-  }
-
   let conn;
   try {
     conn = await pool.getConnection();
-    const rows = await conn.query(
-      `SELECT id_negozio, email, pw, stato_account
-       FROM negozio
-       WHERE email = ?`,
-      [email],
-    );
-    const negozio = rows[0];
-    const credenzialiValide = Boolean(negozio)
-      && negozio.stato_account === "attivo"
-      && await verifyPassword(password, negozio.pw);
-
-    // Errore generico identico per email sconosciuta, password errata o
-    // account non ancora attivo: non rivela quale dato sia sbagliato.
-    if (!credenzialiValide) {
-      return res.status(401).json({ error: "Credenziali non valide." });
-    }
-
-    const token = jwt.sign(
-      { role: "negoziante" },
-      process.env.JWT_SECRET,
-      { subject: String(negozio.id_negozio), expiresIn: "1h" },
-    );
-    return res.json({ token, email: negozio.email });
+    const esito = await loginConPassword(conn, { ruolo: "negoziante", email, password });
+    return rispondiLogin(res, esito);
   } catch (error) {
     return next(error);
   } finally {

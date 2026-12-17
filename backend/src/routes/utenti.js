@@ -5,6 +5,7 @@ import { accodaVerificaEmail } from "../lib/outbox.js";
 import { hashPassword } from "../lib/password.js";
 import { generaToken, hashToken } from "../lib/token.js";
 import { clientIds, verificaIdToken } from "../lib/google.js";
+import { loginConPassword, rispondiLogin } from "../lib/login.js";
 import {
   normalizzaEmail,
   validaAnagrafica,
@@ -13,6 +14,25 @@ import {
 } from "../lib/validazione.js";
 
 const router = Router();
+
+// US-01 / RF2 / UC-03: login cittadino email/password (spec §4.1, §3).
+// Campi assenti ricondotti al 401 generico; stati distinti solo dopo
+// credenziali corrette (helper lib/login.js).
+router.post("/login", async (req, res) => {
+  const email = normalizzaEmail(req.body?.email);
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    const esito = await loginConPassword(conn, { ruolo: "cittadino", email, password });
+    return rispondiLogin(res, esito);
+  } catch (err) {
+    console.error("POST /utenti/login errore", err?.code ?? err?.errno ?? "sconosciuto");
+    return inviaErrore(res, "ERRORE_INTERNO");
+  } finally {
+    if (conn) conn.release();
+  }
+});
 
 // US-02 / RF4 / UC-04: registrazione cittadino con password (AC-US02-01..04).
 // Body JSON: { "nome", "cognome", "email", "password" } (la colonna DB resta `pw`).
