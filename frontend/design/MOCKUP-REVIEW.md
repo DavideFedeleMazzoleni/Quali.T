@@ -42,6 +42,11 @@ moderazione negozi, app mobile Flutter (rimandata).
 +--------------------------------------------------------------+
 ```
 
+> Aggiornamento US-01/T-12: il selettore "Tipo di account" del wireframe non
+> esiste più nell'implementazione — il ruolo è forzato dal percorso
+> (`/business/login` negoziante, `/operatori/login` operatore, stesso
+> componente visivo). Vedi scostamento n. 7 in fondo al documento.
+
 ### 2. Registrazione negozio (MU-Fig.16)
 
 ```text
@@ -163,6 +168,7 @@ Risposte del proponente (da confermare da un revisore umano):
 | 4 | MU-Fig.22 | Dashboard operatore del prototipo mostra 4 metriche diverse dai 5 KPI normativi e nessun grafico “Visite mensili”. | Rimandato alla US operatore; annotato come gap spec↔prototipo. |
 | 5 | MU-Fig.15 | Landing statica con immagini segnaposto e testi con encoding da verificare; non è un mockup pixel-perfect. | Sistemare solo accessibilità e token in questa PR; redesign editoriale in slice dedicata. |
 | 6 | MU-Fig.25 | Il login negoziante passa da mock locale a chiamata reale `POST /negozi/login` (stati di caricamento/errore reali); il login operatore resta dimostrativo ed è dichiarato in UI. Struttura visiva invariata rispetto a `mockup.html`. | Nessuna modifica ai mockup normativi; ratificare con la review della tranche login. |
+| 7 | MU-Fig.25 | **US-01 (spec §8.3, decisione C-02): form unico → due superfici separate.** `MU-Fig.25` mostra un unico form negoziante/operatore con selettore di ruolo; l'implementazione usa invece due percorsi (`/business/login` forza `negoziante`, `/operatori/login` forza `operatore`) sullo stesso componente visivo `StaffLoginView.vue`, senza selettore e senza il precedente bypass dimostrativo `localStorage` dell'operatore (login reale `POST /operatori/login`). `RF2`/`CH-ACC-01` chiedono superfici separate per ruolo e il ruolo deriva dal percorso, mai da una scelta nel form. | Scostamento deciso in spec US-01 §8.3 (C-02 chiusa con decisione stakeholder 2026-12-17); questa nota è l'attività di implementazione prevista. Nessuna modifica a `docs/requirements.md` in questo round; eventuale allineamento normativo resta al gate/PR. |
 
 Nessuno scostamento modifica `docs/requirements.md`; eventuali cambi di
 requisito vanno registrati come `CH-*` nella sezione 8.
@@ -204,3 +210,12 @@ requisito vanno registrati come `CH-*` nella sezione 8.
   gli stati dinamici sono nel wireframe della sezione 1.
 - Approvazione umana: **approvata** da DavideFedeleMazzoleni in sede di review
   della PR #15 (login negoziante reale, 2026-12-16).
+- US-01/T-12 (2026-12-17): superfici login separate per percorso (n. 7 sopra),
+  reset password web (`/business/reset-password`, `/operatori/reset-password`,
+  conferma da `?token=`) e cambio password autenticato con nuova sessione.
+  Gate: `design:check` OK (28 file) e `build` OK; screenshot con
+  `agent-browser` a 1280×720 e 390×844 in `verifica/`
+  (`us01-business-login-*`, `us01-operator-login-*`, `us01-business-reset-*`,
+  `us01-operator-reset-conferma-*`, `us01-business-cambio-password-*`),
+  `scrollWidth == clientWidth` su tutte le schermate (nessun overflow
+  orizzontale) e nessun selettore di ruolo nei form di login.
