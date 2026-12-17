@@ -19,10 +19,21 @@ String messaggioPerCodiceErrore(AppLocalizations l10n, String codice) {
     'TIMEOUT' => l10n.richiestaScaduta,
     'ERRORE_RETE' => l10n.erroreRete,
     'GOOGLE_IMPOSSIBILE' => l10n.googleImpossibile,
+    // US-01 / T-10: codici stabili di login/reset/cambio/profilo (spec §4.5).
+    'CREDENZIALI_NON_VALIDE' => l10n.credenzialiNonValide,
+    'EMAIL_NON_CONFERMATA' => l10n.emailNonConfermataMsg,
+    'ACCOUNT_SOSPESO' => l10n.accountSospesoMsg,
+    'REGISTRAZIONE_NECESSARIA' => l10n.registrazioneNecessariaMsg,
+    'NON_AUTENTICATO' => l10n.nonAutenticato,
+    'RUOLO_NON_AUTORIZZATO' => l10n.ruoloNonAutorizzato,
+    'EMAIL_NON_MODIFICABILE' => l10n.emailNonModificabile,
+    'CAMPO_NON_VALIDO' => l10n.campoNonValido,
+    'IDENTITA_GOOGLE_NON_VALIDA' => l10n.identitaGoogleNonValida,
+    'EMAIL_GOOGLE_NON_VERIFICATA' => l10n.emailGoogleNonVerificata,
+    'DATI_GOOGLE_INSUFFICIENTI' => l10n.datiGoogleInsufficienti,
     'SERVIZIO_GOOGLE_NON_DISPONIBILE' => l10n.servizioGoogleNonDisponibile,
-    'SERVIZIO_NON_DISPONIBILE' ||
-    'SERVIZIO_EMAIL_NON_DISPONIBILE' =>
-      l10n.servizioGoogleNonDisponibile,
+    'SERVIZIO_EMAIL_NON_DISPONIBILE' => l10n.servizioEmailNonDisponibile,
+    'SERVIZIO_NON_DISPONIBILE' => l10n.servizioGoogleNonDisponibile,
     _ => l10n.erroreGenerico,
   };
 }

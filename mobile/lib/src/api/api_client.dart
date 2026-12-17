@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:qualit_mobile/src/models/accesso.dart';
 import 'package:qualit_mobile/src/models/esito.dart';
 import 'package:qualit_mobile/src/models/registrazione.dart';
 
@@ -26,10 +27,10 @@ class ApiClient {
     required String baseUrl,
     http.Client? client,
     this.timeout = const Duration(seconds: 15),
-  })  : _baseUrl = baseUrl.endsWith('/')
-            ? baseUrl.substring(0, baseUrl.length - 1)
-            : baseUrl,
-        _client = client ?? http.Client();
+  }) : _baseUrl = baseUrl.endsWith('/')
+           ? baseUrl.substring(0, baseUrl.length - 1)
+           : baseUrl,
+       _client = client ?? http.Client();
 
   final String _baseUrl;
   final http.Client _client;
@@ -41,16 +42,35 @@ class ApiClient {
 
   Uri _url(String path) => Uri.parse('$_baseUrl$path');
 
-  Future<Map<String, dynamic>> _post(
+  Map<String, String> _intestazioni({String? token}) => {
+    ..._headers,
+    if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+  };
+
+  Future<Map<String, dynamic>> _richiesta(
+    String metodo,
     String path,
-    Map<String, Object?> body,
-    int atteso,
-  ) async {
+    Map<String, Object?>? body,
+    int atteso, {
+    String? token,
+  }) async {
     http.Response risposta;
     try {
-      risposta = await _client
-          .post(_url(path), headers: _headers, body: jsonEncode(body))
-          .timeout(timeout);
+      final Uri url = _url(path);
+      final Future<http.Response> chiamata = switch (metodo) {
+        'GET' => _client.get(url, headers: _intestazioni(token: token)),
+        'PATCH' => _client.patch(
+          url,
+          headers: _intestazioni(token: token),
+          body: body == null ? null : jsonEncode(body),
+        ),
+        _ => _client.post(
+          url,
+          headers: _intestazioni(token: token),
+          body: body == null ? null : jsonEncode(body),
+        ),
+      };
+      risposta = await chiamata.timeout(timeout);
     } on TimeoutException {
       throw const ApiException('TIMEOUT', 0);
     } on SocketException {
@@ -60,9 +80,17 @@ class ApiClient {
     if (risposta.statusCode != atteso) {
       throw _erroreDaRisposta(risposta);
     }
+    if (risposta.body.isEmpty) return <String, dynamic>{};
     final dynamic decodificato = jsonDecode(risposta.body);
     return (decodificato as Map).cast<String, dynamic>();
   }
+
+  Future<Map<String, dynamic>> _post(
+    String path,
+    Map<String, Object?> body,
+    int atteso, {
+    String? token,
+  }) => _richiesta('POST', path, body, atteso, token: token);
 
   ApiException _erroreDaRisposta(http.Response risposta) {
     try {
@@ -98,13 +126,65 @@ class ApiClient {
   }
 
   Future<MessaggioReinvio> reinvioVerifica(String email) async {
-    final json =
-        await _post('/utenti/verifica-email/reinvio', {'email': email}, 202);
+    final json = await _post('/utenti/verifica-email/reinvio', {
+      'email': email,
+    }, 202);
     return MessaggioReinvio.fromJson(json);
   }
 
   Future<RegistrazioneResponse> registraConGoogle(String idToken) async {
     final json = await _post('/utenti/google', {'id_token': idToken}, 201);
     return RegistrazioneResponse.fromJson(json);
+  }
+
+  // US-01 / T-10: login cittadino email/password (spec §4.1, S01).
+  Future<Sessione> login(String email, String password) async {
+    final json = await _post('/utenti/login', {
+      'email': email,
+      'password': password,
+    }, 200);
+    return Sessione.fromJson(json);
+  }
+
+  // US-01 / T-10: login Google distinto dalla registrazione (spec §4.3, S07).
+  Future<Sessione> loginConGoogle(String idToken) async {
+    final json = await _post('/utenti/google/login', {
+      'id_token': idToken,
+    }, 200);
+    return Sessione.fromJson(json);
+  }
+
+  // US-01 / T-10: richiesta reset con 202 uniforme (spec §6, S16/S17).
+  Future<String> richiediResetPassword(String email) async {
+    final json = await _post('/utenti/password-reset', {'email': email}, 202);
+    return json['message'] as String? ?? '';
+  }
+
+  // US-01 / T-10: conferma reset; il token viaggia solo nel body (S18/S24).
+  Future<String> confermaResetPassword(
+    String token,
+    String nuovaPassword,
+  ) async {
+    final json = await _post('/utenti/password-reset/conferma', {
+      'token': token,
+      'newPassword': nuovaPassword,
+    }, 200);
+    return json['message'] as String? ?? '';
+  }
+
+  // US-01 / T-10: cambio password autenticato; la risposta porta la nuova
+  // sessione (JWT al nuovo tv) che il chiamante sostituisce a quella salvata.
+  Future<Sessione> cambiaPassword(
+    String token,
+    String passwordAttuale,
+    String nuovaPassword,
+  ) async {
+    final json = await _post(
+      '/utenti/me/password',
+      {'currentPassword': passwordAttuale, 'newPassword': nuovaPassword},
+      200,
+      token: token,
+    );
+    return Sessione.fromJson(json);
   }
 }

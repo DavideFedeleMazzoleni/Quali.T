@@ -22,7 +22,9 @@
   "controllaEmailCorpo": "Wir haben einen Bestätigungslink an {email} gesendet. Öffne ihn, um dein Konto zu aktivieren.",
   "@controllaEmailCorpo": {
     "placeholders": {
-      "email": { "type": "String" }
+      "email": {
+        "type": "String"
+      }
     }
   },
   "reinviaEmail": "E-Mail erneut senden",
@@ -42,7 +44,9 @@
   "attesaSecondi": "Warte noch {secondi} Sekunden, bevor du es erneut versuchst",
   "@attesaSecondi": {
     "placeholders": {
-      "secondi": { "type": "int" }
+      "secondi": {
+        "type": "int"
+      }
     }
   },
   "troppeRichieste": "Zu viele Anfragen: Bitte versuche es später erneut.",
@@ -52,5 +56,34 @@
   "servizioGoogleNonDisponibile": "Google-Dienst nicht verfügbar. Bitte versuche es bald erneut.",
   "googleSuccessoTitolo": "Konto aktiv",
   "googleSuccessoCorpo": "Deine E-Mail ist bereits über Google bestätigt. Du kannst dich jetzt anmelden.",
-  "erroreGenerico": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut."
+  "erroreGenerico": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
+  "accediTitolo": "Melde dich in deinem Konto an",
+  "accedi": "Anmelden",
+  "accediConGoogle": "Mit Google anmelden",
+  "nonHaiAccount": "Noch kein Konto?",
+  "passwordDimenticata": "Passwort vergessen?",
+  "credenzialiNonValide": "Ungültige E-Mail oder ungültiges Passwort. Bitte versuche es erneut.",
+  "emailNonConfermataMsg": "Bestätige deine E-Mail, bevor du dich anmeldest: Öffne den erhaltenen Link oder sende ihn erneut.",
+  "accountSospesoMsg": "Dein Konto ist gesperrt. Du kannst dich nicht anmelden.",
+  "registrazioneNecessariaMsg": "Mit dieser E-Mail existiert kein Konto: Registriere dich zuerst, bevor du dich mit Google anmeldest.",
+  "identitaGoogleNonValida": "Ungültige Google-Identität. Bitte versuche es erneut.",
+  "emailGoogleNonVerificata": "Google-E-Mail nicht bestätigt.",
+  "datiGoogleInsufficienti": "Unzureichende Google-Daten für die Anmeldung.",
+  "servizioEmailNonDisponibile": "E-Mail-Dienst nicht verfügbar. Bitte versuche es bald erneut.",
+  "resetPasswordTitolo": "Passwort vergessen",
+  "resetPasswordCorpo": "Gib deine E-Mail ein: Falls sie registriert ist, erhältst du eine Nachricht zum Zurücksetzen deines Passworts.",
+  "inviaEmailReset": "E-Mail zum Zurücksetzen senden",
+  "messaggioGenericoReset": "Falls die Adresse registriert ist, erhältst du Anweisungen zum Zurücksetzen deines Passworts.",
+  "reimpostaPasswordTitolo": "Passwort zurücksetzen",
+  "reimpostaPassword": "Passwort zurücksetzen",
+  "nuovaPassword": "Neues Passwort",
+  "passwordAttuale": "Aktuelles Passwort",
+  "cambiaPassword": "Passwort ändern",
+  "vaiAlLogin": "Zurück zur Anmeldung",
+  "nonAutenticato": "Sitzung abgelaufen: Melde dich erneut an.",
+  "ruoloNonAutorizzato": "Rolle für diesen Bereich nicht berechtigt.",
+  "emailNonModificabile": "Die E-Mail kann nicht geändert werden.",
+  "campoNonValido": "Ungültiger Wert für dieses Feld.",
+  "esciDallAccount": "Abmelden",
+  "areaCittadinoTitolo": "Dein Bereich"
 }
