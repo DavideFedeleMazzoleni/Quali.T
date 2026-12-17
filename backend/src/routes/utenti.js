@@ -2,7 +2,7 @@ import { Router } from "express";
 import pool from "../db.js";
 import { inviaErrore } from "../lib/errori.js";
 import { accodaVerificaEmail } from "../lib/outbox.js";
-import { hashPassword } from "../lib/password.js";
+import { hashPassword, validaPassword } from "../lib/password.js";
 import { generaToken, hashToken } from "../lib/token.js";
 import { clientIds, verificaIdToken } from "../lib/google.js";
 import { loginConPassword, rispondiLogin } from "../lib/login.js";
@@ -285,10 +285,16 @@ router.post("/verifica-email/reinvio", async (req, res) => {
   }
 });
 
-// US-02 / RF4 / UC-04: registrazione con identita' Google (AC-US02-05, S16-S19).
-// L'id_token e' verificato PRIMA di qualsiasi query; nessun collegamento
-// automatico a una email gia' presente (409) e nessuna email di verifica.
+// US-02 / RF4 / UC-04 + US-01 CH-ACC-19: registrazione Google con password
+// locale obbligatoria (AC-US02-05 contratto aggiornato §9.1, S07c).
+// Ordine§9.1: (1) password presente; (2) verifica identita' Google;
+// (3) policy con contesto email/nome/cognome; (4) INSERT con hash pw.
+// Nessun collegamento automatico a una email gia' presente (409).
 router.post("/google", async (req, res) => {
+  const password = req.body?.password;
+  if (typeof password !== "string" || password === "") {
+    return inviaErrore(res, "CAMPO_OBBLIGATORIO", { error: "password obbligatoria" });
+  }
   const idToken = req.body?.id_token;
   if (typeof idToken !== "string" || idToken === "") {
     return inviaErrore(res, "ID_TOKEN_OBBLIGATORIO");
@@ -312,13 +318,19 @@ router.post("/google", async (req, res) => {
     return inviaErrore(res, "DATI_GOOGLE_INSUFFICIENTI");
   }
 
+  const errorePassword = validaPassword(password, { email, nome, cognome });
+  if (errorePassword) {
+    return inviaErrore(res, errorePassword.codice, { error: errorePassword.messaggio });
+  }
+
   let conn;
   try {
+    const hash = await hashPassword(password);
     conn = await pool.getConnection();
     const risultato = await conn.query(
       "INSERT INTO utente (nome, cognome, email, pw, google_sub, stato, data_verifica_email) " +
-        "VALUES (?, ?, ?, NULL, ?, 'attivo', NOW())",
-      [nome, cognome, email, info.sub],
+        "VALUES (?, ?, ?, ?, ?, 'attivo', NOW())",
+      [nome, cognome, email, hash, info.sub],
     );
     return res.status(201).json({
       id_utente: Number(risultato.insertId),
