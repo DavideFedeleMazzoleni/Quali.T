@@ -34,10 +34,14 @@ separato** (`feature/us-NN-slug` per le nuove US; i branch esistenti
 `AGENTS.md` §11), con ciclo TDD per singolo acceptance criterion:
 test rosso riproducibile → implementazione minima → verde → refactor.
 
-Il flusso per US segue i gate della Lezione 2 del corso:
-`intent.md` (epica) → `spec.md` (US, scenari Given-When-Then per AC) →
-`docs/oas3.yaml` (contratto API) → `plan.md` (task con dipendenze, test prima del
-codice) → implementazione task per task, con verifica AC → scenario → test.
+Il flusso per US segue la pipeline SDD documentata in
+[`docs/opencode-agents.md`](docs/opencode-agents.md): avvio sul branch
+`feature/us-NN-slug` → refinement (AC, scenari Given-When-Then, GAP/CLAR) →
+`intent.md` di epica e `spec.md` della US con `docs/oas3.yaml` →
+`plan.md` (task con dipendenze, test prima del codice) → implementazione
+task per task → review read-only con tabella AC ↔ verifica e checklist DoD →
+PR verso `develop`. Gli artefatti chiave passano dai gate umani della
+pipeline prima del passo successivo.
 Ogni artefatto è versionato nel repo accanto al codice, perché il contesto deve
 stare nei file, non nelle sessioni. Il contesto completo per agenti/committenti —
 stack reale per branch, mappa dei branch, protocollo di sessione, Definition of
@@ -55,20 +59,23 @@ stato cambia per branch** (dettaglio per branch in `AGENTS.md` §2):
 
 | Ambito | Presente oggi | Solo target (ancora assente) |
 | :--- | :--- | :--- |
-| Backend | Node ≥ 24 (ESM), Express 5, `dotenv`, `mariadb`, JWT negoziante (`jsonwebtoken`), Google, `csv-parse`/`multer` in `backend/src/` su `develop`; `Dockerfile` singolo + `docker-compose.yml` locale (MariaDB+backend) | Login cittadino (US-01) |
-| Frontend mobile | App minima US-02 in `mobile/` su `develop` (registrazione, verifica email, Google) | Login/profilo (US-01); verifica su device Android/iOS (target sessione: web, D8) |
-| Frontend web | Vue 3 + Vite in `frontend/` su `develop`; design system in `DESIGN.md` + `frontend/design/` (token, library, mockup, verifica). Mock **non collegato** salvo form registrazione e login negoziante, che chiamano già l'API (`frontend/src/api/business.js`; proxy Vite in dev) | Integrazione reale completa con il backend (catalogo in tranche successive; US-01/US-07) |
+| Backend | Node ≥ 24 (ESM), Express 5, `dotenv`, `mariadb`, JWT per cittadino/negoziante/operatore con invalidazione tramite `token_version` (`jsonwebtoken`), Google, `csv-parse`/`multer` in `backend/src/`; router per `utenti`, `negozi`, `operatori` e `prodotti`; `Dockerfile` singolo + `docker-compose.yml` locale (MariaDB+backend) | Refresh token, 2FA e invio SMTP reale (fuori scope US-01) |
+| Frontend mobile | App Flutter in `mobile/` con registrazione/verifica email, login email/password e Google, registrazione Google con password locale, reset/cambio password e profilo cittadino `MU-Fig.4` | Verifica su device Android/iOS (target di verifica della sessione: web, D8) |
+| Frontend web | Vue 3 + Vite in `frontend/`; design system in `DESIGN.md` + `frontend/design/` (token, library, mockup, verifica). Superfici di accesso separate per negoziante e operatore e flussi di login, reset e cambio password collegati alle API (`frontend/src/api/business.js`; proxy Vite in dev, `VITE_API_BASE_URL` negli altri ambienti) | Integrazione completa di dashboard, catalogo e pannello di moderazione oltre i flussi di accesso (US-07/US-10) |
 | Test | Jest+Supertest su `develop` (`backend/test`, DB `qualit_test`; script separato `test:integration`, incluso nel job CI backend); Flutter test in `mobile/test` con job CI mobile (`flutter test` + `flutter analyze`) | — |
 
-Struttura su `develop`: `backend/src/` (`app.js`, `db.js`, `index.js`, un
-router per risorsa in `routes/`), `database/` (`schema.sql`, `seed.sql`; guida
-in `database/README.md`), `frontend/` (Vue, mock non collegato salvo il form
-registrazione e il login negoziante (D15); design system in `DESIGN.md` +
-`frontend/design/`), `mobile/`
-(app Flutter minima US-02).
-Diagrammi dei componenti e delle classi: regole e indice in
-[`docs/diagrams/README.md`](docs/diagrams/README.md); i diagrammi veri e propri
-non sono ancora prodotti e sono previsti a fine Sprint 1.
+Struttura principale: `backend/src/` (`app.js`, `db.js`, `index.js`; router
+`utenti`, `negozi`, `operatori` e `prodotti` in `routes/`; logica condivisa in
+`lib/` e middleware di ruolo in `auth/`), `database/` (`schema.sql`,
+`seed.sql`, `migrations/`; guida in `database/README.md`), `frontend/` (Vue;
+flussi di accesso collegati alle API e restanti viste in gran parte mock;
+design system in `DESIGN.md` + `frontend/design/`), `mobile/` (Flutter:
+registrazione, verifica, accesso, Google, reset/cambio password e profilo).
+Diagrammi dei componenti e delle classi: regole in
+[`docs/diagrams/README.md`](docs/diagrams/README.md); bozze aggiornate in
+[`docs/diagrams/componenti.md`](docs/diagrams/componenti.md) e
+[`docs/diagrams/classi.md`](docs/diagrams/classi.md), da validare con spunta
+umana in review.
 
 ## 4. Product backlog e user story
 
@@ -79,7 +86,7 @@ accettazione (`AC-USNN-YY`) sono normativi in `docs/requirements.md` §5. Sprint
 
 | ID | User story | SP | Issue | Stato |
 | :--- | :--- | :--- | :--- | :--- |
-| US-01 | Accesso e autenticazione utenti, negozianti e operatore | 3 | — | Da fare (dipende da US-02, US-06) |
+| US-01 | Accesso e autenticazione utenti, negozianti e operatore | 5 | #10 | Implementata — PR #21 in review (completata in `develop` solo dopo merge) |
 | US-02 | Registrazione nuovo cittadino | 5 | #1 (milestone Sprint 1) | Completata in `develop` (PR #9 mergiata) |
 | US-06 | Registrazione e gestione del profilo negozio | 5 | #2 (milestone Sprint 1) | Completata in `develop` (PR #11 mergiata) |
 
@@ -95,10 +102,10 @@ backlog aggiornati; ai gate di sprint anche diagrammi e retrospettiva).
 - **Obiettivo:** completare l'epica `specs/accesso-autenticazione/` (US-01, US-02,
   US-06): registrazione e accesso separati per ruolo (cittadino, negozio,
   operatore), come definito in `specs/accesso-autenticazione/intent.md`.
-- **User story:** US-01 (3 SP, da fare; dipendenze US-02/US-06 ora soddisfatte),
-  US-02 (5 SP, completata in `develop` con PR #9, Issue #1), US-06 (5 SP,
-  completata in `develop` con PR #11, Issue #2). Capacità e velocity: da
-  ricalcolare a chiusura.
+- **User story:** US-01 (5 SP, implementata nella PR #21 in review; dipendenze
+  US-02/US-06 soddisfatte), US-02 (5 SP, completata in `develop` con PR #9,
+  Issue #1), US-06 (5 SP, completata in `develop` con PR #11, Issue #2).
+  Capacità e velocity: da ricalcolare a chiusura dello sprint.
 - **Test e qualità, AI tooling log (prompt e correzioni), retrospettiva:** in
   compilazione a chiusura sprint, secondo il formato del D2.
 
@@ -125,11 +132,15 @@ Prerequisiti: Node.js ≥ 24 (da `engines` in `backend/package.json`) e npm;
 MariaDB per il backend su `develop` (vedi `database/README.md`; su `main`
 non esistono script SQL).
 
-Backend su `develop` (entrypoint `backend/src/index.js`; porta `PORT`,
-default 3000). Le variabili `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`,
-`DB_NAME`, `GOOGLE_CLIENT_IDS`, `REINVIO_ATTESA_SECONDI`, `JWT_SECRET` e
-`GOOGLE_MAPS_API_KEY` vanno impostate in un `.env` locale copiato da
-`backend/.env.example` (nel repo stanno solo i nomi, mai valori reali):
+Backend (entrypoint `backend/src/index.js`; porta `PORT`, default 3000).
+Le variabili `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`,
+`GOOGLE_CLIENT_IDS`, `REINVIO_ATTESA_SECONDI`, `JWT_SECRET`,
+`GOOGLE_MAPS_API_KEY` e `FRONTEND_BASE_URL` vanno impostate in un `.env`
+locale copiato da `backend/.env.example` (nel repo stanno solo i nomi, mai
+valori reali). `FRONTEND_BASE_URL` è la base pubblica `http(s)` del frontend
+usata per costruire i link email assoluti di reset web; in sviluppo il
+default `.env.example` è `http://localhost:5173`, coerente con la porta
+predefinita di Vite:
 
 ```powershell
 cd backend
@@ -157,7 +168,7 @@ Test backend (suite Jest su `develop`): copiare
 dell'utente di test, poi `npm test`. La suite distrugge e ricrea il database
 `qualit_test` a ogni run: non puntarla mai al DB di sviluppo.
 
-App mobile (US-02, `mobile/`):
+App mobile (`mobile/`):
 
 ```powershell
 cd mobile
