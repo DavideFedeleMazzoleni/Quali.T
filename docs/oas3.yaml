@@ -438,9 +438,12 @@ paths:
                     stato: attivo
         '400':
           description: >-
-            id_token assente, vuoto o non stringa (ID_TOKEN_OBBLIGATORIO);
-            password locale assente (CAMPO_OBBLIGATORIO) o fuori policy
-            (PASSWORD_NON_VALIDA / PASSWORD_COMUNE, US-01).
+            Ordine di validazione: la `password` e' controllata per prima —
+            assente, vuota o non stringa ⇒ 400 CAMPO_OBBLIGATORIO, anche se
+            manca pure `id_token` (es. body `{}`); solo con `password`
+            presente, `id_token` assente, vuoto o non stringa ⇒ 400
+            ID_TOKEN_OBBLIGATORIO. Password fuori policy ⇒ PASSWORD_NON_VALIDA /
+            PASSWORD_COMUNE (US-01).
           content:
             application/json:
               schema:
@@ -1155,23 +1158,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/NegozioProfilo'
         '401':
-          description: Token assente, non valido o scaduto.
+          description: Token assente, non valido, scaduto o invalidato, account associato al token inesistente oppure `token_version` non corrispondente (NON_AUTENTICATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
+              examples:
+                nonAutenticato:
+                  value:
+                    error: autenticazione richiesta
+                    codice: NON_AUTENTICATO
         '403':
-          description: Token di un ruolo diverso da negoziante.
+          description: Token di un ruolo diverso da negoziante (RUOLO_NON_AUTORIZZATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
-        '404':
-          description: Negozio associato al token non trovato.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Errore'
+              examples:
+                ruoloNonAutorizzato:
+                  value:
+                    error: ruolo non autorizzato
+                    codice: RUOLO_NON_AUTORIZZATO
     put:
       tags:
         - negozi
@@ -1204,17 +1211,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/Errore'
         '401':
-          description: Token assente, non valido o scaduto.
+          description: Token assente, non valido, scaduto o invalidato, account associato al token inesistente oppure `token_version` non corrispondente (NON_AUTENTICATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
+              examples:
+                nonAutenticato:
+                  value:
+                    error: autenticazione richiesta
+                    codice: NON_AUTENTICATO
         '403':
-          description: Token di un ruolo diverso da negoziante.
+          description: Token di un ruolo diverso da negoziante (RUOLO_NON_AUTORIZZATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Errore'
+              examples:
+                ruoloNonAutorizzato:
+                  value:
+                    error: ruolo non autorizzato
+                    codice: RUOLO_NON_AUTORIZZATO
         '409':
           description: Indirizzo già registrato per un altro negozio.
           content:
@@ -1309,6 +1326,10 @@ paths:
         attivo o richiesta in cooldown, token monouso 1 ora con hash
         SHA-256, invalidazione dei token precedenti a ogni richiesta
         ammessa e primo link ancora valido durante il cooldown.
+        Il link nell'email (outbox) e' un URL assoluto cliccabile
+        `${FRONTEND_BASE_URL}/#/business/reset-password?token=…`, dove la base
+        e' la var. d'ambiente backend `FRONTEND_BASE_URL` (http(s); default di
+        sviluppo `http://localhost:5173`).
       operationId: richiedeResetPasswordNegozio
       security: []
       requestBody:
@@ -1648,6 +1669,10 @@ paths:
         link ancora valido durante il cooldown. In sviluppo l'invio è simulato via outbox
         verso l'email della riga operatore (nel seed demo il segnaposto
         `operatore@qualit.local`, che non riceve nulla).
+        Il link nell'email (outbox) e' un URL assoluto cliccabile
+        `${FRONTEND_BASE_URL}/#/operatori/reset-password?token=…`, dove la base
+        e' la var. d'ambiente backend `FRONTEND_BASE_URL` (http(s); default di
+        sviluppo `http://localhost:5173`).
       operationId: richiedeResetPasswordOperatore
       security: []
       requestBody:
@@ -1938,11 +1963,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
         '403':
-          description: Token non valido per un negoziante.
+          description: Token di un ruolo diverso da negoziante (RUOLO_NON_AUTORIZZATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
+              examples:
+                ruoloNonAutorizzato:
+                  value:
+                    error: ruolo non autorizzato
+                    codice: RUOLO_NON_AUTORIZZATO
     post:
       tags:
         - prodotti
@@ -1979,11 +2009,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
         '403':
-          description: Token non valido per un negoziante.
+          description: Token di un ruolo diverso da negoziante (RUOLO_NON_AUTORIZZATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
+              examples:
+                ruoloNonAutorizzato:
+                  value:
+                    error: ruolo non autorizzato
+                    codice: RUOLO_NON_AUTORIZZATO
 
   /prodotti/importa:
     post:
@@ -2044,11 +2079,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
         '403':
-          description: Token non valido per un negoziante.
+          description: Token di un ruolo diverso da negoziante (RUOLO_NON_AUTORIZZATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
+              examples:
+                ruoloNonAutorizzato:
+                  value:
+                    error: ruolo non autorizzato
+                    codice: RUOLO_NON_AUTORIZZATO
         '413':
           description: File oltre il limite di dimensione.
           content:
@@ -2101,11 +2141,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
         '403':
-          description: Token non valido per un negoziante.
+          description: Token di un ruolo diverso da negoziante (RUOLO_NON_AUTORIZZATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
+              examples:
+                ruoloNonAutorizzato:
+                  value:
+                    error: ruolo non autorizzato
+                    codice: RUOLO_NON_AUTORIZZATO
         '404':
           description: Prodotto non trovato nel catalogo del negozio.
           content:
@@ -2146,11 +2191,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
         '403':
-          description: Token non valido per un negoziante.
+          description: Token di un ruolo diverso da negoziante (RUOLO_NON_AUTORIZZATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
+              examples:
+                ruoloNonAutorizzato:
+                  value:
+                    error: ruolo non autorizzato
+                    codice: RUOLO_NON_AUTORIZZATO
         '404':
           description: Prodotto non trovato nel catalogo del negozio.
           content:
@@ -2180,11 +2230,16 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
         '403':
-          description: Token non valido per un negoziante.
+          description: Token di un ruolo diverso da negoziante (RUOLO_NON_AUTORIZZATO).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErroreCatalogo'
+              examples:
+                ruoloNonAutorizzato:
+                  value:
+                    error: ruolo non autorizzato
+                    codice: RUOLO_NON_AUTORIZZATO
         '404':
           description: Prodotto non trovato nel catalogo del negozio.
           content:
