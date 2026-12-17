@@ -21,10 +21,10 @@ class FakeGoogleServizio implements GoogleSignInServizio {
 /// Registra le richieste in ordine e puo' fallire per metodo.
 class FakeApiCompleto extends ApiClient {
   FakeApiCompleto()
-      : super(
-          baseUrl: 'http://test',
-          client: MockClient((_) async => http.Response('{}', 200)),
-        );
+    : super(
+        baseUrl: 'http://test',
+        client: MockClient((_) async => http.Response('{}', 200)),
+      );
 
   final List<String> ordine = <String>[];
   Object? erroreRegistra;
@@ -60,7 +60,10 @@ class FakeApiCompleto extends ApiClient {
   }
 
   @override
-  Future<RegistrazioneResponse> registraConGoogle(String idToken) async {
+  Future<RegistrazioneResponse> registraConGoogle(
+    String idToken,
+    String password,
+  ) async {
     ordine.add('google');
     if (erroreGoogle != null) throw erroreGoogle!;
     return const RegistrazioneResponse(

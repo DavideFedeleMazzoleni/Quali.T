@@ -253,4 +253,56 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get areaCittadinoTitolo => 'Dein Bereich';
+
+  @override
+  String get telefono => 'Telefon';
+
+  @override
+  String get indirizzo => 'Adresse';
+
+  @override
+  String get foto => 'Foto';
+
+  @override
+  String get fotoRiferimento => 'Foto (Link oder Pfad)';
+
+  @override
+  String get fotoAlt => 'Profilfoto';
+
+  @override
+  String get notificheOfferte => 'Angebotsbenachrichtigungen';
+
+  @override
+  String get notificheEmail => 'E-Mail-Benachrichtigungen';
+
+  @override
+  String get notificheSms => 'SMS-Benachrichtigungen';
+
+  @override
+  String get salvaModifiche => 'Änderungen speichern';
+
+  @override
+  String get ilTuoProfilo => 'Dein Profil';
+
+  @override
+  String get ilTuoAccount => 'Dein Konto';
+
+  @override
+  String get profiloSalvato => 'Profil gespeichert.';
+
+  @override
+  String get caricamentoProfilo => 'Profil wird geladen…';
+
+  @override
+  String get vaiAlProfilo => 'Zu deinem Profil';
+
+  @override
+  String get googlePasswordTitolo => 'Erstelle dein lokales Passwort';
+
+  @override
+  String get googlePasswordCorpo =>
+      'Um die Registrierung mit Google abzuschließen, erstelle ein lokales Passwort, um dich auch mit E-Mail und Passwort anzumelden.';
+
+  @override
+  String get creaAccountConGoogle => 'Konto mit Google erstellen';
 }

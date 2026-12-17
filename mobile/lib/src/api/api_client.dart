@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:qualit_mobile/src/models/accesso.dart';
 import 'package:qualit_mobile/src/models/esito.dart';
+import 'package:qualit_mobile/src/models/profilo.dart';
 import 'package:qualit_mobile/src/models/registrazione.dart';
 
 class ApiException implements Exception {
@@ -132,8 +133,16 @@ class ApiClient {
     return MessaggioReinvio.fromJson(json);
   }
 
-  Future<RegistrazioneResponse> registraConGoogle(String idToken) async {
-    final json = await _post('/utenti/google', {'id_token': idToken}, 201);
+  // US-01 / T-11 (breaking CH-ACC-19): la password locale e' obbligatoria
+  // anche per la registrazione Google; i nuovi account nascono con pw impostata.
+  Future<RegistrazioneResponse> registraConGoogle(
+    String idToken,
+    String password,
+  ) async {
+    final json = await _post('/utenti/google', {
+      'id_token': idToken,
+      'password': password,
+    }, 201);
     return RegistrazioneResponse.fromJson(json);
   }
 
@@ -186,5 +195,27 @@ class ApiClient {
       token: token,
     );
     return Sessione.fromJson(json);
+  }
+
+  // US-01 / T-11: profilo cittadino MU-Fig.4 (spec §7.6, SP01-SP02).
+  Future<ProfiloCittadino> ottieniProfilo(String token) async {
+    final json = await _richiesta('GET', '/utenti/me', null, 200, token: token);
+    return ProfiloCittadino.fromJson(json);
+  }
+
+  // US-01 / T-11: PATCH atomica; `campi` non include mai `email` (fissa, SP03).
+  // telefono/indirizzo/foto vuoti vanno inviati come null esplicito dal chiamante.
+  Future<ProfiloCittadino> aggiornaProfilo(
+    String token,
+    Map<String, Object?> campi,
+  ) async {
+    final json = await _richiesta(
+      'PATCH',
+      '/utenti/me',
+      campi,
+      200,
+      token: token,
+    );
+    return ProfiloCittadino.fromJson(json);
   }
 }

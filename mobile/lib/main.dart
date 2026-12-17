@@ -12,6 +12,7 @@ import 'package:qualit_mobile/src/features/accesso/cambio_password_page.dart';
 import 'package:qualit_mobile/src/features/accesso/login_page.dart';
 import 'package:qualit_mobile/src/features/accesso/reset_password_page.dart';
 import 'package:qualit_mobile/src/features/google/google_sign_in_service.dart';
+import 'package:qualit_mobile/src/features/profilo/profilo_page.dart';
 import 'package:qualit_mobile/src/features/registrazione/registrazione_page.dart';
 import 'package:qualit_mobile/src/features/verifica/reinvio_sheet.dart';
 import 'package:qualit_mobile/src/features/verifica/verifica_page.dart';
@@ -176,6 +177,26 @@ class _HomeAppState extends State<_HomeApp> {
     );
   }
 
+  void _vaiAProfilo() {
+    final Sessione? sessione = _sessione;
+    if (sessione == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfiloPage(
+          apiClient: _apiClient,
+          token: sessione.token,
+          onEsci: () {
+            if (mounted) setState(() => _sessione = null);
+            Navigator.of(context).pop();
+          },
+          onNuovaSessione: (nuova) {
+            if (mounted) setState(() => _sessione = nuova);
+          },
+        ),
+      ),
+    );
+  }
+
   void _vaiACambioPassword() {
     final Sessione? sessione = _sessione;
     if (sessione == null) return;
@@ -232,6 +253,11 @@ class _HomeAppState extends State<_HomeApp> {
             Text(sessione.email, textAlign: TextAlign.center),
             const SizedBox(height: DesignToken.spazioXl),
             FilledButton(
+              onPressed: _vaiAProfilo,
+              child: Text(l10n.vaiAlProfilo),
+            ),
+            const SizedBox(height: DesignToken.spazioM),
+            OutlinedButton(
               onPressed: _vaiACambioPassword,
               child: Text(l10n.cambiaPassword),
             ),

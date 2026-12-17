@@ -85,5 +85,22 @@
   "emailNonModificabile": "L'email non può essere modificata.",
   "campoNonValido": "Valore non valido per questo campo.",
   "esciDallAccount": "Esci dall'account",
-  "areaCittadinoTitolo": "La tua area"
+  "areaCittadinoTitolo": "La tua area",
+  "telefono": "Telefono",
+  "indirizzo": "Indirizzo",
+  "foto": "Foto",
+  "fotoRiferimento": "Foto (link o percorso)",
+  "fotoAlt": "Foto del profilo",
+  "notificheOfferte": "Notifiche offerte",
+  "notificheEmail": "Notifiche email",
+  "notificheSms": "Notifiche SMS",
+  "salvaModifiche": "Salva modifiche",
+  "ilTuoProfilo": "Il tuo profilo",
+  "ilTuoAccount": "Il tuo account",
+  "profiloSalvato": "Profilo salvato.",
+  "caricamentoProfilo": "Caricamento profilo…",
+  "vaiAlProfilo": "Vai al profilo",
+  "googlePasswordTitolo": "Crea la tua password locale",
+  "googlePasswordCorpo": "Per finire la registrazione con Google, crea una password locale per accedere anche con email e password.",
+  "creaAccountConGoogle": "Crea account con Google"
 }

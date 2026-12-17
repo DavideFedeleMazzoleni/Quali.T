@@ -308,9 +308,14 @@ void main() {
         'stato': 'attivo',
       }, 201);
     });
-    final res = await api.registraConGoogle('id.token.finto');
+    // US-01 / T-11 (breaking CH-ACC-19): la password locale e' obbligatoria.
+    final res = await api.registraConGoogle(
+        'id.token.finto', 'Segreta!Trento42');
     expect(vista.url.path, '/utenti/google');
-    expect(jsonDecode(vista.body), {'id_token': 'id.token.finto'});
+    expect(jsonDecode(vista.body), {
+      'id_token': 'id.token.finto',
+      'password': 'Segreta!Trento42',
+    });
     expect(res.stato, 'attivo');
   });
 }
