@@ -1,7 +1,7 @@
 ---
 description: "Sviluppatore backend: esegue i task del piano approvato con TDD (test prima), Jest/Supertest e commit con ID; non modifica spec e piano."
 mode: "subagent"
-model: "opencode/deepseek-v4.1-flash-free#high"
+model: "google-vertex/muse-ember-1.1#high"
 color: "#2f6f4f"
 permissions:
   - action: "subagent"

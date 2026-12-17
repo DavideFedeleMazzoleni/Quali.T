@@ -3,7 +3,7 @@
 Documento di progetto della pipeline multi-agente di Quali.T, derivato dalla
 sezione **AI-native SDLC** della specifica SDD (`info/00-SpecificationDrivedDevelopment.pdf`,
 pagg. 77–82; `info/` è locale e non versionata) e dalle decisioni ratificate in
-`AGENTS.md` §11 (`D16`). La fonte normativa dei requisiti resta `docs/requirements.md`.
+`AGENTS.md` §11 (`D16`, `D17`). La fonte normativa dei requisiti resta `docs/requirements.md`.
 
 La pipeline automatizza il ciclo per singola User Story già descritto in
 `AGENTS.md` §10:
@@ -47,37 +47,56 @@ rimandano a `AGENTS.md`, a `docs/requirements.md` e a `specs/`.
 
 ---
 
-## 2. Agenti e livelli di effort
+## 2. Agenti, modelli e livelli di effort
 
-Ogni agente ha responsabilità separate e un livello di effort dedicato tramite
-variante del modello (`#variant`, vedi documentazione OpenCode «Variants»):
+Ogni agente ha responsabilità separate e un modello con eventuale variante di effort
+(`#variant`, vedi documentazione OpenCode «Models»/«Variants»). La scelta segue la
+decisione `D17`: provider `google-vertex` (Vertex AI, progetto
+`cdg-2026-disi-ingsoftware-allo`), con `muse-ember-1.1` come modello di default e
+`deepseek-ai/deepseek-v4.1-flash-1017-maas` solo per il reviewer.
 
 | Agente | `mode` | Modello#variant | Responsabilità | Scrive solo in |
 | :--- | :--- | :--- | :--- | :--- |
-| `trade-coordinator` | `primary` | `opencode/deepseek-v4.1-flash-free#high` | Orchestrazione, tracciabilità, verifica prerequisiti/gate, delega agli specialisti, nessuna approvazione | tutto (con gate globali) |
-| `requirements-engineer` | `subagent` | `opencode/muse-ember-1.1-free#high` | Refinement US, AC con scenari Given-When-Then, GAP/CLAR, DoR | `specs/**` (`refinement.md`) |
-| `spec-writer` | `subagent` | `opencode/muse-ember-1.1-free#high` | `intent.md`, `spec.md`, estensione `docs/oas3.yaml`, concern e domande | `specs/**`, `docs/oas3.yaml` |
-| `plan-writer` | `subagent` | `opencode/muse-ember-1.1-free#medium` | `plan.md` in modalità piano: task in ordine di dipendenza, test prima del codice | `specs/**` (`plan.md`) |
-| `backend-developer` | `subagent` | `opencode/deepseek-v4.1-flash-free#high` | TDD backend (`backend/`), test Jest/Supertest, commit con ID | codice e test, non `specs/**` |
-| `frontend-developer` | `subagent` | `opencode/muse-ember-1.1-free#medium` | TDD Vue (`frontend/`) e Flutter (`mobile/`), gate design | codice e test, non `specs/**` |
-| `reviewer` | `all` | `opencode/muse-ember-1.1-free#max` | Review read-only: tabella AC ↔ verifica, checklist DoD, finding, verdetto | nessun file (edit e shell in scrittura negati) |
+| `trade-coordinator` | `primary` | `google-vertex/muse-ember-1.1#low` | Orchestrazione, tracciabilità, verifica prerequisiti/gate, delega agli specialisti, nessuna approvazione | tutto (con gate globali) |
+| `requirements-engineer` | `subagent` | `google-vertex/muse-ember-1.1#high` | Refinement US, AC con scenari Given-When-Then, GAP/CLAR, DoR | `specs/**` (`refinement.md`) |
+| `spec-writer` | `subagent` | `google-vertex/muse-ember-1.1#high` | `intent.md`, `spec.md`, estensione `docs/oas3.yaml`, concern e domande | `specs/**`, `docs/oas3.yaml` |
+| `plan-writer` | `subagent` | `google-vertex/muse-ember-1.1#medium` | `plan.md` in modalità piano: task in ordine di dipendenza, test prima del codice | `specs/**` (`plan.md`) |
+| `backend-developer` | `subagent` | `google-vertex/muse-ember-1.1#high` | TDD backend (`backend/`), test Jest/Supertest, commit con ID | codice e test, non `specs/**` |
+| `frontend-developer` | `subagent` | `google-vertex/muse-ember-1.1#high` | TDD Vue (`frontend/`) e Flutter (`mobile/`), gate design | codice e test, non `specs/**` |
+| `reviewer` | `all` | `google-vertex/deepseek-ai/deepseek-v4.1-flash-1017-maas` | Review read-only: tabella AC ↔ verifica, checklist DoD, finding, verdetto | nessun file (edit e shell in scrittura negati) |
 
-Motivazione dei livelli di effort:
+Motivazione (rilevata il 2026-12-17):
 
-- **`high`** per coordinatore e requisiti/spec: decisioni di tracciabilità e
-  interpretazione dei requisiti richiedono più ragionamento.
-- **`medium`** per piano e frontend: attività più meccaniche ma con vincoli di
-  design e dipendenze.
-- **`max`** per il reviewer: è l'ultimo controllo prima della PR e deve produrre
-  evidenza rigorosa.
-- Il modello di coding (`deepseek-v4.1-flash-free`) è usato per chi scrive molto
-  codice (coordinatore, backend); il modello con più varianti di effort
-  (`muse-ember-1.1-free`) per analisi, piano, frontend e review.
+- **Prezzi Vertex** (`cloud.google.com/model-garden/partner-models/pricing`):
+  Muse Ember 1.1 costa $0,07/M input, $0,35/M output, $0,002/M cache hit (il prezzo
+  introduttivo $0 è terminato il 15/12/2026 e ora vale il prezzo standard).
+  DeepSeek V4.1 Flash 1017 costa $0,30/M input, $1,20/M output, $0,006/M cache hit.
+- **Artificial Analysis** (`models`, 2026-12-17): Muse Ember 1.1 (max) e DeepSeek
+  V4.1 Flash 1214 (max) hanno lo stesso Intelligence Index (41), ma Ember costa
+  **$0,0773/task** contro **$0,86/task** di DeepSeek (circa 11× in meno), con meno
+  token (95,9k vs 208k output) e in meno tempo (8,5 vs 14,9 min). Le alternative
+  Anthropic/Google costano molto di più: Claude Haiku 5.5 (max) $1,87/task con
+  indice 37; Gemini 3.8 Flash (high) $3,02/task con indice 31 (e già *deprecated*
+  su Artificial Analysis). Per questo Ember è il default per tutti i ruoli ad alto
+  volume e DeepSeek resta solo sul reviewer, una chiamata per PR, per avere un
+  modello di famiglia diversa da chi scrive codice.
+- **Effort**: `low` per il coordinatore (molti turni brevi di routing/bookkeeping),
+  `medium` per il piano, `high` per requisiti/spec e sviluppatori (errori costosi a
+  valle e loop TDD). Su Vertex Ember supporta `minimal`, `low`, `medium`, `high`,
+  `xhigh`, `max` (default `max`); DeepSeek supporta solo il toggle reasoning, senza
+  varianti di effort, quindi per lui non si usa `#variant`.
+- **Limiti noti**: Artificial Analysis pubblica solo la variante `max` di Ember
+  1.1 e ha misurato DeepSeek 1214 (14/12/2026), mentre Vertex espone 1017
+  (17/10/2026): il prezzo per token coincide, ma il comportamento del 1017 va
+  confermato con uno smoke test. I due modelli sono in stato `beta` su Vertex.
+  Se `backend-developer` su Ember `#high` produce troppi retry nella prima US
+  pilota, passare prima a `#max` e solo come ultima ratio a DeepSeek 1017.
 
-I modelli sono quelli disponibili sul provider `opencode` dell'ambiente locale
-(`opencode models`). Per cambiarli si modificano i campi `model:` nei file
-`.opencode/agents/*.md`; una variante inesistente genera un errore di
-risoluzione del modello (vedi `opencode debug agents`).
+I modelli richiedono un progetto Vertex AI con credenziali ADC (in locale
+`gcloud auth application-default login`, in CI Workload Identity Federation); vedi
+§5, §6 e §7. Per cambiarli si modificano i campi `model:` nei file
+`.opencode/agents/*.md`; una variante inesistente genera un errore di risoluzione
+del modello (verificare con `opencode debug agents`).
 
 ### Cosa NON fanno gli agenti
 
@@ -206,25 +225,44 @@ sono aggiunte di questa pipeline e non sostituiscono `spec.md`/`plan.md`.
 `.github/workflows/opencode-review.yml` esegue l'agente `reviewer` su ogni PR
 verso `develop` (apertura, aggiornamento, riapertura, PR pronta):
 
-1. recupera `origin/develop` come base del diff;
-2. pre-genera `pr.diff`, `pr-stat.txt` e `pr-commits.txt`: il reviewer li legge
+1. rifiuta le PR provenienti da fork prima di qualsiasi autenticazione (nessun
+   credito Vertex consumato; il check resta bloccante);
+2. verifica la presenza delle variabili di repository `GCP_WIF_PROVIDER` e
+   `GCP_SERVICE_ACCOUNT`;
+3. recupera `origin/develop` come base del diff;
+4. pre-genera `pr.diff`, `pr-stat.txt` e `pr-commits.txt`: il reviewer li legge
    con lo strumento `read`, senza eseguire comandi shell (le modifiche non
    committate non esistono in CI e i comandi composti sono negati dai permessi);
-3. installa la CLI V2 (`npm install -g @opencode/cli@2.6.0`);
-4. esegue `opencode run --standalone --auto --agent reviewer --model "opencode/muse-ember-1.1-free#max"` con il prompt di review;
-5. pubblica il report (senza codici ANSI) come commento sulla PR (`gh pr comment`);
-6. passa **solo** se l'ultima riga `VERDETTO:` è `VERDETTO: APPROVATO`; con
+5. installa la CLI V2 (`npm install -g @opencode/cli@2.6.0`);
+6. autentica il runner su Google Cloud con **Workload Identity Federation**
+   (`google-github-actions/auth@v2`, permesso `id-token: write`), generando ADC;
+7. esegue `opencode run --standalone --auto --agent reviewer --model "google-vertex/deepseek-ai/deepseek-v4.1-flash-1017-maas"` con il prompt di review;
+8. pubblica il report (senza codici ANSI) come commento sulla PR (`gh pr comment`);
+9. passa **solo** se l'ultima riga `VERDETTO:` è `VERDETTO: APPROVATO`; con
    `VERDETTO: MODIFICHE RICHIESTE` o verdetto assente il check fallisce.
 
 Configurazione richiesta:
 
-- **Secret di repository** `OPENCODE_API_KEY` (provider `opencode`, variabile
-  d'ambiente letta dalla CLI). Senza secret il check fallisce (comportamento
-  bloccante voluto).
+- **Variabili di repository** (GitHub → Settings → Secrets and variables →
+  Actions → Variables): `GCP_WIF_PROVIDER` (nome completo del provider, es.
+  `projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/<POOL>/providers/<PROVIDER>`)
+  e `GCP_SERVICE_ACCOUNT` (e-mail del service account, es.
+  `opencode-reviewer@cdg-2026-disi-ingsoftware-allo.iam.gserviceaccount.com`).
+  Il progetto `cdg-2026-disi-ingsoftware-allo` e la location `global` sono
+  configurati nel workflow tramite `GOOGLE_VERTEX_PROJECT` e
+  `GOOGLE_VERTEX_LOCATION`.
+- **Service account e WIF**: service account con ruolo minimo
+  `roles/aiplatform.user` sul progetto; pool/provider WIF con binding
+  `roles/iam.workloadIdentityUser` ristretto al repository
+  `DavideFedeleMazzoleni/Quali.T`; abilitare i modelli in Model Garden e usare il
+  progetto con i crediti Vertex (dettagli in §7).
+- **Nessun secret a lunga durata**: la vecchia variabile `OPENCODE_API_KEY` non è
+  più usata dal workflow e va rimossa dai secret di repository.
 - **Branch protection di `develop`**: rendere obbligatori i check `ai-review (reviewer)`
   e i job di `ci.yml`. È un'impostazione GitHub, non versionata nel repository.
-- Le PR da fork non ricevono i secret: il check risulta bloccante finché la PR
-  non viene riallineata da un branch interno o gestita manualmente.
+- **PR da fork / contributori esterni**: il job fallisce esplicitamente prima
+  dell'autenticazione (policy crediti/WIF) e resta bloccante; la policy va decisa
+  dall'umano in §7.
 
 Nota di documentazione: la GitHub integration di OpenCode è documentata ancora
 sulla pagina V1 (`anomalyco/opencode/github`); la CLI installata è la V2
@@ -244,11 +282,19 @@ opencode debug config     # mostra le fonti di configurazione caricate
 opencode models           # elenca i modelli e i provider disponibili
 ```
 
+Prerequisiti locali per Vertex: credenziali ADC (`gcloud auth application-default login`)
+e progetto/location risolvibili da OpenCode. Il workflow CI imposta
+`GOOGLE_VERTEX_PROJECT=cdg-2026-disi-ingsoftware-allo` e
+`GOOGLE_VERTEX_LOCATION=global`; in locale si possono esportare le stesse variabili
+oppure configurare `gcloud config set project cdg-2026-disi-ingsoftware-allo` (OpenCode
+accetta anche `GOOGLE_CLOUD_PROJECT`/`GCP_PROJECT`/`GCLOUD_PROJECT` e
+`GOOGLE_CLOUD_LOCATION`/`VERTEX_LOCATION`, con location predefinita `global`).
+
 Checklist quando si aggiunge o modifica un agente/comando:
 
 1. frontmatter YAML valido: `description`, `mode`, `model` (con `#variant`
-   quotato tra virgolette), `permissions` in ordine «regola ampia prima,
-   eccezione dopo»;
+   quotato tra virgolette quando esiste; DeepSeek su Vertex non ha varianti di
+   effort), `permissions` in ordine «regola ampia prima, eccezione dopo»;
 2. il modello#variant esiste (`opencode models`) e compare in `opencode debug agents`;
 3. i permessi effettivi non consentono merge/force-push e gli agenti di sola
    lettura non possono scrivere fuori dal loro perimetro;
@@ -257,9 +303,12 @@ Checklist quando si aggiunge o modifica un agente/comando:
 
 Limiti noti:
 
-- I modelli sono gratuiti (`*-free`) sul provider `opencode`: disponibilità e
-  comportamento possono cambiare; in caso di indisponibilità aggiornare i file
-  agente o il workflow CI.
+- I modelli `muse-ember-1.1` e `deepseek-ai/deepseek-v4.1-flash-1017-maas` sono in
+  stato `beta` su Vertex: disponibilità, prezzi e comportamento possono cambiare.
+  Artificial Analysis pubblica solo la variante `max` di Ember e ha misurato
+  DeepSeek 1214 (14/12/2026), mentre Vertex espone 1017 (17/10/2026); il prezzo
+  per token coincide, ma il comportamento del 1017 va verificato con lo smoke
+  test. Monitorare il consumo/budget GCP e ricontrollare i prezzi periodicamente.
 - Il reviewer locale (`/review`) e quello CI (`ai-review`) sono lo stesso agente
   ma con contesti diversi: in CI non vede modifiche non committate e non esegue
   test (è read-only); i test restano del job `backend`/`frontend`/`mobile` di
@@ -276,36 +325,50 @@ dagli agenti né versionati nel repository:
 
 1. **Revisione e merge della PR di configurazione.** Un membro diverso
    dall'autore rivede la PR verso `develop` (`.opencode/`, workflow, questo
-   documento, `AGENTS.md` §4/§8/§11 `D16`) e la mergia manualmente.
-2. **Secret di repository `OPENCODE_API_KEY`.** GitHub → Settings → Secrets and
-   variables → Actions → New repository secret. Il valore si copia dalla
-   dashboard/account del provider `opencode`: non va nel repository, nei file
-   `.env` versionati, in chat o nei log. Senza secret il job `ai-review` fallisce
-   (bloccante per scelta).
-3. **Permessi di Actions per il `GITHUB_TOKEN`.** GitHub → Settings → Actions →
-   General → Workflow permissions: consentire la scrittura del token solo se
-   l'organizzazione/repository la limita (serve per pubblicare il commento con
-   `gh pr comment`); i permessi effettivi del workflow restano quelli dichiarati
-   in `opencode-review.yml` (`contents: read`, `pull-requests: write`,
-   `issues: write`).
-4. **Branch protection su `develop`.** GitHub → Settings → Branches → regola su
+   documento, `AGENTS.md` §4/§8/§11 `D16`/`D17`) e la mergia manualmente.
+2. **Progetto e crediti Vertex.** Confermare il progetto
+   `cdg-2026-disi-ingsoftware-allo` (o aggiornare workflow, questo documento e
+   `AGENTS.md` se cambia), verificare che i crediti coprano Vertex AI e che
+   `aiplatform.googleapis.com` sia abilitato; impostare budget e avvisi GCP.
+3. **Accesso ai modelli in Model Garden.** Abilitare `muse-ember-1.1` e
+   `deepseek-ai/deepseek-v4.1-flash-1017-maas` nel progetto; verificare che il
+   service account abbia il ruolo `roles/aiplatform.user`.
+4. **Service account e Workload Identity Federation.** Creare il service account
+   `opencode-reviewer@...` con ruolo minimo `roles/aiplatform.user`; creare pool e
+   provider WIF; concedere `roles/iam.workloadIdentityUser` sul service account al
+   principal set del repository
+   (`principalSet://iam.googleapis.com/projects/<PROJECT_NUMBER>/locations/global/workloadIdentityPools/<POOL>/attribute.repository/DavideFedeleMazzoleni/Quali.T`);
+   aggiungere le variabili di repository `GCP_WIF_PROVIDER` e `GCP_SERVICE_ACCOUNT`.
+5. **Pulizia secret e permessi Actions.** Rimuovere `OPENCODE_API_KEY` dai secret
+   di repository; verificare che il workflow possa ricevere `id-token: write`
+   (permesso dichiarato in `opencode-review.yml`) e pubblicare il commento sulla
+   PR (`GITHUB_TOKEN` con scrittura se limitato a livello organizzazione/repository).
+6. **Branch protection su `develop`.** GitHub → Settings → Branches → regola su
    `develop`: richiedere una Pull Request con almeno un'approvazione di un altro
    membro; richiedere come status check obbligatori `ai-review (reviewer)` e i
    check di `ci.yml` (`changes`, `backend (test)`, `frontend (build)`,
    `mobile (flutter test)`, `compose (config)`); impedire il push diretto e il
    merge senza check verdi.
-5. **PR da fork / contributori esterni.** I secret non vengono passati ai fork:
-   decidere se rifiutare le PR esterne, richiedere un riallineamento su branch
-   interno o rieseguire la review manualmente prima del merge.
-6. **Prova del check `ai-review`.** Aprire una PR di prova (o usare una PR di US
-   reale): verificare che il job `ai-review (reviewer)` commenti la PR e passi
-   solo con `VERDETTO: APPROVATO`, fallendo con `VERDETTO: MODIFICHE RICHIESTE`
-   o verdetto assente.
-7. **Verifica locale della pipeline.** Dalla root con OpenCode v2.6.0:
-   `opencode debug agents` (7 agenti, modelli e permessi attesi), poi `/help`
-   nella TUI per vedere i comandi `/us-start`, `/refine`, `/gate`, `/spec`,
-   `/plan`, `/implement`, `/review`, `/pr`. Prerequisito per `/pr`: `gh auth
-   status` autenticato con scope `repo` e `workflow`.
-8. **Rotazione e manutenzione.** In caso di sospetta esposizione, revocare e
-   rigenerare `OPENCODE_API_KEY`; ricontrollare periodicamente `opencode models`
-   perché i modelli `*-free` possono cambiare disponibilità.
+7. **PR da fork / policy esterna.** Il workflow fallisce esplicitamente prima
+   dell'autenticazione per PR da fork (nessun credito consumato, check
+   bloccante): decidere se chiedere un riallineamento su branch interno o
+   rieseguire manualmente la review prima del merge.
+8. **Prova del check `ai-review`.** Aprire una PR di prova (o usare la PR #20):
+   verificare che il job `ai-review (reviewer)` commenti la PR e passi solo con
+   `VERDETTO: APPROVATO`, fallendo con `VERDETTO: MODIFICHE RICHIESTE` o verdetto
+   assente; verificare inoltre il messaggio esplicito in caso di variabili WIF
+   mancanti.
+9. **Verifica locale della pipeline.** Con credenziali ADC
+   (`gcloud auth application-default login`) e progetto/location impostati:
+   `opencode debug agents` (7 agenti con i modelli Vertex attesi), `opencode models`,
+   poi `/help` nella TUI per vedere i comandi `/us-start`, `/refine`, `/gate`,
+   `/spec`, `/plan`, `/implement`, `/review`, `/pr`. Prerequisito per `/pr`:
+   `gh auth status` autenticato con scope `repo` e `workflow`. Eseguire uno smoke
+   test minimo su Ember 1.1 e su DeepSeek 1017 per confermare accesso a Model
+   Garden e comportamento dello snapshot 1017.
+10. **Manutenzione e costi.** Monitorare budget e consumo Vertex (in particolare
+    DeepSeek 1017 sul reviewer); non ci sono secret OpenCode a lunga durata da
+    ruotare. Se cambia progetto/SA/WIF aggiornare variabili, workflow e
+    documentazione; ricontrollare periodicamente pricing e disponibilità perché i
+    modelli sono `beta` e Artificial Analysis ha misurato DeepSeek 1214 mentre
+    Vertex espone 1017.

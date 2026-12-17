@@ -1,7 +1,7 @@
 ---
 description: "Analista dei requisiti: rifinisce la User Story, scrive AC con scenari Given-When-Then e segnala GAP/CLAR; non inventa requisiti né risolve ambiguità."
 mode: "subagent"
-model: "opencode/muse-ember-1.1-free#high"
+model: "google-vertex/muse-ember-1.1#high"
 color: "#8a5a2b"
 permissions:
   - action: "subagent"

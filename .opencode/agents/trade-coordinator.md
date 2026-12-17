@@ -1,7 +1,7 @@
 ---
 description: "Coordinatore AI-native della pipeline SDD di Quali.T: mantiene tracciabilità e gate umani, delega agli agenti specialistici e non approva né fa merge."
 mode: "primary"
-model: "opencode/deepseek-v4.1-flash-free#high"
+model: "google-vertex/muse-ember-1.1#low"
 color: "#2f6f4f"
 ---
 

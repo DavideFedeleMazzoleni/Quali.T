@@ -1,7 +1,7 @@
 ---
 description: "Sviluppatore frontend (Vue web business/operatore e Flutter mobile): esegue i task del piano approvato con TDD e gate di design; non modifica spec e piano."
 mode: "subagent"
-model: "opencode/muse-ember-1.1-free#medium"
+model: "google-vertex/muse-ember-1.1#high"
 color: "#1f5f8b"
 permissions:
   - action: "subagent"

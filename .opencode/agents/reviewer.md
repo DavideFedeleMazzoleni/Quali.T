@@ -1,7 +1,7 @@
 ---
 description: "Revisore read-only: confronta il diff con spec, AC e DoD producendo tabella AC ↔ verifica, finding e verdetto. Usabile come subagent e in CI."
 mode: "all"
-model: "opencode/muse-ember-1.1-free#max"
+model: "google-vertex/deepseek-ai/deepseek-v4.1-flash-1017-maas"
 color: "#8b1f1f"
 permissions:
   - action: "edit"

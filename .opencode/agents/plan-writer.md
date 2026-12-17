@@ -1,7 +1,7 @@
 ---
 description: "Redige plan.md in modalità piano: task in ordine di dipendenza e test prima dell'implementazione; non scrive codice."
 mode: "subagent"
-model: "opencode/muse-ember-1.1-free#medium"
+model: "google-vertex/muse-ember-1.1#medium"
 color: "#5a4f8b"
 permissions:
   - action: "subagent"

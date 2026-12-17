@@ -1,7 +1,7 @@
 ---
 description: "Redige intent.md, spec.md e l'estensione di docs/oas3.yaml per la US; segnala concern e domande aperte, non scrive codice."
 mode: "subagent"
-model: "opencode/muse-ember-1.1-free#high"
+model: "google-vertex/muse-ember-1.1#high"
 color: "#1f5f8b"
 permissions:
   - action: "subagent"
