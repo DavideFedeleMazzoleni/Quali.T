@@ -1,0 +1,93 @@
+name: AI Review
+
+# Gate AI-native della pipeline (vedi docs/opencode-agents.md): esegue l'agente
+# `reviewer` in sola lettura sulla PR, pubblica il report come commento e
+# fallisce se il verdetto non e' `VERDETTO: APPROVATO` (o e' assente).
+# Per renderlo bloccante per il merge va impostato come required status check
+# nella branch protection di `develop` (impostazione GitHub, non versionabile).
+# Richiede il secret di repository OPENCODE_API_KEY (provider `opencode`).
+# I PR da fork non ricevono i secret: il job fallisce e resta bloccante.
+#
+# Nota: la documentazione OpenCode della GitHub integration e' ancora la V1
+# (action `anomalyco/opencode/github`), mentre l'installazione locale e' la CLI
+# V2 `@opencode/cli`. Per restare sulla CLI V2 il job esegue `opencode run`
+# direttamente nel runner: vedi docs/opencode-agents.md.
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Permessi minimi: leggere il codice, scrivere il commento sulla PR.
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  ai-review:
+    name: ai-review (reviewer)
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    env:
+      OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Recupera develop come base del diff
+        run: git fetch origin develop:refs/remotes/origin/develop
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Installa OpenCode CLI
+        run: npm install -g @opencode/cli@2.6.0
+      - name: Esegui reviewer
+        shell: bash
+        run: |
+          set +e
+          cat > review-prompt.txt <<'EOF'
+          Sei `reviewer` in CI sulla Pull Request verso `develop`.
+          Leggi AGENTS.md, docs/opencode-agents.md, docs/requirements.md,
+          docs/oas3.yaml e .github/pull_request_template.md; leggi inoltre la scheda
+          US/AC collegata alla PR e, se presenti, specs/<area>/<us-dir>/spec.md e plan.md.
+          Analizza il diff `git diff origin/develop...HEAD`.
+          Produci il report completo con:
+          1. tabella AC <-> verifica con evidenza riproducibile;
+          2. checklist Definition of Done voce per voce, con N/A motivati;
+          3. finding in ordine di gravita' con file:riga.
+          Come ultima riga scrivi esattamente una delle due:
+          VERDETTO: APPROVATO
+          VERDETTO: MODIFICHE RICHIESTE
+          Non modificare alcun file e non eseguire merge.
+          EOF
+          opencode run --standalone --auto --agent reviewer \
+            --model "opencode/muse-ember-1.1-free#max" \
+            "$(cat review-prompt.txt)" > review-report.md 2> review-stderr.log
+          CODE=$?
+          set -e
+          if [ "$CODE" -ne 0 ]; then
+            echo "::error::OpenCode reviewer fallito (exit $CODE)"
+            cat review-stderr.log
+            exit "$CODE"
+          fi
+          echo "--- report ---"
+          cat review-report.md
+          gh pr comment "$PR_NUMBER" --body-file review-report.md || true
+          VERDICT=$(tr -d '\r' < review-report.md \
+            | sed 's/[*`]//g' \
+            | grep -E '^[[:space:]]*VERDETTO:' \
+            | tail -n 1 \
+            | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' || true)
+          echo "Verdetto rilevato: ${VERDICT:-<assente>}"
+          if [ "$VERDICT" = "VERDETTO: APPROVATO" ]; then
+            exit 0
+          fi
+          if [ "$VERDICT" = "VERDETTO: MODIFICHE RICHIESTE" ]; then
+            echo "::error::Review bloccante: MODIFICHE RICHIESTE"
+            exit 1
+          fi
+          echo "::error::Verdetto mancante o non valido: uscita bloccante"
+          exit 1
