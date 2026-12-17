@@ -27,6 +27,15 @@ export const CODICI = Object.freeze({
   ERRORE_INTERNO: { status: 500, messaggio: "Errore interno del server" },
   SERVIZIO_EMAIL_NON_DISPONIBILE: { status: 503, messaggio: "servizio email non disponibile" },
   SERVIZIO_GOOGLE_NON_DISPONIBILE: { status: 503, messaggio: "servizio Google non disponibile" },
+  // US-01 / spec §4.5: codici stabili di accesso/autenticazione.
+  CREDENZIALI_NON_VALIDE: { status: 401, messaggio: "credenziali non valide" },
+  EMAIL_NON_CONFERMATA: { status: 403, messaggio: "email da confermare" },
+  ACCOUNT_SOSPESO: { status: 403, messaggio: "account sospeso" },
+  REGISTRAZIONE_NECESSARIA: { status: 403, messaggio: "registrazione necessaria, crea prima il tuo account" },
+  NON_AUTENTICATO: { status: 401, messaggio: "autenticazione richiesta" },
+  RUOLO_NON_AUTORIZZATO: { status: 403, messaggio: "ruolo non autorizzato" },
+  EMAIL_NON_MODIFICABILE: { status: 400, messaggio: "email non modificabile" },
+  CAMPO_NON_VALIDO: { status: 400, messaggio: "campo non valido" },
 });
 
 // Corpo di errore per un codice noto; i codici ignoti ricadono su ERRORE_INTERNO.

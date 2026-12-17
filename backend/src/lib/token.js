@@ -19,3 +19,18 @@ export function scadenzaToken(ora = new Date()) {
 export function linkVerifica(token) {
   return `qualit://verifica-email?token=${encodeURIComponent(token)}`;
 }
+
+// US-01 / spec §6: il token di reset dura 1 ora (a differenza della verifica).
+export function scadenzaTokenReset(ora = new Date()) {
+  return new Date(ora.getTime() + 60 * 60 * 1000);
+}
+
+// US-01 / spec §5.5/§8: link reset per ruolo. Il cittadino usa il deep link
+// mobile; negozio/operatore un percorso web. Il token viene poi sempre
+// POSTato nel body e mai loggato.
+export function linkResetPassword(token, ruolo) {
+  const t = encodeURIComponent(token);
+  if (ruolo === "cittadino") return `qualit://reimposta-password?token=${t}`;
+  if (ruolo === "operatore") return `/operatori/reset-password?token=${t}`;
+  return `/business/reset-password?token=${t}`; // negoziante / negozio
+}

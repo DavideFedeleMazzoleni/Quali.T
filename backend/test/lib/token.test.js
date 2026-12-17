@@ -2,8 +2,10 @@
 import {
   generaToken,
   hashToken,
+  linkResetPassword,
   linkVerifica,
   scadenzaToken,
+  scadenzaTokenReset,
 } from "../../src/lib/token.js";
 
 describe("T-06 token", () => {
@@ -30,5 +32,19 @@ describe("T-06 token", () => {
 
   test("12. linkVerifica percent-encode il token nel deep link", () => {
     expect(linkVerifica("a+b/c")).toBe("qualit://verifica-email?token=a%2Bb%2Fc");
+  });
+
+  // US-01 / T-02 (spec §6): scadenza reset 1 h e link per ruolo.
+  test("13. [AC-US01-07] scadenzaTokenReset(base) = base + 1h esatta", () => {
+    const base = new Date("2026-12-17T10:00:00Z");
+    expect(scadenzaTokenReset(base).toISOString()).toBe("2026-12-17T11:00:00.000Z");
+  });
+
+  test("14. [AC-US01-07] linkResetPassword: deep link cittadino, percorso web negozio/operatore", () => {
+    expect(linkResetPassword("tok", "cittadino")).toBe("qualit://reimposta-password?token=tok");
+    expect(linkResetPassword("tok", "negoziante")).toContain("token=tok");
+    expect(linkResetPassword("tok", "negozio")).toContain("token=tok");
+    expect(linkResetPassword("tok", "operatore")).toContain("token=tok");
+    expect(linkResetPassword("a+b", "cittadino")).toBe("qualit://reimposta-password?token=a%2Bb");
   });
 });
