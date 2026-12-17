@@ -287,8 +287,9 @@ dagli agenti né versionati nel repository:
 4. **Branch protection su `develop`.** GitHub → Settings → Branches → regola su
    `develop`: richiedere una Pull Request con almeno un'approvazione di un altro
    membro; richiedere come status check obbligatori `ai-review (reviewer)` e i
-   job di `ci.yml` (`changes`, `backend`, `frontend`, `mobile`, `compose`);
-   impedire il push diretto e il merge senza check verdi.
+   check di `ci.yml` (`changes`, `backend (test)`, `frontend (build)`,
+   `mobile (flutter test)`, `compose (config)`); impedire il push diretto e il
+   merge senza check verdi.
 5. **PR da fork / contributori esterni.** I secret non vengono passati ai fork:
    decidere se rifiutare le PR esterne, richiedere un riallineamento su branch
    interno o rieseguire la review manualmente prima del merge.
