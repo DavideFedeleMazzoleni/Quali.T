@@ -6,6 +6,7 @@ import { hashPassword, validaPassword } from "../lib/password.js";
 import { generaToken, hashToken } from "../lib/token.js";
 import { clientIds, verificaIdToken } from "../lib/google.js";
 import { authenticateRuolo } from "../auth/authenticate.js";
+import { gestoreCambioPassword } from "../lib/cambio-password.js";
 import { loginConPassword, rispondiLogin } from "../lib/login.js";
 import { creaSessione } from "../lib/sessione.js";
 import {
@@ -509,6 +510,15 @@ router.get("/me", authenticateRuolo(["cittadino"]), async (req, res) => {
     if (conn) conn.release();
   }
 });
+
+// US-01 / RF2 / UC-03: cambio password cittadino con nuova sessione (S13).
+router.post(
+  "/me/password",
+  ...gestoreCambioPassword({
+    ruolo: "cittadino", tabella: "utente", idColonna: "id_utente",
+    statoColonna: "stato", conCognome: true,
+  }),
+);
 
 router.patch("/me", authenticateRuolo(["cittadino"]), async (req, res) => {
   if (statoNonAttivo(req, res)) return undefined;

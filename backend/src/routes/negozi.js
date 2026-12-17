@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { authenticate } from "../auth/authenticate.js";
+import { gestoreCambioPassword } from "../lib/cambio-password.js";
 import { loginConPassword, rispondiLogin } from "../lib/login.js";
-import { hashPassword, validaPassword, verifyPassword } from "../lib/password.js";
+import { hashPassword } from "../lib/password.js";
 import pool from "../db.js";
 import { serializzaProdotto } from "../negozi/catalogo.js";
 import {
@@ -313,58 +314,16 @@ router.put("/me", authenticate, attachNegozioContext, async (req, res, next) => 
   }
 });
 
-// US-06 / RF2 / UC-03: cambio password del negozio autenticato.
-router.post("/me/password", authenticate, async (req, res, next) => {
-  const currentPassword = req.body?.currentPassword;
-  const newPassword = req.body?.newPassword;
-  if (
-    typeof currentPassword !== "string" || !currentPassword
-    || typeof newPassword !== "string" || newPassword.length < 8
-  ) {
-    return res.status(400).json({
-      error: "Password attuale e nuova password (minimo 8 caratteri) sono obbligatorie.",
-    });
-  }
-
-  let conn;
-  try {
-    conn = await pool.getConnection();
-    const rows = await conn.query(
-      `SELECT pw, email, nome, stato_account
-       FROM negozio
-       WHERE id_negozio = ?`,
-      [req.auth.idNegozio],
-    );
-    const negozio = rows[0];
-    const passwordCorretta = Boolean(negozio)
-      && negozio.stato_account === "attivo"
-      && await verifyPassword(currentPassword, negozio.pw);
-    if (!passwordCorretta) {
-      return res.status(401).json({ error: "Credenziali non valide." });
-    }
-
-    // D14: stessa policy ASVS dei cittadini (CH-ACC-07 via lib/password.js)
-    // anche al cambio password del negoziante.
-    const errorePassword = validaPassword(newPassword, {
-      email: negozio.email,
-      nome: negozio.nome,
-    });
-    if (errorePassword) {
-      return res.status(400).json({ error: errorePassword.messaggio });
-    }
-
-    const hashedPassword = await hashPassword(newPassword);
-    await conn.query(
-      "UPDATE negozio SET pw = ? WHERE id_negozio = ?",
-      [hashedPassword, req.auth.idNegozio],
-    );
-    return res.status(204).end();
-  } catch (error) {
-    return next(error);
-  } finally {
-    if (conn) conn.release();
-  }
-});
+// US-06 / RF2 / UC-03 + US-01 §9.2: cambio password del negozio autenticato.
+// Breaking ratificato CH-ACC-15: da 204 a 200 con nuova SessioneResponse
+// (stessa policy ASVS D14/CH-ACC-07 via lib/password.js, handler comune).
+router.post(
+  "/me/password",
+  ...gestoreCambioPassword({
+    ruolo: "negoziante", tabella: "negozio", idColonna: "id_negozio",
+    statoColonna: "stato_account",
+  }),
+);
 
 // US-06 / RF9 / UC-01: ricerca negozi per coordinate GPS o indirizzo.
 // La posizione dell'utente è elaborata solo in memoria per la richiesta

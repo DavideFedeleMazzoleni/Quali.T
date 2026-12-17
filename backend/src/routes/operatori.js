@@ -1,5 +1,6 @@
 import { Router } from "express";
 import pool from "../db.js";
+import { gestoreCambioPassword } from "../lib/cambio-password.js";
 import { normalizzaEmail } from "../lib/validazione.js";
 import { loginConPassword, rispondiLogin } from "../lib/login.js";
 
@@ -22,5 +23,14 @@ router.post("/login", async (req, res, next) => {
     if (conn) conn.release();
   }
 });
+
+// US-01 / RF2 / UC-03: cambio password operatore con nuova sessione (S13).
+router.post(
+  "/me/password",
+  ...gestoreCambioPassword({
+    ruolo: "operatore", tabella: "operatore", idColonna: "id_operatore",
+    statoColonna: "stato_account", conNome: false,
+  }),
+);
 
 export default router;
