@@ -58,7 +58,8 @@ test("shop catalog is scoped to the authenticated shop", async () => {
   let connectionNumber = 0;
   jest.spyOn(pool, "getConnection").mockImplementation(async () => {
     connectionNumber += 1;
-    if (connectionNumber === 1) return shopContextConnection();
+    // US-01/T-13: connessione 1 = lookup auth (tv), 2 = contesto negozio.
+    if (connectionNumber <= 2) return shopContextConnection();
     return {
       query: async (sql, params) => {
         assert.match(sql, /FROM prodotto/i);
@@ -84,7 +85,8 @@ test("shop can create a product and receives automatically suggested category an
   let connectionNumber = 0;
   jest.spyOn(pool, "getConnection").mockImplementation(async () => {
     connectionNumber += 1;
-    if (connectionNumber === 1) return shopContextConnection();
+    // US-01/T-13: connessione 1 = lookup auth (tv), 2 = contesto negozio.
+    if (connectionNumber <= 2) return shopContextConnection();
     return {
       query: async (sql, params) => {
         if (sql.includes("INSERT INTO prodotto")) {
@@ -129,7 +131,8 @@ test("shop can atomically import a batch of products", async () => {
   let committed = false;
   jest.spyOn(pool, "getConnection").mockImplementation(async () => {
     connectionNumber += 1;
-    if (connectionNumber === 1) return shopContextConnection();
+    // US-01/T-13: connessione 1 = lookup auth (tv), 2 = contesto negozio.
+    if (connectionNumber <= 2) return shopContextConnection();
     return {
       beginTransaction: async () => {},
       commit: async () => { committed = true; },
@@ -164,7 +167,8 @@ test("shop can import valid CSV rows while receiving errors for rejected rows", 
   let committed = false;
   jest.spyOn(pool, "getConnection").mockImplementation(async () => {
     connectionNumber += 1;
-    if (connectionNumber === 1) return shopContextConnection();
+    // US-01/T-13: connessione 1 = lookup auth (tv), 2 = contesto negozio.
+    if (connectionNumber <= 2) return shopContextConnection();
     return {
       beginTransaction: async () => {},
       commit: async () => { committed = true; },
@@ -201,7 +205,8 @@ test("shop cannot update a product owned by another shop", async () => {
   let connectionNumber = 0;
   jest.spyOn(pool, "getConnection").mockImplementation(async () => {
     connectionNumber += 1;
-    if (connectionNumber === 1) return shopContextConnection();
+    // US-01/T-13: connessione 1 = lookup auth (tv), 2 = contesto negozio.
+    if (connectionNumber <= 2) return shopContextConnection();
     return {
       query: async (sql, params) => {
         assert.match(sql, /WHERE id_prodotto = \? AND fk_negozio = \?/i);
@@ -233,7 +238,8 @@ test("partial product updates preserve fields omitted by the client", async () =
   let updateParams;
   jest.spyOn(pool, "getConnection").mockImplementation(async () => {
     connectionNumber += 1;
-    if (connectionNumber === 1) return shopContextConnection();
+    // US-01/T-13: connessione 1 = lookup auth (tv), 2 = contesto negozio.
+    if (connectionNumber <= 2) return shopContextConnection();
     return {
       query: async (sql, params) => {
         if (sql.includes("SELECT id_prodotto")) {

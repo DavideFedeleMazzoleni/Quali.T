@@ -22,7 +22,9 @@
   "controllaEmailCorpo": "Abbiamo inviato un link di verifica a {email}. Aprirlo per attivare il tuo account.",
   "@controllaEmailCorpo": {
     "placeholders": {
-      "email": { "type": "String" }
+      "email": {
+        "type": "String"
+      }
     }
   },
   "reinviaEmail": "Reinvia email",
@@ -42,7 +44,9 @@
   "attesaSecondi": "Attendi ancora {secondi} secondi prima di riprovare",
   "@attesaSecondi": {
     "placeholders": {
-      "secondi": { "type": "int" }
+      "secondi": {
+        "type": "int"
+      }
     }
   },
   "troppeRichieste": "Troppe richieste: riprova più tardi.",
@@ -52,5 +56,52 @@
   "servizioGoogleNonDisponibile": "Servizio Google non disponibile. Riprova tra poco.",
   "googleSuccessoTitolo": "Account attivo",
   "googleSuccessoCorpo": "La tua email è già verificata tramite Google. Ora puoi accedere.",
-  "erroreGenerico": "Si è verificato un errore imprevisto. Riprova."
+  "erroreGenerico": "Si è verificato un errore imprevisto. Riprova.",
+  "accediTitolo": "Accedi al tuo account",
+  "accedi": "Accedi",
+  "accediConGoogle": "Accedi con Google",
+  "nonHaiAccount": "Non hai un account?",
+  "passwordDimenticata": "Password dimenticata?",
+  "credenzialiNonValide": "Email o password non valide. Riprova.",
+  "emailNonConfermataMsg": "Conferma la tua email prima di accedere: apri il link ricevuto oppure reinvialo.",
+  "accountSospesoMsg": "Il tuo account è sospeso. Non puoi accedere.",
+  "registrazioneNecessariaMsg": "Non esiste nessun account con questa email: registrati prima di accedere con Google.",
+  "identitaGoogleNonValida": "Identità Google non valida. Riprova.",
+  "emailGoogleNonVerificata": "Email Google non verificata.",
+  "datiGoogleInsufficienti": "Dati Google insufficienti per accedere.",
+  "servizioEmailNonDisponibile": "Servizio email non disponibile. Riprova tra poco.",
+  "resetPasswordTitolo": "Password dimenticata",
+  "resetPasswordCorpo": "Inserisci la tua email: se è registrata, riceverai un messaggio per reimpostare la password.",
+  "inviaEmailReset": "Invia email per reimpostare la password",
+  "messaggioGenericoReset": "Se l'indirizzo è registrato, riceverai le istruzioni per reimpostare la password.",
+  "reimpostaPasswordTitolo": "Reimposta la password",
+  "reimpostaPassword": "Reimposta password",
+  "nuovaPassword": "Nuova password",
+  "passwordAttuale": "Password attuale",
+  "cambiaPassword": "Cambia password",
+  "vaiAlLogin": "Torna al login",
+  "resetConfermaSuccesso": "Password aggiornata. Accedi con la nuova password.",
+  "nonAutenticato": "Sessione scaduta: accedi di nuovo.",
+  "ruoloNonAutorizzato": "Ruolo non autorizzato per questa area.",
+  "emailNonModificabile": "L'email non può essere modificata.",
+  "campoNonValido": "Valore non valido per questo campo.",
+  "esciDallAccount": "Esci dall'account",
+  "areaCittadinoTitolo": "La tua area",
+  "telefono": "Telefono",
+  "indirizzo": "Indirizzo",
+  "foto": "Foto",
+  "fotoRiferimento": "Foto (link o percorso)",
+  "fotoAlt": "Foto del profilo",
+  "notificheOfferte": "Notifiche offerte",
+  "notificheEmail": "Notifiche email",
+  "notificheSms": "Notifiche SMS",
+  "salvaModifiche": "Salva modifiche",
+  "ilTuoProfilo": "Il tuo profilo",
+  "ilTuoAccount": "Il tuo account",
+  "profiloSalvato": "Profilo salvato.",
+  "caricamentoProfilo": "Caricamento profilo…",
+  "vaiAlProfilo": "Vai al profilo",
+  "googlePasswordTitolo": "Crea la tua password locale",
+  "googlePasswordCorpo": "Per finire la registrazione con Google, crea una password locale per accedere anche con email e password.",
+  "creaAccountConGoogle": "Crea account con Google"
 }

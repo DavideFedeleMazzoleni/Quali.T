@@ -22,7 +22,9 @@
   "controllaEmailCorpo": "We sent a verification link to {email}. Open it to activate your account.",
   "@controllaEmailCorpo": {
     "placeholders": {
-      "email": { "type": "String" }
+      "email": {
+        "type": "String"
+      }
     }
   },
   "reinviaEmail": "Resend email",
@@ -42,7 +44,9 @@
   "attesaSecondi": "Wait another {secondi} seconds before trying again",
   "@attesaSecondi": {
     "placeholders": {
-      "secondi": { "type": "int" }
+      "secondi": {
+        "type": "int"
+      }
     }
   },
   "troppeRichieste": "Too many requests: please try again later.",
@@ -52,5 +56,52 @@
   "servizioGoogleNonDisponibile": "Google service unavailable. Please try again soon.",
   "googleSuccessoTitolo": "Account active",
   "googleSuccessoCorpo": "Your email is already verified through Google. You can now sign in.",
-  "erroreGenerico": "An unexpected error occurred. Please try again."
+  "erroreGenerico": "An unexpected error occurred. Please try again.",
+  "accediTitolo": "Sign in to your account",
+  "accedi": "Sign in",
+  "accediConGoogle": "Sign in with Google",
+  "nonHaiAccount": "No account yet?",
+  "passwordDimenticata": "Forgot password?",
+  "credenzialiNonValide": "Invalid email or password. Please try again.",
+  "emailNonConfermataMsg": "Confirm your email before signing in: open the link you received or resend it.",
+  "accountSospesoMsg": "Your account is suspended. You cannot sign in.",
+  "registrazioneNecessariaMsg": "No account exists with this email: sign up before signing in with Google.",
+  "identitaGoogleNonValida": "Invalid Google identity. Please try again.",
+  "emailGoogleNonVerificata": "Google email not verified.",
+  "datiGoogleInsufficienti": "Insufficient Google data to sign in.",
+  "servizioEmailNonDisponibile": "Email service unavailable. Please try again soon.",
+  "resetPasswordTitolo": "Forgot password",
+  "resetPasswordCorpo": "Enter your email: if it is registered, you will receive a message to reset your password.",
+  "inviaEmailReset": "Send password reset email",
+  "messaggioGenericoReset": "If the address is registered, you will receive instructions to reset your password.",
+  "reimpostaPasswordTitolo": "Reset your password",
+  "reimpostaPassword": "Reset password",
+  "nuovaPassword": "New password",
+  "passwordAttuale": "Current password",
+  "cambiaPassword": "Change password",
+  "vaiAlLogin": "Back to sign in",
+  "resetConfermaSuccesso": "Password updated. Sign in with your new password.",
+  "nonAutenticato": "Session expired: sign in again.",
+  "ruoloNonAutorizzato": "Role not authorised for this area.",
+  "emailNonModificabile": "Email cannot be changed.",
+  "campoNonValido": "Invalid value for this field.",
+  "esciDallAccount": "Sign out",
+  "areaCittadinoTitolo": "Your area",
+  "telefono": "Phone",
+  "indirizzo": "Address",
+  "foto": "Photo",
+  "fotoRiferimento": "Photo (link or path)",
+  "fotoAlt": "Profile photo",
+  "notificheOfferte": "Offer notifications",
+  "notificheEmail": "Email notifications",
+  "notificheSms": "SMS notifications",
+  "salvaModifiche": "Save changes",
+  "ilTuoProfilo": "Your profile",
+  "ilTuoAccount": "Your account",
+  "profiloSalvato": "Profile saved.",
+  "caricamentoProfilo": "Loading profile…",
+  "vaiAlProfilo": "Go to your profile",
+  "googlePasswordTitolo": "Create your local password",
+  "googlePasswordCorpo": "To finish signing up with Google, create a local password to also sign in with email and password.",
+  "creaAccountConGoogle": "Create account with Google"
 }

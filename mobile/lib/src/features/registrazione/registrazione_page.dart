@@ -123,8 +123,7 @@ class _RegistrazionePageState extends State<RegistrazionePage> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (giaRegistrata)
-                      Text(l10n.emailGiaRegistrataAiuto),
+                    if (giaRegistrata) Text(l10n.emailGiaRegistrataAiuto),
                   ],
                 ),
               ),
@@ -244,9 +243,64 @@ class _RegistrazionePageState extends State<RegistrazionePage> {
           ),
         ],
         const SizedBox(height: DesignToken.spazioM),
-        TextButton(
-          onPressed: null,
-          child: Text(l10n.haiGiaAccount),
+        TextButton(onPressed: null, child: Text(l10n.haiGiaAccount)),
+      ],
+    );
+  }
+
+  // US-01 / T-11: dopo il sign-in Google chiede la password locale obbligatoria.
+  Widget _formPasswordGoogle(AppLocalizations l10n) {
+    final bool caricamento = _controller.inCaricamento;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.googlePasswordTitolo,
+          style: Theme.of(context).textTheme.titleLarge,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: DesignToken.spazioS),
+        Text(l10n.googlePasswordCorpo, textAlign: TextAlign.center),
+        const SizedBox(height: DesignToken.spazioL),
+        TextFormField(
+          controller: _password,
+          decoration: InputDecoration(labelText: l10n.password),
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          textInputAction: TextInputAction.next,
+        ),
+        _campoErrore('password', l10n),
+        const SizedBox(height: DesignToken.spazioM),
+        TextFormField(
+          controller: _conferma,
+          decoration: InputDecoration(labelText: l10n.confermaPassword),
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          textInputAction: TextInputAction.done,
+          onFieldSubmitted: (_) => _controller.confermaPasswordGoogle(
+            password: _password.text,
+            confermaPassword: _conferma.text,
+          ),
+        ),
+        _campoErrore('confermaPassword', l10n),
+        const SizedBox(height: DesignToken.spazioL),
+        _banner(l10n),
+        FilledButton(
+          onPressed: caricamento
+              ? null
+              : () => _controller.confermaPasswordGoogle(
+                  password: _password.text,
+                  confermaPassword: _conferma.text,
+                ),
+          child: caricamento
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(color: Colors.white),
+                )
+              : Text(l10n.creaAccountConGoogle),
         ),
       ],
     );
@@ -294,8 +348,11 @@ class _RegistrazionePageState extends State<RegistrazionePage> {
                 child: _controller.stato == StatoRegistrazione.successo
                     ? _successo(l10n)
                     : _controller.stato == StatoRegistrazione.successoGoogle
-                        ? _successoGoogle(l10n)
-                        : _form(l10n),
+                    ? _successoGoogle(l10n)
+                    : _controller.stato ==
+                          StatoRegistrazione.attendePasswordGoogle
+                    ? _formPasswordGoogle(l10n)
+                    : _form(l10n),
               ),
             ),
           ],

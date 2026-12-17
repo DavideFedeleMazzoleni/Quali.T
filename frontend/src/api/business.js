@@ -51,6 +51,55 @@ export async function accediNegoziante(email, password) {
   });
 }
 
+// US-01 / T-12: login operatore da superficie separata (POST /operatori/login).
+// Nessun accesso dimostrativo locale: stesso pattern D15 del negoziante.
+export async function accediOperatore(email, password) {
+  return businessRequest("/operatori/login", {
+    method: "POST",
+    body: { email, password },
+  });
+}
+
+// US-01 / T-12: salva la SessioneResponse corrente (token/ruolo/email).
+export function salvaSessione(esito) {
+  if (esito?.token) localStorage.setItem("qualit-token", esito.token);
+  if (esito?.ruolo) localStorage.setItem("qualit-role", esito.ruolo);
+  if (esito?.email) localStorage.setItem("qualit-email", esito.email);
+}
+
+// US-01 / T-12: cambio password autenticato con nuova sessione (200, non 204).
+// Il token salvato e' sostituito immediatamente con quello restituito (S13).
+export async function cambiaPassword(passwordAttuale, nuovaPassword, { operatore = false } = {}) {
+  const esito = await businessRequest(
+    operatore ? "/operatori/me/password" : "/negozi/me/password",
+    {
+      method: "POST",
+      body: { currentPassword: passwordAttuale, newPassword: nuovaPassword },
+    },
+  );
+  salvaSessione(esito);
+  return esito;
+}
+
+// US-01 / T-12: reset password web. Richiesta: 202 uniforme per ogni ruolo.
+// Conferma: il token del link viaggia solo nel body, mai loggato (S24).
+export async function richiediResetPassword(email, { operatore = false } = {}) {
+  return businessRequest(operatore ? "/operatori/password-reset" : "/negozi/password-reset", {
+    method: "POST",
+    body: { email },
+  });
+}
+
+export async function confermaResetPassword(token, nuovaPassword, { operatore = false } = {}) {
+  return businessRequest(
+    operatore ? "/operatori/password-reset/conferma" : "/negozi/password-reset/conferma",
+    {
+      method: "POST",
+      body: { token, newPassword: nuovaPassword },
+    },
+  );
+}
+
 export async function registraNegozio(dati) {
   return businessRequest("/negozi", {
     method: "POST",

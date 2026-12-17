@@ -42,6 +42,24 @@ describe("T-02 modulo errori", () => {
     expect(corpo.error).toBe("nome obbligatorio");
   });
 
+  // US-01 / T-02 (spec §4.5): gli 8 codici nuovi stabili.
+  test("5. [AC-US01-03] codici US-01 presenti con status attesi", () => {
+    expect(CODICI.CREDENZIALI_NON_VALIDE.status).toBe(401);
+    expect(CODICI.EMAIL_NON_CONFERMATA.status).toBe(403);
+    expect(CODICI.ACCOUNT_SOSPESO.status).toBe(403);
+    expect(CODICI.REGISTRAZIONE_NECESSARIA.status).toBe(403);
+    expect(CODICI.NON_AUTENTICATO.status).toBe(401);
+    expect(CODICI.RUOLO_NON_AUTORIZZATO.status).toBe(403);
+    expect(CODICI.EMAIL_NON_MODIFICABILE.status).toBe(400);
+    expect(CODICI.CAMPO_NON_VALIDO.status).toBe(400);
+    // Nessun 429 introdotto dai codici US-01.
+    for (const c of ["CREDENZIALI_NON_VALIDE", "EMAIL_NON_CONFERMATA", "ACCOUNT_SOSPESO",
+      "REGISTRAZIONE_NECESSARIA", "NON_AUTENTICATO", "RUOLO_NON_AUTORIZZATO",
+      "EMAIL_NON_MODIFICABILE", "CAMPO_NON_VALIDO"]) {
+      expect(CODICI[c].status).not.toBe(429);
+    }
+  });
+
   test("4. ogni codice ha messaggio non vuoto e senza segreti", () => {
     for (const [codice, info] of Object.entries(CODICI)) {
       expect(info.status).toBeGreaterThanOrEqual(400);

@@ -7,7 +7,16 @@ import 'package:qualit_mobile/src/api/api_client.dart';
 import 'package:qualit_mobile/src/features/google/google_sign_in_service.dart';
 import 'package:qualit_mobile/src/models/registrazione.dart';
 
-enum StatoRegistrazione { idle, caricamento, successo, successoGoogle, errore }
+enum StatoRegistrazione {
+  idle,
+  caricamento,
+  successo,
+  successoGoogle,
+  errore,
+
+  // US-01 / T-11: sign-in Google riuscito, in attesa della password locale.
+  attendePasswordGoogle,
+}
 
 class RegistrazioneController extends ChangeNotifier {
   RegistrazioneController(this._api);
@@ -27,6 +36,10 @@ class RegistrazioneController extends ChangeNotifier {
   bool get inCaricamento => stato == StatoRegistrazione.caricamento;
 
   bool caricamentoGoogle = false;
+
+  // US-01 / T-11: id_token Google trattenuto solo tra sign-in e conferma
+  // password; mai mostrato in UI ne' loggato (S24 lato client).
+  String? _idTokenGooglePendente;
 
   static final RegExp _regexEmail = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
@@ -102,11 +115,15 @@ class RegistrazioneController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // US-02 / T-20: registrazione con identita' Google (AC-US02-05).
-  // Annullamento: silenzio totale. Token assente: messaggio generico.
-  // 409/503/401: codici distinti mostrati dalla pagina.
+  // US-02 / T-20 + US-01 / T-11: sign-in Google. Annullamento: silenzio.
+  // Token assente: messaggio generico. Con US-01 il sign-in NON crea piu'
+  // l'account da solo: passa allo stato attendePasswordGoogle e la chiamata
+  // POST /utenti/google avviene solo in confermaPasswordGoogle(), con la
+  // password locale obbligatoria (CH-ACC-19, S07c).
   Future<void> registraConGoogle(GoogleSignInServizio servizio) async {
-    if (inCaricamento) return;
+    if (inCaricamento || stato == StatoRegistrazione.attendePasswordGoogle) {
+      return;
+    }
     erroriCampi.clear();
     codiceErroreGenerale = null;
 
@@ -126,25 +143,67 @@ class RegistrazioneController extends ChangeNotifier {
       return;
     }
 
+    _idTokenGooglePendente = token;
+    stato = StatoRegistrazione.attendePasswordGoogle;
+    notifyListeners();
+  }
+
+  // US-01 / T-11: conferma registrazione Google con password locale.
+  // 400 PASSWORD_* -> errore sul campo password; 409/503 -> banner.
+  Future<void> confermaPasswordGoogle({
+    required String password,
+    required String confermaPassword,
+  }) async {
+    if (inCaricamento) return;
+    final String? token = _idTokenGooglePendente;
+    if (token == null) return;
+    erroriCampi.clear();
+    codiceErroreGenerale = null;
+
+    if (password.isEmpty) {
+      erroriCampi['password'] = 'CAMPO_OBBLIGATORIO';
+    } else if (password.length < 8 || password.length > 128) {
+      erroriCampi['password'] = 'PASSWORD_NON_VALIDA';
+    }
+    if (confermaPassword != password) {
+      erroriCampi['confermaPassword'] = 'CONFERMA_DIVERSA';
+    }
+    if (erroriCampi.isNotEmpty) {
+      stato = StatoRegistrazione.attendePasswordGoogle;
+      notifyListeners();
+      return;
+    }
+
     stato = StatoRegistrazione.caricamento;
     caricamentoGoogle = true;
     notifyListeners();
     try {
-      risposta = await _api.registraConGoogle(token);
+      risposta = await _api.registraConGoogle(token, password);
+      _idTokenGooglePendente = null;
       stato = StatoRegistrazione.successoGoogle;
     } on ApiException catch (e) {
-      stato = StatoRegistrazione.errore;
-      codiceErroreGenerale = switch (e.codice) {
-        'ACCOUNT_GIA_ESISTENTE' => e.codice,
-        'SERVIZIO_GOOGLE_NON_DISPONIBILE' ||
-        'SERVIZIO_NON_DISPONIBILE' =>
-          'SERVIZIO_GOOGLE_NON_DISPONIBILE',
-        'TIMEOUT' => 'TIMEOUT',
-        'ERRORE_RETE' => 'ERRORE_RETE',
-        _ => 'GOOGLE_IMPOSSIBILE',
-      };
+      // Torna alla form password (non a quella di registrazione) salvo 409:
+      // con account gia' esistente non ha senso riprovare la password.
+      if (e.codice == 'ACCOUNT_GIA_ESISTENTE') {
+        _idTokenGooglePendente = null;
+        stato = StatoRegistrazione.errore;
+        codiceErroreGenerale = e.codice;
+      } else if (e.codice == 'PASSWORD_COMUNE' ||
+          e.codice == 'PASSWORD_NON_VALIDA') {
+        stato = StatoRegistrazione.attendePasswordGoogle;
+        erroriCampi['password'] = e.codice;
+      } else {
+        stato = StatoRegistrazione.attendePasswordGoogle;
+        codiceErroreGenerale = switch (e.codice) {
+          'SERVIZIO_GOOGLE_NON_DISPONIBILE' ||
+          'SERVIZIO_NON_DISPONIBILE' => 'SERVIZIO_GOOGLE_NON_DISPONIBILE',
+          'TIMEOUT' => 'TIMEOUT',
+          'ERRORE_RETE' => 'ERRORE_RETE',
+          _ => 'GOOGLE_IMPOSSIBILE',
+        };
+      }
     } catch (_) {
-      stato = StatoRegistrazione.errore;
+      stato = StatoRegistrazione.attendePasswordGoogle;
       codiceErroreGenerale = 'GOOGLE_IMPOSSIBILE';
     }
     caricamentoGoogle = false;

@@ -13,6 +13,7 @@ CREATE DATABASE IF NOT EXISTS qualit
 
 USE qualit;
 
+DROP TABLE IF EXISTS token_reset_password;
 DROP TABLE IF EXISTS email_outbox;
 DROP TABLE IF EXISTS token_verifica_email;
 DROP TABLE IF EXISTS orario_gior;
@@ -20,6 +21,7 @@ DROP TABLE IF EXISTS pos_neg;
 DROP TABLE IF EXISTS pos;
 DROP TABLE IF EXISTS utente;
 DROP TABLE IF EXISTS prodotto;
+DROP TABLE IF EXISTS operatore;
 DROP TABLE IF EXISTS negozio;
 
 -- US-02 / spec §5.1: account cittadino.
@@ -35,6 +37,15 @@ CREATE TABLE utente (
     data_registrazione DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     data_verifica_email DATETIME NULL,
     punti INT NOT NULL DEFAULT 0,
+    -- US-01 / spec §5.1: versione token JWT (invalidazione cambio/reset) e
+    -- colonne profilo MU-Fig.4 (telefono/indirizzo/foto solo riferimento).
+    token_version INT NOT NULL DEFAULT 0,
+    telefono VARCHAR(20) NULL,
+    indirizzo VARCHAR(255) NULL,
+    foto VARCHAR(255) NULL,
+    notifiche_offerte BOOLEAN NOT NULL DEFAULT TRUE,
+    notifiche_email BOOLEAN NOT NULL DEFAULT TRUE,
+    notifiche_sms BOOLEAN NOT NULL DEFAULT FALSE,
 
     PRIMARY KEY (id_utente),
     UNIQUE KEY uk_utente_email (email),
@@ -80,9 +91,63 @@ CREATE TABLE negozio (
     descrizione TEXT NULL,
     tipo ENUM('temporaneo', 'permanente') NOT NULL,
     stato_account ENUM('attivo', 'sospeso') NOT NULL DEFAULT 'attivo',
+    -- US-01 / spec §5.5 (default 0: rende validi i token legacy §2.4).
+    token_version INT NOT NULL DEFAULT 0,
 
     PRIMARY KEY (id_negozio),
     UNIQUE KEY uk_negozio_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- US-01 / spec §5.2: account operatore unico e condiviso (singleton PK=1 +
+-- CHECK), provisioning solo manuale, nessun endpoint di creazione.
+CREATE TABLE operatore (
+    id_operatore INT NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    pw VARCHAR(255) NOT NULL,
+    stato_account ENUM('attivo', 'sospeso') NOT NULL DEFAULT 'attivo',
+    token_version INT NOT NULL DEFAULT 0,
+    data_creazione DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id_operatore),
+    UNIQUE KEY uk_operatore_email (email),
+    CONSTRAINT chk_operatore_singleton CHECK (id_operatore = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- US-01 / spec §5.3: token di reset password per i tre ruoli (solo hash
+-- SHA-256, monouso, scadenza 1 h). Esattamente una FK valorizzata:
+-- esclusivita' applicativa in transazione.
+CREATE TABLE token_reset_password (
+    id_token_reset INT AUTO_INCREMENT,
+    ruolo ENUM('cittadino', 'negozio', 'operatore') NOT NULL,
+    fk_utente INT NULL,
+    fk_negozio INT NULL,
+    fk_operatore INT NULL,
+    token_hash CHAR(64) NOT NULL,
+    data_creazione DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    data_scadenza DATETIME NOT NULL,
+    data_utilizzo DATETIME NULL,
+
+    PRIMARY KEY (id_token_reset),
+    UNIQUE KEY uk_token_reset_hash (token_hash),
+    KEY idx_token_reset_utente (fk_utente),
+    KEY idx_token_reset_negozio (fk_negozio),
+    KEY idx_token_reset_operatore (fk_operatore),
+
+    CONSTRAINT fk_token_reset_utente
+        FOREIGN KEY (fk_utente)
+        REFERENCES utente(id_utente)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_token_reset_negozio
+        FOREIGN KEY (fk_negozio)
+        REFERENCES negozio(id_negozio)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_token_reset_operatore
+        FOREIGN KEY (fk_operatore)
+        REFERENCES operatore(id_operatore)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- US-02 / spec §5.3 + hardening US-06 (migration 2026-12-13 unificata qui):
@@ -95,6 +160,7 @@ CREATE TABLE email_outbox (
     tipo ENUM('verifica_email', 'reimpostazione_password', 'negozio', 'utente', 'legacy') NOT NULL DEFAULT 'legacy',
     fk_negozio INT NULL,
     fk_utente INT NULL,
+    fk_operatore INT NULL,
     destinatario VARCHAR(255) NOT NULL,
     oggetto VARCHAR(255) NOT NULL,
     corpo TEXT NOT NULL,
@@ -105,6 +171,7 @@ CREATE TABLE email_outbox (
     KEY idx_outbox_destinatario (destinatario),
     KEY idx_email_outbox_negozio (fk_negozio),
     KEY idx_email_outbox_utente (fk_utente),
+    KEY idx_email_outbox_operatore (fk_operatore),
 
     CONSTRAINT fk_email_outbox_negozio
         FOREIGN KEY (fk_negozio)
@@ -115,6 +182,12 @@ CREATE TABLE email_outbox (
     CONSTRAINT fk_email_outbox_utente
         FOREIGN KEY (fk_utente)
         REFERENCES utente(id_utente)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_email_outbox_operatore
+        FOREIGN KEY (fk_operatore)
+        REFERENCES operatore(id_operatore)
         ON DELETE CASCADE
         ON UPDATE CASCADE
     -- Nessun CHECK proprietario: MariaDB rifiuta i CHECK su colonne FK

@@ -153,4 +153,155 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get erroreGenerico =>
       'An unexpected error occurred. Please try again.';
+
+  @override
+  String get accediTitolo => 'Sign in to your account';
+
+  @override
+  String get accedi => 'Sign in';
+
+  @override
+  String get accediConGoogle => 'Sign in with Google';
+
+  @override
+  String get nonHaiAccount => 'No account yet?';
+
+  @override
+  String get passwordDimenticata => 'Forgot password?';
+
+  @override
+  String get credenzialiNonValide =>
+      'Invalid email or password. Please try again.';
+
+  @override
+  String get emailNonConfermataMsg =>
+      'Confirm your email before signing in: open the link you received or resend it.';
+
+  @override
+  String get accountSospesoMsg =>
+      'Your account is suspended. You cannot sign in.';
+
+  @override
+  String get registrazioneNecessariaMsg =>
+      'No account exists with this email: sign up before signing in with Google.';
+
+  @override
+  String get identitaGoogleNonValida =>
+      'Invalid Google identity. Please try again.';
+
+  @override
+  String get emailGoogleNonVerificata => 'Google email not verified.';
+
+  @override
+  String get datiGoogleInsufficienti => 'Insufficient Google data to sign in.';
+
+  @override
+  String get servizioEmailNonDisponibile =>
+      'Email service unavailable. Please try again soon.';
+
+  @override
+  String get resetPasswordTitolo => 'Forgot password';
+
+  @override
+  String get resetPasswordCorpo =>
+      'Enter your email: if it is registered, you will receive a message to reset your password.';
+
+  @override
+  String get inviaEmailReset => 'Send password reset email';
+
+  @override
+  String get messaggioGenericoReset =>
+      'If the address is registered, you will receive instructions to reset your password.';
+
+  @override
+  String get reimpostaPasswordTitolo => 'Reset your password';
+
+  @override
+  String get reimpostaPassword => 'Reset password';
+
+  @override
+  String get nuovaPassword => 'New password';
+
+  @override
+  String get passwordAttuale => 'Current password';
+
+  @override
+  String get cambiaPassword => 'Change password';
+
+  @override
+  String get vaiAlLogin => 'Back to sign in';
+
+  @override
+  String get resetConfermaSuccesso =>
+      'Password updated. Sign in with your new password.';
+
+  @override
+  String get nonAutenticato => 'Session expired: sign in again.';
+
+  @override
+  String get ruoloNonAutorizzato => 'Role not authorised for this area.';
+
+  @override
+  String get emailNonModificabile => 'Email cannot be changed.';
+
+  @override
+  String get campoNonValido => 'Invalid value for this field.';
+
+  @override
+  String get esciDallAccount => 'Sign out';
+
+  @override
+  String get areaCittadinoTitolo => 'Your area';
+
+  @override
+  String get telefono => 'Phone';
+
+  @override
+  String get indirizzo => 'Address';
+
+  @override
+  String get foto => 'Photo';
+
+  @override
+  String get fotoRiferimento => 'Photo (link or path)';
+
+  @override
+  String get fotoAlt => 'Profile photo';
+
+  @override
+  String get notificheOfferte => 'Offer notifications';
+
+  @override
+  String get notificheEmail => 'Email notifications';
+
+  @override
+  String get notificheSms => 'SMS notifications';
+
+  @override
+  String get salvaModifiche => 'Save changes';
+
+  @override
+  String get ilTuoProfilo => 'Your profile';
+
+  @override
+  String get ilTuoAccount => 'Your account';
+
+  @override
+  String get profiloSalvato => 'Profile saved.';
+
+  @override
+  String get caricamentoProfilo => 'Loading profile…';
+
+  @override
+  String get vaiAlProfilo => 'Go to your profile';
+
+  @override
+  String get googlePasswordTitolo => 'Create your local password';
+
+  @override
+  String get googlePasswordCorpo =>
+      'To finish signing up with Google, create a local password to also sign in with email and password.';
+
+  @override
+  String get creaAccountConGoogle => 'Create account with Google';
 }

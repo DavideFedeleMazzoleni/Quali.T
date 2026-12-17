@@ -13,6 +13,7 @@ const links = computed(() => isOperator.value
       { label: 'Panoramica', to: '/operatori/dashboard' },
       { label: 'Segnalazioni utenti', to: '/operatori/utenti' },
       { label: 'Segnalazioni negozi', to: '/operatori/negozi' },
+      { label: 'Cambia password', to: '/operatori/cambio-password' },
     ]
   : [
       { label: 'Panoramica', to: '/business/dashboard' },
@@ -20,6 +21,7 @@ const links = computed(() => isOperator.value
       { label: 'Inserisci prodotti', to: '/business/prodotti' },
       { label: 'Promozioni', to: '/business/promozioni' },
       { label: 'Prenotazioni', to: '/business/prenotazioni' },
+      { label: 'Cambia password', to: '/business/cambio-password' },
     ])
 function logout() { emit('logout'); }
 </script>

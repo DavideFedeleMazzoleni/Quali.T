@@ -59,7 +59,7 @@ describe("T-04 schema.sql", () => {
     await applicaSchema();
   });
 
-  test("2. esistono esattamente le 8 tabelle attese (unione US-02 + US-06, incl. prodotto)", async () => {
+  test("2. esistono esattamente le 10 tabelle attese (unione US-02 + US-06 + US-01, incl. prodotto)", async () => {
     const righe = await pool.query(
       "SELECT TABLE_NAME AS nome FROM information_schema.tables " +
         "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'",
@@ -69,14 +69,86 @@ describe("T-04 schema.sql", () => {
       [
         "email_outbox",
         "negozio",
+        "operatore",
         "orario_gior",
         "pos",
         "pos_neg",
         "prodotto",
+        "token_reset_password",
         "token_verifica_email",
         "utente",
       ].sort(),
     );
+  });
+
+  // US-01 / T-01 (spec §5.1/§5.2/§5.3/§5.5): colonne profilo, token_version,
+  // operatore singleton, token reset condiviso, fk_operatore su outbox.
+  test("11. [AC-US01-01..11 prereq] utente ha token_version=0 e colonne profilo MU-Fig.4 con default notifiche", async () => {
+    const id = await inserisciUtente({ stato: "attivo" });
+    const [u] = await pool.query("SELECT * FROM utente WHERE id_utente = ?", [id]);
+    expect(Number(u.token_version)).toBe(0);
+    expect(u.telefono).toBeNull();
+    expect(u.indirizzo).toBeNull();
+    expect(u.foto).toBeNull();
+    expect(Number(u.notifiche_offerte)).toBe(1);
+    expect(Number(u.notifiche_email)).toBe(1);
+    expect(Number(u.notifiche_sms)).toBe(0);
+  });
+
+  test("12. [AC-US01-01] negozio ha token_version default 0", async () => {
+    await pool.query(
+      "INSERT INTO negozio (nome, email, pw, tipo) VALUES (?, ?, ?, 'permanente')",
+      ["N", "tv@email.it", "hash"],
+    );
+    const [n] = await pool.query("SELECT token_version FROM negozio WHERE email = 'tv@email.it'");
+    expect(Number(n.token_version)).toBe(0);
+  });
+
+  test("13. [AC-US01-01] operatore singleton: PK=1 con CHECK rifiuta seconda riga", async () => {
+    await pool.query(
+      "INSERT INTO operatore (id_operatore, email, pw) VALUES (1, 'operatore@qualit.local', 'hash-op')",
+    );
+    await expect(
+      pool.query(
+        "INSERT INTO operatore (id_operatore, email, pw) VALUES (2, 'altro@qualit.local', 'hash-op')",
+      ),
+    ).rejects.toThrow(/chk_operatore_singleton|CHECK/);
+    await expect(
+      pool.query(
+        "INSERT INTO operatore (id_operatore, email, pw) VALUES (1, 'altro2@qualit.local', 'hash-op')",
+      ),
+    ).rejects.toMatchObject({ code: "ER_DUP_ENTRY" });
+    const [o] = await pool.query("SELECT stato_account, token_version FROM operatore WHERE id_operatore = 1");
+    expect(o.stato_account).toBe("attivo");
+    expect(Number(o.token_version)).toBe(0);
+  });
+
+  test("14. [AC-US01-07] token_reset_password: FK cascade, hash unico, una colonna proprietario valorizzata", async () => {
+    const id = await inserisciUtente({ stato: "attivo" });
+    await pool.query(
+      "INSERT INTO token_reset_password (ruolo, fk_utente, token_hash, data_scadenza) VALUES ('cittadino', ?, ?, NOW() + INTERVAL 1 HOUR)",
+      [id, "c".repeat(64)],
+    );
+    await expect(
+      pool.query(
+        "INSERT INTO token_reset_password (ruolo, fk_utente, token_hash, data_scadenza) VALUES ('cittadino', ?, ?, NOW() + INTERVAL 1 HOUR)",
+        [id, "c".repeat(64)],
+      ),
+    ).rejects.toMatchObject({ code: "ER_DUP_ENTRY" });
+    await pool.query("DELETE FROM utente WHERE id_utente = ?", [id]);
+    const [t] = await pool.query("SELECT COUNT(*) AS n FROM token_reset_password");
+    expect(Number(t.n)).toBe(0);
+  });
+
+  test("15. [AC-US01-07] email_outbox.fk_operatore referenzia operatore", async () => {
+    await pool.query(
+      "INSERT INTO operatore (id_operatore, email, pw) VALUES (1, 'operatore@qualit.local', 'hash-op')",
+    );
+    await pool.query(
+      "INSERT INTO email_outbox (tipo, fk_operatore, destinatario, oggetto, corpo) VALUES ('reimpostazione_password', 1, 'operatore@qualit.local', 'Reset', 'corpo')",
+    );
+    const [r] = await pool.query("SELECT fk_operatore FROM email_outbox");
+    expect(Number(r.fk_operatore)).toBe(1);
   });
 
   test("3. utente.email duplicata -> ER_DUP_ENTRY su uk_utente_email", async () => {

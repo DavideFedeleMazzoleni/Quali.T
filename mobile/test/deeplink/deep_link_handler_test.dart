@@ -5,7 +5,9 @@ import 'package:qualit_mobile/src/deeplink/deep_link_handler.dart';
 void main() {
   test('6. qualit://verifica-email?token=abc -> token abc', () {
     expect(
-      GestoreDeepLink.tokenDaUri(Uri.parse('qualit://verifica-email?token=abc')),
+      GestoreDeepLink.tokenDaUri(
+        Uri.parse('qualit://verifica-email?token=abc'),
+      ),
       'abc',
     );
   });
@@ -41,6 +43,39 @@ void main() {
       GestoreDeepLink.tokenDaUri(
         Uri.parse('qualit://verifica-email?token=$lungo'),
       ),
+      isNull,
+    );
+  });
+
+  // US-01 / T-10: deep link reset qualit://reimposta-password (AC-US01-07).
+  test('10. qualit://reimposta-password?token=abc -> token reset abc', () {
+    expect(
+      GestoreDeepLink.tokenResetDaUri(
+        Uri.parse('qualit://reimposta-password?token=abc'),
+      ),
+      'abc',
+    );
+    expect(
+      GestoreDeepLink.tokenResetDaUri(
+        Uri.parse('qualit://verifica-email?token=abc'),
+      ),
+      isNull,
+    );
+  });
+
+  test('11. link unificato distingue verifica e reset', () {
+    final verifica = GestoreDeepLink.linkDaUri(
+      Uri.parse('qualit://verifica-email?token=v1'),
+    );
+    expect(verifica?.tipo, TipoLink.verificaEmail);
+    expect(verifica?.token, 'v1');
+    final reset = GestoreDeepLink.linkDaUri(
+      Uri.parse('qualit://reimposta-password?token=r1'),
+    );
+    expect(reset?.tipo, TipoLink.reimpostaPassword);
+    expect(reset?.token, 'r1');
+    expect(
+      GestoreDeepLink.linkDaUri(Uri.parse('qualit://altro?token=x')),
       isNull,
     );
   });

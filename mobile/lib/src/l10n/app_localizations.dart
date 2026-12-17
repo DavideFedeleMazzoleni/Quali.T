@@ -354,6 +354,288 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Si è verificato un errore imprevisto. Riprova.'**
   String get erroreGenerico;
+
+  /// No description provided for @accediTitolo.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi al tuo account'**
+  String get accediTitolo;
+
+  /// No description provided for @accedi.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi'**
+  String get accedi;
+
+  /// No description provided for @accediConGoogle.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi con Google'**
+  String get accediConGoogle;
+
+  /// No description provided for @nonHaiAccount.
+  ///
+  /// In it, this message translates to:
+  /// **'Non hai un account?'**
+  String get nonHaiAccount;
+
+  /// No description provided for @passwordDimenticata.
+  ///
+  /// In it, this message translates to:
+  /// **'Password dimenticata?'**
+  String get passwordDimenticata;
+
+  /// No description provided for @credenzialiNonValide.
+  ///
+  /// In it, this message translates to:
+  /// **'Email o password non valide. Riprova.'**
+  String get credenzialiNonValide;
+
+  /// No description provided for @emailNonConfermataMsg.
+  ///
+  /// In it, this message translates to:
+  /// **'Conferma la tua email prima di accedere: apri il link ricevuto oppure reinvialo.'**
+  String get emailNonConfermataMsg;
+
+  /// No description provided for @accountSospesoMsg.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo account è sospeso. Non puoi accedere.'**
+  String get accountSospesoMsg;
+
+  /// No description provided for @registrazioneNecessariaMsg.
+  ///
+  /// In it, this message translates to:
+  /// **'Non esiste nessun account con questa email: registrati prima di accedere con Google.'**
+  String get registrazioneNecessariaMsg;
+
+  /// No description provided for @identitaGoogleNonValida.
+  ///
+  /// In it, this message translates to:
+  /// **'Identità Google non valida. Riprova.'**
+  String get identitaGoogleNonValida;
+
+  /// No description provided for @emailGoogleNonVerificata.
+  ///
+  /// In it, this message translates to:
+  /// **'Email Google non verificata.'**
+  String get emailGoogleNonVerificata;
+
+  /// No description provided for @datiGoogleInsufficienti.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati Google insufficienti per accedere.'**
+  String get datiGoogleInsufficienti;
+
+  /// No description provided for @servizioEmailNonDisponibile.
+  ///
+  /// In it, this message translates to:
+  /// **'Servizio email non disponibile. Riprova tra poco.'**
+  String get servizioEmailNonDisponibile;
+
+  /// No description provided for @resetPasswordTitolo.
+  ///
+  /// In it, this message translates to:
+  /// **'Password dimenticata'**
+  String get resetPasswordTitolo;
+
+  /// No description provided for @resetPasswordCorpo.
+  ///
+  /// In it, this message translates to:
+  /// **'Inserisci la tua email: se è registrata, riceverai un messaggio per reimpostare la password.'**
+  String get resetPasswordCorpo;
+
+  /// No description provided for @inviaEmailReset.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia email per reimpostare la password'**
+  String get inviaEmailReset;
+
+  /// No description provided for @messaggioGenericoReset.
+  ///
+  /// In it, this message translates to:
+  /// **'Se l\'indirizzo è registrato, riceverai le istruzioni per reimpostare la password.'**
+  String get messaggioGenericoReset;
+
+  /// No description provided for @reimpostaPasswordTitolo.
+  ///
+  /// In it, this message translates to:
+  /// **'Reimposta la password'**
+  String get reimpostaPasswordTitolo;
+
+  /// No description provided for @reimpostaPassword.
+  ///
+  /// In it, this message translates to:
+  /// **'Reimposta password'**
+  String get reimpostaPassword;
+
+  /// No description provided for @nuovaPassword.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova password'**
+  String get nuovaPassword;
+
+  /// No description provided for @passwordAttuale.
+  ///
+  /// In it, this message translates to:
+  /// **'Password attuale'**
+  String get passwordAttuale;
+
+  /// No description provided for @cambiaPassword.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia password'**
+  String get cambiaPassword;
+
+  /// No description provided for @vaiAlLogin.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna al login'**
+  String get vaiAlLogin;
+
+  /// No description provided for @resetConfermaSuccesso.
+  ///
+  /// In it, this message translates to:
+  /// **'Password aggiornata. Accedi con la nuova password.'**
+  String get resetConfermaSuccesso;
+
+  /// No description provided for @nonAutenticato.
+  ///
+  /// In it, this message translates to:
+  /// **'Sessione scaduta: accedi di nuovo.'**
+  String get nonAutenticato;
+
+  /// No description provided for @ruoloNonAutorizzato.
+  ///
+  /// In it, this message translates to:
+  /// **'Ruolo non autorizzato per questa area.'**
+  String get ruoloNonAutorizzato;
+
+  /// No description provided for @emailNonModificabile.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'email non può essere modificata.'**
+  String get emailNonModificabile;
+
+  /// No description provided for @campoNonValido.
+  ///
+  /// In it, this message translates to:
+  /// **'Valore non valido per questo campo.'**
+  String get campoNonValido;
+
+  /// No description provided for @esciDallAccount.
+  ///
+  /// In it, this message translates to:
+  /// **'Esci dall\'account'**
+  String get esciDallAccount;
+
+  /// No description provided for @areaCittadinoTitolo.
+  ///
+  /// In it, this message translates to:
+  /// **'La tua area'**
+  String get areaCittadinoTitolo;
+
+  /// No description provided for @telefono.
+  ///
+  /// In it, this message translates to:
+  /// **'Telefono'**
+  String get telefono;
+
+  /// No description provided for @indirizzo.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo'**
+  String get indirizzo;
+
+  /// No description provided for @foto.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto'**
+  String get foto;
+
+  /// No description provided for @fotoRiferimento.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto (link o percorso)'**
+  String get fotoRiferimento;
+
+  /// No description provided for @fotoAlt.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto del profilo'**
+  String get fotoAlt;
+
+  /// No description provided for @notificheOfferte.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche offerte'**
+  String get notificheOfferte;
+
+  /// No description provided for @notificheEmail.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche email'**
+  String get notificheEmail;
+
+  /// No description provided for @notificheSms.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche SMS'**
+  String get notificheSms;
+
+  /// No description provided for @salvaModifiche.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva modifiche'**
+  String get salvaModifiche;
+
+  /// No description provided for @ilTuoProfilo.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo profilo'**
+  String get ilTuoProfilo;
+
+  /// No description provided for @ilTuoAccount.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo account'**
+  String get ilTuoAccount;
+
+  /// No description provided for @profiloSalvato.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo salvato.'**
+  String get profiloSalvato;
+
+  /// No description provided for @caricamentoProfilo.
+  ///
+  /// In it, this message translates to:
+  /// **'Caricamento profilo…'**
+  String get caricamentoProfilo;
+
+  /// No description provided for @vaiAlProfilo.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai al profilo'**
+  String get vaiAlProfilo;
+
+  /// No description provided for @googlePasswordTitolo.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea la tua password locale'**
+  String get googlePasswordTitolo;
+
+  /// No description provided for @googlePasswordCorpo.
+  ///
+  /// In it, this message translates to:
+  /// **'Per finire la registrazione con Google, crea una password locale per accedere anche con email e password.'**
+  String get googlePasswordCorpo;
+
+  /// No description provided for @creaAccountConGoogle.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea account con Google'**
+  String get creaAccountConGoogle;
 }
 
 class _AppLocalizationsDelegate

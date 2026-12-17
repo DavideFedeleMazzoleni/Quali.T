@@ -152,4 +152,154 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get erroreGenerico => 'Si è verificato un errore imprevisto. Riprova.';
+
+  @override
+  String get accediTitolo => 'Accedi al tuo account';
+
+  @override
+  String get accedi => 'Accedi';
+
+  @override
+  String get accediConGoogle => 'Accedi con Google';
+
+  @override
+  String get nonHaiAccount => 'Non hai un account?';
+
+  @override
+  String get passwordDimenticata => 'Password dimenticata?';
+
+  @override
+  String get credenzialiNonValide => 'Email o password non valide. Riprova.';
+
+  @override
+  String get emailNonConfermataMsg =>
+      'Conferma la tua email prima di accedere: apri il link ricevuto oppure reinvialo.';
+
+  @override
+  String get accountSospesoMsg =>
+      'Il tuo account è sospeso. Non puoi accedere.';
+
+  @override
+  String get registrazioneNecessariaMsg =>
+      'Non esiste nessun account con questa email: registrati prima di accedere con Google.';
+
+  @override
+  String get identitaGoogleNonValida => 'Identità Google non valida. Riprova.';
+
+  @override
+  String get emailGoogleNonVerificata => 'Email Google non verificata.';
+
+  @override
+  String get datiGoogleInsufficienti =>
+      'Dati Google insufficienti per accedere.';
+
+  @override
+  String get servizioEmailNonDisponibile =>
+      'Servizio email non disponibile. Riprova tra poco.';
+
+  @override
+  String get resetPasswordTitolo => 'Password dimenticata';
+
+  @override
+  String get resetPasswordCorpo =>
+      'Inserisci la tua email: se è registrata, riceverai un messaggio per reimpostare la password.';
+
+  @override
+  String get inviaEmailReset => 'Invia email per reimpostare la password';
+
+  @override
+  String get messaggioGenericoReset =>
+      'Se l\'indirizzo è registrato, riceverai le istruzioni per reimpostare la password.';
+
+  @override
+  String get reimpostaPasswordTitolo => 'Reimposta la password';
+
+  @override
+  String get reimpostaPassword => 'Reimposta password';
+
+  @override
+  String get nuovaPassword => 'Nuova password';
+
+  @override
+  String get passwordAttuale => 'Password attuale';
+
+  @override
+  String get cambiaPassword => 'Cambia password';
+
+  @override
+  String get vaiAlLogin => 'Torna al login';
+
+  @override
+  String get resetConfermaSuccesso =>
+      'Password aggiornata. Accedi con la nuova password.';
+
+  @override
+  String get nonAutenticato => 'Sessione scaduta: accedi di nuovo.';
+
+  @override
+  String get ruoloNonAutorizzato => 'Ruolo non autorizzato per questa area.';
+
+  @override
+  String get emailNonModificabile => 'L\'email non può essere modificata.';
+
+  @override
+  String get campoNonValido => 'Valore non valido per questo campo.';
+
+  @override
+  String get esciDallAccount => 'Esci dall\'account';
+
+  @override
+  String get areaCittadinoTitolo => 'La tua area';
+
+  @override
+  String get telefono => 'Telefono';
+
+  @override
+  String get indirizzo => 'Indirizzo';
+
+  @override
+  String get foto => 'Foto';
+
+  @override
+  String get fotoRiferimento => 'Foto (link o percorso)';
+
+  @override
+  String get fotoAlt => 'Foto del profilo';
+
+  @override
+  String get notificheOfferte => 'Notifiche offerte';
+
+  @override
+  String get notificheEmail => 'Notifiche email';
+
+  @override
+  String get notificheSms => 'Notifiche SMS';
+
+  @override
+  String get salvaModifiche => 'Salva modifiche';
+
+  @override
+  String get ilTuoProfilo => 'Il tuo profilo';
+
+  @override
+  String get ilTuoAccount => 'Il tuo account';
+
+  @override
+  String get profiloSalvato => 'Profilo salvato.';
+
+  @override
+  String get caricamentoProfilo => 'Caricamento profilo…';
+
+  @override
+  String get vaiAlProfilo => 'Vai al profilo';
+
+  @override
+  String get googlePasswordTitolo => 'Crea la tua password locale';
+
+  @override
+  String get googlePasswordCorpo =>
+      'Per finire la registrazione con Google, crea una password locale per accedere anche con email e password.';
+
+  @override
+  String get creaAccountConGoogle => 'Crea account con Google';
 }

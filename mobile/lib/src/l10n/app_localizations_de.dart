@@ -156,4 +156,157 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get erroreGenerico =>
       'Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.';
+
+  @override
+  String get accediTitolo => 'Melde dich in deinem Konto an';
+
+  @override
+  String get accedi => 'Anmelden';
+
+  @override
+  String get accediConGoogle => 'Mit Google anmelden';
+
+  @override
+  String get nonHaiAccount => 'Noch kein Konto?';
+
+  @override
+  String get passwordDimenticata => 'Passwort vergessen?';
+
+  @override
+  String get credenzialiNonValide =>
+      'Ungültige E-Mail oder ungültiges Passwort. Bitte versuche es erneut.';
+
+  @override
+  String get emailNonConfermataMsg =>
+      'Bestätige deine E-Mail, bevor du dich anmeldest: Öffne den erhaltenen Link oder sende ihn erneut.';
+
+  @override
+  String get accountSospesoMsg =>
+      'Dein Konto ist gesperrt. Du kannst dich nicht anmelden.';
+
+  @override
+  String get registrazioneNecessariaMsg =>
+      'Mit dieser E-Mail existiert kein Konto: Registriere dich zuerst, bevor du dich mit Google anmeldest.';
+
+  @override
+  String get identitaGoogleNonValida =>
+      'Ungültige Google-Identität. Bitte versuche es erneut.';
+
+  @override
+  String get emailGoogleNonVerificata => 'Google-E-Mail nicht bestätigt.';
+
+  @override
+  String get datiGoogleInsufficienti =>
+      'Unzureichende Google-Daten für die Anmeldung.';
+
+  @override
+  String get servizioEmailNonDisponibile =>
+      'E-Mail-Dienst nicht verfügbar. Bitte versuche es bald erneut.';
+
+  @override
+  String get resetPasswordTitolo => 'Passwort vergessen';
+
+  @override
+  String get resetPasswordCorpo =>
+      'Gib deine E-Mail ein: Falls sie registriert ist, erhältst du eine Nachricht zum Zurücksetzen deines Passworts.';
+
+  @override
+  String get inviaEmailReset => 'E-Mail zum Zurücksetzen senden';
+
+  @override
+  String get messaggioGenericoReset =>
+      'Falls die Adresse registriert ist, erhältst du Anweisungen zum Zurücksetzen deines Passworts.';
+
+  @override
+  String get reimpostaPasswordTitolo => 'Passwort zurücksetzen';
+
+  @override
+  String get reimpostaPassword => 'Passwort zurücksetzen';
+
+  @override
+  String get nuovaPassword => 'Neues Passwort';
+
+  @override
+  String get passwordAttuale => 'Aktuelles Passwort';
+
+  @override
+  String get cambiaPassword => 'Passwort ändern';
+
+  @override
+  String get vaiAlLogin => 'Zurück zur Anmeldung';
+
+  @override
+  String get resetConfermaSuccesso =>
+      'Passwort aktualisiert. Melde dich mit deinem neuen Passwort an.';
+
+  @override
+  String get nonAutenticato => 'Sitzung abgelaufen: Melde dich erneut an.';
+
+  @override
+  String get ruoloNonAutorizzato =>
+      'Rolle für diesen Bereich nicht berechtigt.';
+
+  @override
+  String get emailNonModificabile => 'Die E-Mail kann nicht geändert werden.';
+
+  @override
+  String get campoNonValido => 'Ungültiger Wert für dieses Feld.';
+
+  @override
+  String get esciDallAccount => 'Abmelden';
+
+  @override
+  String get areaCittadinoTitolo => 'Dein Bereich';
+
+  @override
+  String get telefono => 'Telefon';
+
+  @override
+  String get indirizzo => 'Adresse';
+
+  @override
+  String get foto => 'Foto';
+
+  @override
+  String get fotoRiferimento => 'Foto (Link oder Pfad)';
+
+  @override
+  String get fotoAlt => 'Profilfoto';
+
+  @override
+  String get notificheOfferte => 'Angebotsbenachrichtigungen';
+
+  @override
+  String get notificheEmail => 'E-Mail-Benachrichtigungen';
+
+  @override
+  String get notificheSms => 'SMS-Benachrichtigungen';
+
+  @override
+  String get salvaModifiche => 'Änderungen speichern';
+
+  @override
+  String get ilTuoProfilo => 'Dein Profil';
+
+  @override
+  String get ilTuoAccount => 'Dein Konto';
+
+  @override
+  String get profiloSalvato => 'Profil gespeichert.';
+
+  @override
+  String get caricamentoProfilo => 'Profil wird geladen…';
+
+  @override
+  String get vaiAlProfilo => 'Zu deinem Profil';
+
+  @override
+  String get googlePasswordTitolo => 'Erstelle dein lokales Passwort';
+
+  @override
+  String get googlePasswordCorpo =>
+      'Um die Registrierung mit Google abzuschließen, erstelle ein lokales Passwort, um dich auch mit E-Mail und Passwort anzumelden.';
+
+  @override
+  String get creaAccountConGoogle => 'Konto mit Google erstellen';
 }

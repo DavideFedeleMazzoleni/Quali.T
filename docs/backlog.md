@@ -6,7 +6,7 @@ La colonna **Stato** riporta lo stato di completamento. Vocabolario: `Da fare` ‚
 
 | Stato | Priorit√† | ID | User Story | SP | Riferimenti | Dipende da | Sprint |
 | :---: | :---: | :--- | :--- | :---: | :--- | :--- | :--- |
-| Da fare | 1 | US-01 | Accesso e autenticazione utenti e negozianti | 3 | RF1, RF2, RF4; UC-03 | US-02, US-06 | Sprint 1 |
+| Da fare | 1 | US-01 | Accesso e autenticazione utenti e negozianti | 5 | RF1, RF2, RF4; UC-03 | US-02, US-06 | Sprint 1 |
 | Completata | 1 | US-02 | Registrazione nuovo cittadino | 5 | RF1, RF4; UC-04; Issue #1 | - | Sprint 1 |
 | Da fare | 1 | US-03 | Ricerca e consultazione prodotti e negozi | 8 | RF3, RF6, RF9; UC-01 | - | Sprint 2 |
 | Da fare | 2 | US-04 | Gestione della lista spesa locale ed accesso offline | 2 | RF3, RF13; UC-02 | US-01 | Sprint 3 |

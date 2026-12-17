@@ -101,6 +101,7 @@ describe("T-11 E2E registrazione cittadino", () => {
           email: "condivisa2@email.it",
           sub: "sub-condivisa2",
         }),
+        password: PASSWORD,
       });
     expect(google.status).toBe(201);
 
@@ -110,16 +111,17 @@ describe("T-11 E2E registrazione cittadino", () => {
     expect(Number(utenti[0].n)).toBe(2);
   });
 
-  test("4. flusso Google completo con JWKS di test (AC-US02-05 / S16)", async () => {
+  // US-01/T-06: contratto aggiornato, pw impostata alla creazione Google.
+  test("4. flusso Google completo con JWKS di test (AC-US02-05 / S16 aggiornato US-01)", async () => {
     const res = await request(app)
       .post("/utenti/google")
-      .send({ id_token: firmaTokenGoogle() });
+      .send({ id_token: firmaTokenGoogle(), password: PASSWORD });
     expect(res.status).toBe(201);
     expect(res.body.stato).toBe("attivo");
     const [u] = await pool.query("SELECT * FROM utente WHERE id_utente = ?", [
       res.body.id_utente,
     ]);
-    expect(u.pw).toBeNull();
+    expect(u.pw).not.toBeNull();
     expect(u.google_sub).toBe("google-sub-di-test");
     expect(u.data_verifica_email).toBeTruthy();
     const [e] = await pool.query("SELECT COUNT(*) AS n FROM email_outbox");
@@ -142,7 +144,7 @@ describe("T-11 E2E registrazione cittadino", () => {
       email: "giulia.bianchi@gmail.com",
       sub: "sub-scan",
     });
-    risposte.push(await request(app).post("/utenti/google").send({ id_token: idToken }));
+    risposte.push(await request(app).post("/utenti/google").send({ id_token: idToken, password: PASSWORD }));
 
     const [u] = await pool.query(
       "SELECT pw FROM utente WHERE email = 'mario.rossi@email.it'",
