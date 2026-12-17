@@ -13,7 +13,7 @@
 | Data | 2026-12-17 |
 | Autore | `spec-writer` |
 
-> Questa spec è una **bozza**: non modifica `docs/requirements.md`. L'estensione
+> Questa spec è **approvata** (gate 2026-12-17): non modifica `docs/requirements.md`. L'estensione
 > di `docs/oas3.yaml` allegata descrive il target di US-01 (endpoint nuovi e
 > contratti US-02/US-06 aggiornati, §9); l'allineamento finale resta a fine
 > implementazione. Le scelte su CLAR-03/04/05 rimandate dal refinement sono
