@@ -158,6 +158,7 @@ Vincoli ricavati da `docs/requirements.md`. Sono requisiti, non suggerimenti.
 | Codice backend | `backend/src/` su `develop`; `backend/index.js` (stub) su `main` |
 | Design system (contratto, token, catalogo, mockup) | `DESIGN.md` in root; `frontend/design/tokens.css`, `library.css`, `library.html`, `mockup.html`, `MOCKUP-REVIEW.md`; screenshot in `frontend/design/verifica/` |
 | Controllo deterministico del design | `frontend/scripts/check-design.mjs` (`cd frontend; npm run design:check`) |
+| Pipeline AI-native OpenCode (agenti, comandi, gate, permessi, check CI) | `.opencode/opencode.jsonc`, `.opencode/agents/`, `.opencode/commands/`, `.github/workflows/opencode-review.yml`; documentazione in `docs/opencode-agents.md` (decisioni `D16`, `D17`) |
 
 Contenuti di `docs/requirements.md`:
 
@@ -348,6 +349,21 @@ npm run dev                                       # poi /design/library.html e /
 # screenshot con agent-browser a 1280x720 e 390x844 in frontend/design/verifica/
 ```
 
+Pipeline AI-native OpenCode (dalla root; dettagli e gate in `docs/opencode-agents.md`):
+
+```text
+/us-start US-NN       # branch feature/us-NN-slug da develop (sequenziale, niente worktree)
+/refine US-NN         # refinement + AC + GAP/CLAR (bozza) → /gate <refinement.md>
+/spec US-NN           # intent/spec.md + estensione docs/oas3.yaml (bozza) → /gate <spec.md>
+/plan US-NN           # plan.md con task TDD (bozza) → /gate <plan.md>
+/implement US-NN      # TDD task per task, commit con ID
+/review US-NN         # tabella AC ↔ verifica, DoD, verdetto in review.md
+/pr US-NN             # push + gh pr create --base develop (solo umano fa approvazione e merge)
+```
+
+Verifica locale di agenti e configurazione: `opencode debug agents`,
+`opencode debug config`, `opencode models`.
+
 ---
 
 ## 9. Mappa dei branch e avvio di una sessione
@@ -435,6 +451,8 @@ nuova decisione registrata qui o come `CH-*` in `docs/requirements.md` §8.
 | D13 | Migrazione incrementale: token, base e componenti condivisi subito nel ramo design; il resto del prototipo e le nuove schermate si allineano per slice/US, rimuovendo i CSS per-pagina vuoti e gli alias legacy solo a migrazione completata. |
 | D14 | Password negozio unificata a D2 con **riscrittura secca** (2026-12-16): un solo modulo `backend/src/lib/password.js` (hash e policy ASVS CH-ACC-07) per utenti e negozi, `src/auth/password*.js` eliminati, nessun fallback per gli hash legacy `scrypt$salt$key`. Impatto solo su DB locali/seed, rigenerati; nessun dato reale da migrare. |
 | D15 | Login negoziante web reale con JWT in `localStorage` (chiave `qualit-token`, già letta da `src/api/business.js`) (2026-12-16): la guardia router richiede ruolo+token (sola presenza lato client, autorità server); in dev chiamate API via proxy Vite same-origin (niente CORS né nuove dipendenze backend), altrove serve `VITE_API_BASE_URL`. Rischio residuo accettato per il prototipo: token in localStorage, scadenza non verificata lato client; cookie httpOnly rimandato a decisione dedicata. Login operatore resta dimostrativo e dichiarato in UI (US-01/US-10). |
+| D16 | Pipeline AI-native OpenCode (2026-12-17), derivata da SDD pp. 77–82 (documento locale non versionato): 7 agenti in `.opencode/agents/` con effort per variante (`provider/model#variant`), `trade-coordinator` come `default_agent` e unico primary orchestratore, specialisti `requirements-engineer`, `spec-writer`, `plan-writer`, `backend-developer`, `frontend-developer` come subagent, `reviewer` (`mode: all`) read-only; 8 comandi in `.opencode/commands/` (`/us-start`, `/refine`, `/gate`, `/spec`, `/plan`, `/implement`, `/review`, `/pr`). Vincoli: ambiente sequenziale (una US alla volta, nessun worktree), nessun agente separato per i test (TDD eseguito dagli sviluppatori), domande aperte come gate bloccante (l'artefatto resta `bozza` finché non sono chiuse e solo l'umano approva con `/gate`), merge/approvazione PR/rebase/force-push negati agli agenti dai permessi globali, modifica di `docs/requirements.md`, `AGENTS.md` e `.github/pull_request_template.md` soggetta ad `ask`. Check CI `ai-review (reviewer)` in `.github/workflows/opencode-review.yml` (`opencode run --agent reviewer`, esito bloccante se il verdetto non è `VERDETTO: APPROVATO`). Dettagli e limiti in `docs/opencode-agents.md`. |
+| D17 | Pipeline OpenCode su **Google Vertex AI** (2026-12-17), progetto `cdg-2026-disi-ingsoftware-allo`, location `global`, in sostituzione dei modelli gratuiti `opencode/*-free` (limiti non sufficienti). Suddivisione scelta dopo il cross-check Artificial Analysis/Vertex: `muse-ember-1.1` per 6 agenti con effort `low` (coordinator), `medium` (plan-writer), `high` (requirements-engineer, spec-writer, backend-developer, frontend-developer); `deepseek-ai/deepseek-v4.1-flash-1017-maas` solo per `reviewer` (toggle reasoning, nessun effort), una chiamata per PR per avere un modello indipendente. Evidenza: AA cost/task $0,0773 Ember 1.1 (max) vs $0,86 DeepSeek 1214 (max) a parità di Intelligence Index 41; Haiku 5.5 $1,87 e Gemini 3.8 Flash $3,02, quindi scartati. Prezzi Vertex: Ember $0,07/$0,35/$0,002 per 1M; DeepSeek 1017 $0,30/$1,20/$0,006. CI `ai-review`: autenticazione con Workload Identity Federation (`google-github-actions/auth`, `id-token: write`), variabili di repository `GCP_WIF_PROVIDER` e `GCP_SERVICE_ACCOUNT`, rimozione di `OPENCODE_API_KEY`, blocco esplicito delle PR da fork prima dell'autenticazione. Rischi annotati: modelli `beta`, AA ha misurato DeepSeek 1214 vs Vertex 1017, AA non pubblica dati per effort Ember sotto `max`; monitorare budget GCP e primo smoke test. Dettagli in `docs/opencode-agents.md` §2, §5–§7. |
 
 ### Prerequisiti US-02 verificati (2026-12-15)
 

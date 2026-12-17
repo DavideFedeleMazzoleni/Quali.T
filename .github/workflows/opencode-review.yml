@@ -1,0 +1,149 @@
+name: AI Review
+
+# Gate AI-native della pipeline (vedi docs/opencode-agents.md): esegue l'agente
+# `reviewer` in sola lettura sulla PR, pubblica il report come commento e
+# fallisce se il verdetto non e' `VERDETTO: APPROVATO` (o e' assente).
+# Per renderlo bloccante per il merge va impostato come required status check
+# nella branch protection di `develop` (impostazione GitHub, non versionabile).
+# Richiede Workload Identity Federation (WIF) verso Vertex AI e le variabili
+# di repository GCP_WIF_PROVIDER e GCP_SERVICE_ACCOUNT (docs/opencode-agents.md
+# §5 e §7). Le PR da fork falliscono prima dell'autenticazione (nessun credito
+# consumato) e restano bloccanti.
+#
+# Nota: la documentazione OpenCode della GitHub integration e' ancora la V1
+# (action `anomalyco/opencode/github`), mentre l'installazione locale e' la CLI
+# V2 `@opencode/cli`. Per restare sulla CLI V2 il job esegue `opencode run`
+# direttamente nel runner: vedi docs/opencode-agents.md.
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Permessi minimi: leggere il codice, scrivere il commento sulla PR, OIDC per WIF.
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+jobs:
+  ai-review:
+    name: ai-review (reviewer)
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      GOOGLE_VERTEX_PROJECT: cdg-2026-disi-ingsoftware-allo
+      GOOGLE_VERTEX_LOCATION: global
+    steps:
+      - name: Blocca PR da fork prima dell'autenticazione
+        if: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        shell: bash
+        run: |
+          echo "::error::PR da fork: ai-review non eseguito automaticamente (policy crediti/WIF, vedi docs/opencode-agents.md §7)"
+          exit 1
+      - name: Verifica variabili WIF di repository
+        shell: bash
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$WIF_PROVIDER" ] || [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "::error::Variabili di repository GCP_WIF_PROVIDER e/o GCP_SERVICE_ACCOUNT mancanti (vedi docs/opencode-agents.md §7)"
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Recupera develop come base del diff
+        run: git fetch origin develop:refs/remotes/origin/develop
+      - name: Prepara diff e metadati della PR
+        run: |
+          git diff origin/develop...HEAD > pr.diff
+          git diff --stat origin/develop...HEAD > pr-stat.txt
+          git log --oneline origin/develop..HEAD > pr-commits.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Installa OpenCode CLI
+        run: npm install -g @opencode/cli@2.6.0
+      - name: Autentica su Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: cdg-2026-disi-ingsoftware-allo
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          create_credentials_file: true
+      - name: Verifica credenziali Vertex (ADC)
+        shell: bash
+        run: |
+          if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ] || [ ! -f "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
+            echo "::error::Credenziali ADC non generate da Workload Identity Federation (vedi docs/opencode-agents.md §7)"
+            exit 1
+          fi
+      - name: Esegui reviewer
+        shell: bash
+        run: |
+          if [ -z "$GOOGLE_VERTEX_PROJECT" ]; then
+            echo "::error::GOOGLE_VERTEX_PROJECT mancante (vedi docs/opencode-agents.md §7)"
+            exit 1
+          fi
+          if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ] || [ ! -f "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
+            echo "::error::Credenziali ADC mancanti (vedi docs/opencode-agents.md §7)"
+            exit 1
+          fi
+          set +e
+          cat > review-prompt.txt <<'EOF'
+          Sei `reviewer` in CI sulla Pull Request verso `develop`.
+          Leggi AGENTS.md, docs/opencode-agents.md, docs/requirements.md,
+          docs/oas3.yaml e .github/pull_request_template.md; leggi inoltre la scheda
+          US/AC collegata alla PR e, se presenti, specs/<area>/<us-dir>/spec.md e plan.md.
+          Se la PR e' un change di processo/tooling senza US/AC (es. configurazione,
+          CI, decisioni D16/D17), non applicare la regola "spec/piano mancanti ->
+          MODIFICHE RICHIESTE": verifica la coerenza con le decisioni registrate in
+          AGENTS.md §11, docs/opencode-agents.md e la DoD con N/A motivati.
+          Il diff completo e' nel file pr.diff, con pr-stat.txt e pr-commits.txt:
+          leggili con lo strumento read. Non eseguire comandi shell: in CI non
+          esistono modifiche non committate e il diff e' gia' stato generato.
+          Produci il report completo con:
+          1. tabella AC <-> verifica con evidenza riproducibile (per PR non-US:
+             clausole/decisioni del change <-> verifica);
+          2. checklist Definition of Done voce per voce, con N/A motivati;
+          3. finding in ordine di gravita' con file:riga.
+          Come ultima riga scrivi esattamente una delle due:
+          VERDETTO: APPROVATO
+          VERDETTO: MODIFICHE RICHIESTE
+          Non modificare alcun file e non eseguire merge.
+          EOF
+          opencode run --standalone --auto --agent reviewer \
+            --model "google-vertex/deepseek-ai/deepseek-v4.1-flash-1017-maas" \
+            "$(cat review-prompt.txt)" > review-report.md 2> review-stderr.log
+          CODE=$?
+          set -e
+          if [ "$CODE" -ne 0 ]; then
+            echo "::error::OpenCode reviewer fallito (exit $CODE)"
+            cat review-stderr.log
+            exit "$CODE"
+          fi
+          echo "--- report ---"
+          cat review-report.md
+          sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g' review-report.md > review-report-clean.md
+          gh pr comment "$PR_NUMBER" --body-file review-report-clean.md
+          VERDICT=$(tr -d '\r' < review-report.md \
+            | sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g' \
+            | sed 's/[*`]//g' \
+            | grep -E 'VERDETTO:' \
+            | tail -n 1 \
+            | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' || true)
+          echo "Verdetto rilevato: ${VERDICT:-<assente>}"
+          if [ "$VERDICT" = "VERDETTO: APPROVATO" ]; then
+            exit 0
+          fi
+          if [ "$VERDICT" = "VERDETTO: MODIFICHE RICHIESTE" ]; then
+            echo "::error::Review bloccante: MODIFICHE RICHIESTE"
+            exit 1
+          fi
+          echo "::error::Verdetto mancante o non valido: uscita bloccante"
+          exit 1

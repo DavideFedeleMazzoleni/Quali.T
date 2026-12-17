@@ -1,0 +1,43 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "trade-coordinator",
+  "permissions": [
+    // Gate umani sui file normativi e di processo: l'approvazione è esplicita.
+    { "action": "edit", "resource": "docs/requirements.md", "effect": "ask" },
+    { "action": "edit", "resource": "AGENTS.md", "effect": "ask" },
+    { "action": "edit", "resource": ".github/pull_request_template.md", "effect": "ask" },
+    { "action": "edit", "resource": "info/**", "effect": "deny" },
+    // Git: l'agente può committare, fare push e aprire PR; mai merge/reset/force/rebase.
+    // I glob coprono le forme comuni di push forzato (--force/--force-with-lease,
+    // --mirror, -f, refspec +src) e le varianti con opzioni globali di git
+    // (-C, --git-dir, -c: negate a priori su push/merge/reset/rebase/worktree).
+    // Non sono una sandbox esaustiva: la garanzia reale resta branch protection
+    // e processo umano (docs/opencode-agents.md §3, §6).
+    { "action": "shell", "resource": "git push*", "effect": "allow" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git push *--force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push *--mirror*", "effect": "deny" },
+    { "action": "shell", "resource": "git push * -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git push * +*", "effect": "deny" },
+    { "action": "shell", "resource": "git push *:+*", "effect": "deny" },
+    { "action": "shell", "resource": "git -* push*", "effect": "deny" },
+    { "action": "shell", "resource": "git merge", "effect": "deny" },
+    { "action": "shell", "resource": "git merge *", "effect": "deny" },
+    { "action": "shell", "resource": "git -* merge*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    { "action": "shell", "resource": "git -* reset --hard*", "effect": "deny" },
+    { "action": "shell", "resource": "git rebase*", "effect": "deny" },
+    { "action": "shell", "resource": "git -* rebase*", "effect": "deny" },
+    { "action": "shell", "resource": "git branch -D*", "effect": "deny" },
+    { "action": "shell", "resource": "git branch -d*", "effect": "deny" },
+    { "action": "shell", "resource": "git -* branch -D*", "effect": "deny" },
+    { "action": "shell", "resource": "git -* branch -d*", "effect": "deny" },
+    { "action": "shell", "resource": "git worktree*", "effect": "deny" },
+    { "action": "shell", "resource": "git -* worktree*", "effect": "deny" },
+    { "action": "shell", "resource": "gh pr merge*", "effect": "deny" },
+    { "action": "shell", "resource": "gh * pr merge*", "effect": "deny" },
+    { "action": "shell", "resource": "gh pr review*", "effect": "deny" },
+    { "action": "shell", "resource": "gh * pr review*", "effect": "deny" }
+  ]
+}
