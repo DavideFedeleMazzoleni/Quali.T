@@ -3,12 +3,12 @@
 Documento di progetto della pipeline multi-agente di Quali.T, derivato dalla
 sezione **AI-native SDLC** della specifica SDD (`info/00-SpecificationDrivedDevelopment.pdf`,
 pagg. 77–82; `info/` è locale e non versionata) e dalle decisioni ratificate in
-`AGENTS.md` §11 (`D16`, `D17`). La fonte normativa dei requisiti resta `docs/requirements.md`.
+`AGENTS.md` §11 (`D16`, `D17`, `D18`). La fonte normativa dei requisiti resta `docs/requirements.md`.
 
 La pipeline automatizza il ciclo per singola User Story già descritto in
 `AGENTS.md` §10:
 
-`US → refinement → intent → spec → oas3.yaml → plan → test/codice → review → PR`
+`US → refinement → intent → spec (+ impatto documentale) → oas3.yaml → plan (+ T-DOCS) → test/codice → chiusura documentale → review → PR`
 
 mantenendo **umani** i gate di approvazione: risposte a GAP/CLAR, approvazione di
 ogni artefatto, review e merge della Pull Request.
@@ -23,7 +23,7 @@ ogni artefatto, review e merge della Pull Request.
 ├── agents/
 │   ├── trade-coordinator.md    # primary — orchestrazione e tracciabilità
 │   ├── requirements-engineer.md# subagent — refinement US, AC, GAP/CLAR
-│   ├── spec-writer.md          # subagent — intent.md, spec.md, oas3.yaml
+│   ├── spec-writer.md          # subagent — intent/spec/OAS + chiusura documentale T-DOCS
 │   ├── plan-writer.md          # subagent — plan.md (modalità piano)
 │   ├── backend-developer.md    # subagent — TDD backend
 │   ├── frontend-developer.md   # subagent — TDD Vue/Flutter + gate design
@@ -57,12 +57,12 @@ decisione `D17`: provider `google-vertex` (Vertex AI, progetto
 
 | Agente | `mode` | Modello#variant | Responsabilità | Scrive solo in |
 | :--- | :--- | :--- | :--- | :--- |
-| `trade-coordinator` | `primary` | `google-vertex/muse-ember-1.1#low` | Orchestrazione, tracciabilità, verifica prerequisiti/gate, delega agli specialisti, nessuna approvazione | tutto (con gate globali) |
+| `trade-coordinator` | `primary` | `google-vertex/muse-ember-1.1#low` | Orchestrazione, tracciabilità, verifica prerequisiti/gate e audit della chiusura documentale, delega agli specialisti, nessuna approvazione | tutto (con gate globali) |
 | `requirements-engineer` | `subagent` | `google-vertex/muse-ember-1.1#high` | Refinement US, AC con scenari Given-When-Then, GAP/CLAR, DoR | `specs/**` (`refinement.md`) |
-| `spec-writer` | `subagent` | `google-vertex/muse-ember-1.1#high` | `intent.md`, `spec.md`, estensione `docs/oas3.yaml`, concern e domande | `specs/**`, `docs/oas3.yaml` |
+| `spec-writer` | `subagent` | `google-vertex/muse-ember-1.1#high` | `intent.md`, `spec.md` con impatto documentale, estensione/allineamento `docs/oas3.yaml`, chiusura documentale `T-DOCS`, concern e domande | `specs/**`, `docs/oas3.yaml`, `README.md`, `docs/backlog.md`, `docs/diagrams/**`, README di area e `MOCKUP-REVIEW.md` nei percorsi consentiti |
 | `plan-writer` | `subagent` | `google-vertex/muse-ember-1.1#medium` | `plan.md` in modalità piano: task in ordine di dipendenza, test prima del codice | `specs/**` (`plan.md`) |
-| `backend-developer` | `subagent` | `google-vertex/muse-ember-1.1#high` | TDD backend (`backend/`), test Jest/Supertest, commit con ID | codice e test, non `specs/**` |
-| `frontend-developer` | `subagent` | `google-vertex/muse-ember-1.1#high` | TDD Vue (`frontend/`) e Flutter (`mobile/`), gate design | codice e test, non `specs/**` |
+| `backend-developer` | `subagent` | `google-vertex/muse-ember-1.1#high` | TDD backend (`backend/`), test Jest/Supertest, commit con ID; documentazione tecnica adiacente prevista dal task | codice/test e docs adiacenti, non `specs/**` |
+| `frontend-developer` | `subagent` | `google-vertex/muse-ember-1.1#high` | TDD Vue (`frontend/`) e Flutter (`mobile/`), gate design; documentazione adiacente prevista dal task | codice/test e docs adiacenti, non `specs/**` |
 | `reviewer` | `all` | `google-vertex/deepseek-ai/deepseek-v4.1-flash-1017-maas` | Review read-only: tabella AC ↔ verifica, checklist DoD, finding, verdetto | nessun file (edit e shell in scrittura negati) |
 
 Motivazione (rilevata il 2026-12-17):
@@ -148,10 +148,10 @@ protection di `develop`.
 | :--- | :--- | :--- | :--- |
 | G0 — avvio US | `/us-start` | Prerequisiti e dipendenze verificate dal coordinatore | PO/umano |
 | G1 — refinement | dopo `/refine` | Risposte a GAP/CLAR + `/gate <refinement.md>` | Stakeholder/PO |
-| G2 — specifica | dopo `/spec` | Risoluzione concern/domande + `/gate <spec.md>` | Team |
-| G3 — piano | dopo `/plan` | Rilettura task/test + `/gate <plan.md>` | Team |
-| G4 — implementazione | tra i task | Test verdi + diff + commit letti dal team | Team |
-| G5 — review | dopo `/review` e check CI `ai-review` | Verdetto `APPROVATO`, CI verde, review di un altro membro | Reviewer umano |
+| G2 — specifica | dopo `/spec` | Risoluzione concern/domande, `Impatto documentale` presente o `N/A` motivato + `/gate <spec.md>` | Team |
+| G3 — piano | dopo `/plan` | Rilettura task/test, task finale `T-DOCS` presente o `N/A` motivato + `/gate <plan.md>` | Team |
+| G4 — implementazione | tra i task e a chiusura | Test verdi + diff/commit letti dal team; `T-DOCS` eseguito da `spec-writer` e audit documentale del coordinatore prima della review | Team |
+| G5 — review | dopo `/review` e check CI `ai-review` | Verdetto `APPROVATO` inclusa `Coerenza documentale`, CI verde e, in sede PR, review di un altro membro | Reviewer umano |
 | G6 — merge | dopo `/pr` | Approvazione e merge manuale su `develop` | Membro diverso dall'autore |
 
 ### Regola delle domande aperte (gate bloccante)
@@ -169,6 +169,38 @@ diverse da `Nessuna`.
   l'approvazione** ed elenca i blocchi.
 - Solo dopo il superamento del gate l'artefatto passa a `Stato: approvato`.
 
+### Regola della chiusura documentale (gate bloccante)
+
+La documentazione operativa fa parte del prodotto della US, non di un follow-up informale:
+
+1. la spec dichiara l'`Impatto documentale` con matrice manuale trigger→documenti;
+2. il piano traduce l’impatto in un task finale `T-DOCS` di `spec-writer`, successivo ai
+   task funzionali;
+3. `spec-writer` aggiorna o verifica documento per documento e restituisce un report;
+   gli sviluppatori aggiornano durante i task solo la documentazione tecnica adiacente;
+4. il coordinatore confronta report, impatto e diff prima della review;
+5. `reviewer` verifica la coerenza fattuale e blocca il verdetto in caso di affermazioni
+   false su setup, stato US, architettura, contratti, variabili/comandi o procedure;
+6. `/pr` rifiuta l’apertura se mancano evidenza `T-DOCS`, `N/A` motivati o sezione
+   `Coerenza documentale` senza finding bloccanti.
+
+Matrice trigger di riferimento:
+
+| Trigger | Documenti da verificare |
+| :--- | :--- |
+| endpoint, codici, payload, breaking change | `docs/oas3.yaml`, README/API e guide coinvolte |
+| schema, migrazioni, seed | `database/README.md`, diagrammi delle classi |
+| variabili d’ambiente, comandi, setup | `README.md`, `.env.example`, guide di area |
+| ruoli, flussi utente, UI | README di area, design system, `MOCKUP-REVIEW.md`, screenshot |
+| route/componenti/struttura | `docs/diagrams/componenti.md`, README architetturale |
+| stato, stima o dipendenze US | `docs/backlog.md`, Sprint Log/README |
+| decisioni normative | `docs/requirements.md` §8 solo tramite gate umano |
+
+Nessuno script di indirizzamento viene introdotto in questa fase (decisione D18): la
+matrice è manuale, ma la copertura è verificata da coordinatore e reviewer. Prima del
+merge i documenti descrivono lo stato reale del branch/PR e non dichiarano completata in
+`develop` una US non ancora mergiata.
+
 ---
 
 ## 4. Comandi e flusso operativo
@@ -181,11 +213,11 @@ i prerequisiti, delega allo specialista competente e riporta l'esito.
 | `/us-start` | `US-NN` | Verifica backlog e dipendenze, aggiorna `develop`, crea il branch `feature/us-NN-slug` | branch + riepilogo | prosegui con `/refine` |
 | `/refine` | `US-NN [risposte]` | Delega a `requirements-engineer` il refinement (AC, scenari, DoR, GAP/CLAR) | `specs/<area>/<us-dir>/refinement.md` (`Stato: bozza`) | `/gate <refinement.md>` |
 | `/gate` | `<file o US>` | Verifica l'assenza di domande aperte, porta lo stato ad `approvato`, commit `docs: approva ...` | artefatto approvato | passo successivo |
-| `/spec` | `US-NN [risposte]` | Prerequisiti: refinement approvato e intent approvato; delega a `spec-writer` | `spec.md` (`Stato: bozza`), `oas3.yaml`, eventuale `intent.md` | `/gate <spec.md>` |
-| `/plan` | `US-NN [risposte]` | Prerequisito: `spec.md` approvato; delega a `plan-writer` | `plan.md` (`Stato: bozza`) | `/gate <plan.md>` |
-| `/implement` | `US-NN` | Prerequisiti: `spec.md` e `plan.md` approvati; delega a `backend-developer`/`frontend-developer` task per task (TDD) | test + codice + commit con ID | `/review US-NN` |
-| `/review` | `US-NN` | Delega a `reviewer` read-only; il coordinatore salva il report | `specs/<area>/<us-dir>/review.md` | correzioni oppure `/pr` |
-| `/pr` | `US-NN` | Verifica prerequisiti e gate locali, compila il template PR, push e `gh pr create --base develop` | Pull Request | review umana + merge umano |
+| `/spec` | `US-NN [risposte]` | Prerequisiti: refinement approvato e intent approvato; delega a `spec-writer` | `spec.md` (`Stato: bozza`) con impatto documentale, `oas3.yaml`, eventuale `intent.md` | `/gate <spec.md>` |
+| `/plan` | `US-NN [risposte]` | Prerequisito: `spec.md` approvato; delega a `plan-writer` | `plan.md` (`Stato: bozza`) con task finale `T-DOCS` derivato dall’impatto documentale | `/gate <plan.md>` |
+| `/implement` | `US-NN` | Prerequisiti: `spec.md` e `plan.md` approvati; delega a `backend-developer`/`frontend-developer` i task funzionali (TDD), poi a `spec-writer` il `T-DOCS`; audit del coordinatore | test + codice + documentazione allineata, commit con ID e report `T-DOCS` | `/review US-NN` |
+| `/review` | `US-NN` | Delega a `reviewer` read-only verifica AC, DoD e coerenza documentale bloccante; il coordinatore salva il report | `specs/<area>/<us-dir>/review.md` | correzioni oppure `/pr` |
+| `/pr` | `US-NN` | Preflight bloccante su review, `T-DOCS` e coerenza documentale; verifica gate locali, compila il template PR, push e `gh pr create --base develop` | Pull Request | review umana + merge umano |
 
 ### Flusso completo (esempio su US-07)
 
@@ -194,13 +226,13 @@ i prerequisiti, delega allo specialista competente e riporta l'esito.
 /refine US-07          → refinement.md (bozza) + GAP/CLAR
   [umano risponde]     → /refine US-07 <risposte>
 /gate specs/.../refinement.md
-/spec US-07            → spec.md (bozza) + oas3.yaml + concern/domande
+/spec US-07            → spec.md (bozza) + impatto documentale + oas3.yaml + concern/domande
   [umano risponde]     → /spec US-07 <risposte>
 /gate specs/.../spec.md
-/plan US-07            → plan.md (bozza, task TDD)
+/plan US-07            → plan.md (bozza, task TDD + task finale T-DOCS)
 /gate specs/.../plan.md
-/implement US-07       → test rossi → codice → test verdi → commit (task per task)
-/review US-07          → review.md (AC ↔ verifica, DoD, verdetto)
+/implement US-07       → test rossi → codice → test verdi → commit → T-DOCS (spec-writer)
+/review US-07          → review.md (AC ↔ verifica, coerenza documentale, DoD, verdetto)
 /pr US-07              → PR verso develop + CI (incluso ai-review)
   [umano diverso]      → review, approvazione e merge
 ```
@@ -328,7 +360,9 @@ Checklist quando si aggiunge o modifica un agente/comando:
 3. i permessi effettivi non consentono merge/force-push e gli agenti di sola
    lettura non possono scrivere fuori dal loro perimetro;
 4. il comando cita il gate successivo e non promette approvazioni automatiche;
-5. aggiornare questo documento e, se cambia una decisione di progetto, `AGENTS.md` §11.
+5. aggiornare questo documento e, se cambia una decisione di progetto, `AGENTS.md` §11;
+6. se il comando/agente tocca un handoff documentale, verificare che matrice trigger,
+   owner, evidenza e gate successivo siano coerenti in tutti i file coinvolti.
 
 Limiti noti:
 

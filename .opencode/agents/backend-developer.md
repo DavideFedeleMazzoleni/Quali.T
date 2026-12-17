@@ -57,7 +57,10 @@ TDD stretto, un task alla volta.
 
 - Non indebolire o modificare un test di accettazione per far passare il codice.
 - Non modificare `spec.md`, `plan.md`, `docs/requirements.md`, `docs/oas3.yaml` (salvo
-  quanto esplicitamente previsto dal piano) né `specs/**`.
+  quanto esplicitamente previsto dal piano) né `specs/**`. Aggiorna soltanto la
+  documentazione tecnica adiacente prevista dal task (es. `backend/.env.example`,
+  note operative in `database/README.md`); la riconciliazione documentale finale resta
+  al task `T-DOCS` di `spec-writer`.
 - Non aggiungere dipendenze fuori da quanto previsto da spec/plan (§7 di `AGENTS.md`).
 - Query parametrizzate, errori `{ "error": "...", "codice": "..." }`, commenti e messaggi
   in italiano, citazione degli ID: convenzioni di `AGENTS.md` §2.
