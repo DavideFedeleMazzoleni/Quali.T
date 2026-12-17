@@ -83,7 +83,8 @@ function contextConnection() {
   };
 }
 
-// Prima connessione = middleware di contesto; seconda = handler PUT.
+// US-01/T-13: prima connessione = lookup auth (tv), seconda = middleware
+// di contesto; terza = handler PUT (transactionRequested = handler avviato).
 function mockPutConnections(onInsertPos) {
   let connectionNumber = 0;
   let transactionRequested = false;
@@ -94,7 +95,7 @@ function mockPutConnections(onInsertPos) {
 
   jest.spyOn(pool, "getConnection").mockImplementation(async () => {
     connectionNumber += 1;
-    if (connectionNumber === 1) return contextConnection();
+    if (connectionNumber <= 2) return contextConnection();
     transactionRequested = true;
     return {
       beginTransaction: async () => {},
