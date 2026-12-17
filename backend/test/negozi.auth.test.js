@@ -82,6 +82,10 @@ test("shop can change its own password after authentication", async () => {
   let updatedHash;
   jest.spyOn(pool, "getConnection").mockImplementation(async () => ({
     query: async (sql, params) => {
+      // US-01/T-03: lookup del middleware comune (token_version) prima dell'handler.
+      if (sql.includes("token_version")) {
+        return [{ id: 17, token_version: 0, stato_account: "attivo" }];
+      }
       if (sql.includes("SELECT pw, email, nome, stato_account")) {
         return [{
           pw: oldHash,
