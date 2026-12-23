@@ -1,0 +1,817 @@
+/* =========================================
+   BASE / LAYOUT
+   ========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+main {
+  width: 100%;
+  overflow: hidden;
+}
+
+.hero,
+.registrazione,
+.wus,
+.userstories,
+.motivazioni {
+  width: 100%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero {
+  position: relative;
+  min-height: 610px;
+  padding: var(--space-24) 7% 125px;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+    overflow: visible;
+  background: var(--cream);
+}
+
+/* =========================================
+   HERO - IMMAGINE
+   ========================================= */
+
+.hero-image {
+  position: absolute;
+  z-index: 1;
+  top: 60%;
+  right: 3%;
+  width: 54%;
+  /* Stesso rapporto dell'immagine (392,88 × 277,5): niente ritagli */
+  aspect-ratio: 392.88 / 277.5;
+  overflow: hidden;
+  transform: translateY(-54%);
+  border-radius: 55% 45% 30% 70% /
+               70% 30% 60% 40%;
+  background: var(--sage-pale);
+}
+
+.hero-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+  transition: transform 0.7s ease;
+}
+
+.hero-image:hover img {
+  transform: scale(1.035);
+}
+
+/* =========================================
+   HERO - CONTENUTO
+   ========================================= */
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: 48%;
+  max-width: 610px;
+  padding: var(--space-5) 0;
+}
+
+.hero-content h3 {
+  margin-bottom: var(--space-5);
+}
+
+.hero-content h1 {
+  max-width: 600px;
+  margin-bottom: var(--space-6);
+  font-size: clamp(2.8rem, 5vw, 4.5rem);
+  line-height: 1.08;
+}
+
+.hero-content p {
+  max-width: 490px;
+  line-height: 1.8;
+  margin-bottom: var(--space-8);
+}
+
+.main-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.main-button:hover {
+  transform: translateY(-3px);
+  text-decoration: none;
+  background-color: var(--cream);
+  color: var(--green-dark);
+}
+
+/* =========================================
+   HERO - BADGE
+   ========================================= */
+
+.hero-sticker {
+  position: absolute;
+  z-index: 3;
+  top: auto;
+  right: 1.5%;
+  bottom: 14%;
+  width: clamp(85px, 9vw, 125px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--green);
+  border: 6px solid var(--cream);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transform: rotate(12deg);
+  text-align: center;
+  padding: var(--space-3);
+}
+
+.hero-sticker::after {
+  content: attr(data-label);
+  color: var(--white);
+  font-size: clamp(7px, 0.7vw, 10px);
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* =========================================
+   REGISTRAZIONE - FASCIA SOVRAPPOSTA
+   ========================================= */
+
+.registrazione {
+  position: relative;
+  z-index: 4;
+  width: calc(100% - 12%);
+  max-width: 1450px;
+  margin: -75px auto 0;
+  padding: 0;
+}
+
+.registrazione .cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--cream-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.registrazione .card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-8) var(--space-6);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+.registrazione .card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.registrazione .card + .card {
+  border-left: 1px solid var(--border);
+}
+
+.registrazione .card h1 {
+  margin-bottom: var(--space-3);
+}
+
+/* Hero - punti di forza */
+
+.hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-trust li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--green-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.hero-trust span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--green-pale);
+  font-size: 0.8rem;
+}
+
+/* =========================================
+   SEZIONI GENERALI
+   ========================================= */
+
+.wus,
+.userstories,
+.motivazioni {
+  padding: 100px 7%;
+}
+
+.wus > h1,
+.userstories > h1,
+.motivazioni > h1 {
+  max-width: 750px;
+  margin-bottom: var(--space-12);
+}
+
+/* =========================================
+   VANTAGGI
+   ========================================= */
+
+.wus .cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.wus .card {
+  min-width: 0;
+  min-height: 300px;
+  padding: var(--space-8) var(--space-8);
+  margin: 0;
+  background: var(--cream-light);
+  border: none;
+  box-shadow: none;
+  border-radius: 25px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+}
+
+.wus .card:nth-child(1) {
+  border-radius: 28px 55px 25px 45px;
+}
+
+.wus .card:nth-child(2) {
+  border-radius: 55px 25px 45px 28px;
+}
+
+.wus .card:nth-child(3) {
+  border-radius: 25px 45px 28px 55px;
+}
+
+.wus .card:nth-child(4) {
+  border-radius: 45px 28px 55px 25px;
+}
+
+.wus .card:hover {
+  transform: translateY(-8px);
+  box-shadow: none;
+}
+
+.wus .card img {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  margin-bottom: var(--space-6);
+}
+
+.wus .card h2 {
+  margin-bottom: var(--space-3);
+}
+
+.wus .card p {
+  line-height: 1.7;
+}
+
+/* =========================================
+   TESTIMONIANZE
+   ========================================= */
+
+.userstories {
+  position: relative;
+  isolation: isolate;
+}
+.userstories .card {
+  position: relative;
+  overflow: hidden;
+  padding-top: var(--space-10);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+.userstories .card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--terracotta);
+}
+.userstories::after {
+  content: "☘";
+  position: absolute;
+  right: 3%;
+  bottom: 10px;
+  font-size: 160px;
+  color: var(--green-light);
+  opacity: 0.18;
+  transform: rotate(-25deg);
+  pointer-events: none;
+}
+.userstories .card > p:first-of-type {
+  color: var(--green-dark);
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.65;
+}
+.userstories .card hr {
+  width: 100%;
+  border: 0;
+  height: 1px;
+  margin: var(--space-4) 0;
+  background: var(--border);
+}
+.userstories .card h2 {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 750;
+}
+.userstories .card p:last-child {
+  font-size: 0.8rem;
+}
+
+/* =========================================
+   FILOSOFIA
+   ========================================= */
+
+.motivazioni.territorio {
+  padding: var(--space-20) 7%;
+  background: var(--green-dark);
+  color: var(--white);
+  border-radius: 30px 30px 0 0;
+}
+
+/* Fotografia panoramica */
+
+.territorio-image {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-bottom: var(--space-16);
+}
+
+.territorio-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.territorio-image span {
+  position: absolute;
+  bottom: 20px;
+  left: 25px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--cream);
+  color: var(--green-dark);
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+}
+
+/* Testo */
+
+.territorio-content {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: var(--space-20);
+  align-items: end;
+  margin-bottom: var(--space-16);
+}
+
+.territorio-heading h3 {
+  color: var(--green-light);
+  margin-bottom: var(--space-5);
+}
+
+.territorio-heading h1 {
+  color: var(--white);
+  font-size: clamp(2.8rem, 5vw, 4.5rem);
+  line-height: 1.1;
+}
+
+.territorio-heading h1 em {
+  color: var(--green-light);
+}
+
+.territorio-description p {
+  color: var(--white-a70);
+  line-height: 1.9;
+  max-width: 430px;
+}
+
+/* Valori */
+
+.territorio-values {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--white-a20);
+}
+
+.territorio-values > div {
+  padding: var(--space-8) var(--space-6) var(--space-3);
+}
+
+.territorio-values > div:first-child {
+  padding-left: 0;
+}
+
+.territorio-values > div + div {
+  border-left: 1px solid var(--white-a20);
+}
+
+.territorio-values span {
+  font-size: 0.7rem;
+  letter-spacing: 1.3px;
+  color: var(--green-light);
+}
+
+.territorio-values h2 {
+  color: var(--white);
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.territorio-values p {
+  color: var(--white-a70);
+  line-height: 1.7;
+}
+
+@media (max-width: 750px) {
+  .motivazioni.territorio {
+    padding: var(--space-16) 6%;
+  }
+
+  .territorio-image {
+    height: 220px;
+    margin-bottom: var(--space-10);
+  }
+
+  .territorio-content {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    margin-bottom: var(--space-10);
+  }
+
+  .territorio-heading h1 {
+    font-size: 2.7rem;
+  }
+
+  .territorio-values {
+    grid-template-columns: 1fr;
+  }
+
+  .territorio-values > div {
+    padding: var(--space-6) 0;
+  }
+
+  .territorio-values > div + div {
+    border-left: none;
+    border-top: 1px solid var(--white-a20);
+  }
+}
+
+/* =========================================
+   RESPONSIVE - LAPTOP
+   ========================================= */
+
+@media (max-width: 1200px) {
+  .hero {
+    min-height: 560px;
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .hero-image {
+    width: 52%;
+  }
+
+  .hero-content {
+    width: 50%;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(2.7rem, 4.5vw, 3.8rem);
+  }
+
+  .wus,
+  .userstories,
+  .motivazioni {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .wus .cards {
+    gap: var(--space-5);
+  }
+
+  .wus .card {
+    padding: var(--space-8) var(--space-6);
+  }
+}
+
+/* =========================================
+   RESPONSIVE - TABLET
+   ========================================= */
+
+@media (max-width: 900px) {
+  .hero {
+    min-height: 540px;
+    padding: var(--space-20) 5% 110px;
+  }
+
+  .hero-image {
+    width: 50%;
+    right: 3%;
+  }
+
+  .hero-content {
+    width: 53%;
+  }
+
+  .hero-content h1 {
+    font-size: 3rem;
+  }
+
+  .hero-content p {
+    font-size: 0.95rem;
+    max-width: 420px;
+  }
+
+  .hero-sticker {
+    top: auto;
+    bottom: 12%;
+    right: 2%;
+  }
+
+  .registrazione {
+    width: 90%;
+    margin-top: -65px;
+  }
+
+  .registrazione .card {
+    padding: var(--space-8) var(--space-5);
+  }
+
+  .wus,
+  .userstories,
+  .motivazioni {
+    padding: var(--space-20) 5%;
+  }
+
+  .wus .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .wus .card {
+    min-height: 260px;
+    padding: var(--space-8);
+  }
+
+  .userstories .cards {
+    gap: var(--space-4);
+  }
+
+  .userstories .card {
+    padding: var(--space-6);
+  }
+
+  .values {
+    gap: var(--space-4);
+  }
+
+  .values > div {
+    padding: var(--space-6);
+  }
+}
+
+/* =========================================
+   RESPONSIVE - MOBILE
+   ========================================= */
+
+@media (max-width: 650px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: auto;
+    padding: var(--space-10) 6% 100px;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .hero-content h3 {
+    font-size: 0.8rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .hero-content h1 {
+    font-size: clamp(2.4rem, 9vw, 3.2rem);
+    margin-bottom: var(--space-5);
+  }
+
+  .hero-content p {
+    max-width: 100%;
+    font-size: 0.95rem;
+  }
+
+  .hero-image {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    margin: 0 0 var(--space-8);
+    transform: none;
+    border-radius: 28% 28% 10% 10% / 22% 22% 8% 8%;
+  }
+
+  .hero-sticker {
+    width: 85px;
+    top: calc(var(--space-10) + var(--space-3));
+    bottom: auto;
+    right: 8%;
+    border-width: 4px;
+  }
+
+  .hero-sticker::after {
+    font-size: 7px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Fascia registrazione */
+
+  .registrazione {
+    width: 88%;
+    margin-top: -45px;
+  }
+
+  .registrazione .cards {
+    grid-template-columns: 1fr;
+    border-radius: 18px;
+  }
+
+  .registrazione .card {
+    min-height: auto;
+    padding: var(--space-6);
+  }
+
+  .registrazione .card + .card {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .registrazione .card h1 {
+    font-size: 2rem;
+    margin-bottom: var(--space-1);
+  }
+
+  /* Sezioni */
+
+  .wus,
+  .userstories,
+  .motivazioni {
+    padding: var(--space-16) 6%;
+    border-radius: 25px 25px 0 0;
+  }
+
+  .wus > h1,
+  .userstories > h1,
+  .motivazioni > h1 {
+    font-size: 2.3rem;
+    margin-bottom: var(--space-8);
+  }
+
+  /* Vantaggi */
+
+  .wus .cards {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .wus .card {
+    min-height: auto;
+    padding: var(--space-8);
+    border-radius: 22px !important;
+  }
+
+  .wus .card img {
+    width: 55px;
+    height: 55px;
+    margin-bottom: var(--space-5);
+  }
+
+  /* Testimonianze */
+
+  .userstories .cards {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+  }
+
+  .userstories .card {
+    min-height: auto;
+    padding: var(--space-8);
+  }
+
+  .userstories .card > p:first-of-type {
+    font-size: 1.1rem;
+  }
+
+  /* Filosofia */
+
+  .values {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .values > div {
+    padding: var(--space-6);
+  }
+}
+
+/* =========================================
+   RESPONSIVE - SMALL MOBILE
+   ========================================= */
+
+@media (max-width: 380px) {
+  .hero {
+    padding: var(--space-12) 5% var(--space-20);
+  }
+
+  .hero-content h1 {
+    font-size: 2.35rem;
+  }
+
+  .hero-sticker {
+    width: 75px;
+    right: 5%;
+    bottom: 95px;
+  }
+
+  .main-button {
+    padding: var(--space-3) var(--space-5);
+  }
+
+  .wus,
+  .userstories,
+  .motivazioni {
+    padding: var(--space-12) 5%;
+  }
+
+  .wus > h1,
+  .userstories > h1,
+  .motivazioni > h1 {
+    font-size: 2rem;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITÀ
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
